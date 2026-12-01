@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: planetary-dominion
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: planetary-dominion-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TURN_URLS
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false
+
+databases:
+  - name: planetary-dominion-db
+    plan: basic-256mb
+    databaseName: planetary_dominion
+    user: planetary_dominion
