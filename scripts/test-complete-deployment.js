@@ -117,7 +117,7 @@ assert(snap.survival.health===82&&snap.scannedCreatures.includes("creature-a")&&
 const confirmContext={
   deploymentMapOpen:true,explorationLoadoutOpen:true,view:"pl",curP:{id:0},trans:false,FP:{active:false},
   deploymentMapSelectedId:"last-position-0",deploymentMap:{classList:{remove(){}}},
-  pan:{style:{display:"block"},classList:{remove(){}}},equipmentPauseActive:true,
+  pan:{style:{display:"block"},classList:{remove(){},add(){}}},equipmentPauseActive:true,
   deploymentLocationCatalog:()=>[{id:"last-position-0",type:"saved",spawnX:27.25,spawnZ:-12.5,spawnYaw:1.2,spawnPitch:-.18}],
   say(){},enterFirstPerson(){this.entered=true;this.handoff=this.pendingDeploymentTarget}
 };
