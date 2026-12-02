@@ -2959,7 +2959,7 @@ function fpSphereYawFromDelta(delta){
 // existing behaviors, population records, animation rigs and research hooks remain.
 fpCreatureUpdate=function(dt){
  const living=FP.creatures.filter(c=>c.alive!==false);
- const herbivores=living.filter(c=>c.role==="herbivore");
+ const herbivores=living.filter(c=>["herbivore","small","flying"].includes(c.role));
  for(const c of living){
   const playerDelta=fpSphereDeltaChart(c.x,c.z,FP.x,FP.z,curP);
   const playerDistance=playerDelta.distance;
@@ -3015,6 +3015,248 @@ fpCreatureUpdate=function(dt){
 
 // Use spherical distances for the nearest physical interactions and deployment
 // clearances. These targeted replacements leave unrelated UI/layout math intact.
+
+
+// ================================================================
+// STAGE 45 — Persistent wildlife, distinct anatomy, and ecosystem life.
+// Existing species IDs, discovery records, biological samples, and saves
+// remain compatible. Individual state is stored inside the existing
+// per-planet ecosystem record; no server schema changes are required.
+// ================================================================
+const FP_WILDLIFE_STATE_VERSION=1;
+const FP_WILDLIFE_STATE_LIMIT=256;
+const FP_WILDLIFE_STATES=new Set(["roaming","feeding","resting","hunting","fleeing","watching"]);
+function fpWildlifeNormalizeRecord(record,fallback={}){
+ const source=record&&typeof record==="object"?record:{};
+ const num=(value,backup)=>Number.isFinite(Number(value))?Number(value):backup;
+ const state=FP_WILDLIFE_STATES.has(source.state)?source.state:(fallback.state||"roaming");
+ return {
+  id:String(source.id||fallback.id||""),
+  species:String(source.species||fallback.species||""),
+  x:num(source.x,num(fallback.x,0)),z:num(source.z,num(fallback.z,0)),
+  targetX:num(source.targetX,num(fallback.targetX,num(source.x,0))),
+  targetZ:num(source.targetZ,num(fallback.targetZ,num(source.z,0))),
+  homeX:num(source.homeX,num(fallback.homeX,num(source.x,0))),
+  homeZ:num(source.homeZ,num(fallback.homeZ,num(source.z,0))),
+  state,stateTime:Math.max(0,Math.min(30,num(source.stateTime,2))),
+  phase:num(source.phase,0),seed:num(source.seed,1),speed:Math.max(.05,Math.min(12,num(source.speed,num(fallback.speed,1)))),
+  yaw:num(source.yaw,0),hunger:Math.max(0,Math.min(100,num(source.hunger,20))),
+  energy:Math.max(0,Math.min(100,num(source.energy,85))),
+  lastUpdatedAt:Math.max(0,num(source.lastUpdatedAt,0)),
+  chunkX:Number.isFinite(Number(source.chunkX))?Number(source.chunkX):null,
+  chunkZ:Number.isFinite(Number(source.chunkZ))?Number(source.chunkZ):null
+ };
+}
+function fpWildlifeStateLimit(records,limit=FP_WILDLIFE_STATE_LIMIT){
+ const list=Array.isArray(records)?records:[];
+ const max=Math.max(1,Math.min(FP_WILDLIFE_STATE_LIMIT,Math.floor(Number(limit)||FP_WILDLIFE_STATE_LIMIT)));
+ const unique=new Map();
+ for(const item of list){if(!item||!item.id||!item.species)continue;unique.set(String(item.id),item)}
+ const ordered=[...unique.values()].sort((a,b)=>(Number(a.lastUpdatedAt)||0)-(Number(b.lastUpdatedAt)||0));
+ return ordered.slice(-max);
+}
+function fpWildlifePersistPlanet(now=Date.now()){
+ if(!FP.ecosystem||!FP.explore||!curP)return 0;
+ const prior=Array.isArray(FP.ecosystem.creatures)?FP.ecosystem.creatures:[];
+ const records=FP.creatures.filter(c=>c&&c.alive!==false).map(c=>fpWildlifeNormalizeRecord({
+  id:c.id,species:c.species,x:c.x,z:c.z,targetX:c.targetX,targetZ:c.targetZ,
+  homeX:c.homeX,homeZ:c.homeZ,state:c.state,stateTime:c.stateTime,phase:c.phase,
+  seed:c.seed,speed:c.speed,yaw:c.surfaceYaw??c.mesh?.rotation?.y??0,
+  hunger:c.hunger,energy:c.energy,lastUpdatedAt:now,
+  chunkX:Math.floor((c.x+(FP_CHUNK_SIZE||60)/2)/(FP_CHUNK_SIZE||60)),
+  chunkZ:Math.floor((c.z+(FP_CHUNK_SIZE||60)/2)/(FP_CHUNK_SIZE||60))
+ }));
+ FP.ecosystem.version=Math.max(2,Number(FP.ecosystem.version)||1);
+ FP.ecosystem.planetId=String(curP.id);
+ FP.ecosystem.wildlifeVersion=FP_WILDLIFE_STATE_VERSION;
+ const merged=new Map(prior.filter(r=>r&&r.id).map(r=>[String(r.id),r]));
+ for(const record of records)merged.set(String(record.id),record);
+ FP.ecosystem.creatures=fpWildlifeStateLimit([...merged.values()]);
+ FP.ecosystem.lastWildlifeSaveAt=now;
+ return FP.ecosystem.creatures.length;
+}
+function fpWildlifeRestoreCreature(creature,record){
+ if(!creature||!record)return creature;
+ const state=fpWildlifeNormalizeRecord(record,creature);
+ for(const key of ["x","z","targetX","targetZ","homeX","homeZ","state","stateTime","phase","seed","speed","hunger","energy"])creature[key]=state[key];
+ creature.surfaceYaw=state.yaw;
+ if(creature.object){creature.object.x=creature.x;creature.object.z=creature.z}
+ if(creature.mesh){
+  creature.mesh.rotation.y=state.yaw;
+  const altitude=creature.role==="flying"?2.1:0;
+  creature.mesh.position.copy(fpGlobePoint(creature.x,creature.z,fpHeight(creature.x,creature.z,curP)+altitude,curP));
+ }
+ return creature;
+}
+const fpCreatureModelStage45=fpCreatureModel;
+fpCreatureModel=function(sp){
+ const g=new T.Group(),main=new T.MeshLambertMaterial({color:sp.color}),dark=new T.MeshLambertMaterial({color:0x20252a}),accent=new T.MeshLambertMaterial({color:new T.Color(sp.color).multiplyScalar(1.22)});
+ const add=(geometry,material,x,y,z,sx=1,sy=1,sz=1,rotationZ=0)=>{
+  const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.z=rotationZ;g.add(mesh);return mesh;
+ };
+ const role=sp.role,id=sp.id||"";
+ const bodyShape=role==="flying"?[.76,.72,1.45]:role==="predator"?[1.42,.86,1.42]:role==="small"?[.92,.78,1.05]:[1.48,1.12,1.2];
+ const body=add(new T.SphereGeometry(.48,10,7),main,0,.72,0,...bodyShape);
+ const headScale=role==="predator"?.78:role==="small"?.72:1;
+ const head=add(new T.SphereGeometry(.27,9,7),main,0,.9,.62,headScale,headScale,role==="predator"?1.25:1);
+ for(const side of [-1,1]){
+  add(new T.SphereGeometry(.052,6,5),dark,side*.19,.99,.82,.85,.85,.85);
+  if(role==="predator")add(new T.ConeGeometry(.075,.26,5),accent,side*.16,.78,.82,1,1,1,side*-.38);
+ }
+ const legs=[];
+ const legCount=role==="small"?6:role==="flying"?2:4;
+ for(let i=0;i<legCount;i++){
+  const side=i%2===0?-1:1,along=legCount===6?-.34+Math.floor(i/2)*.34:(i<2?-.34:.34);
+  const leg=add(new T.CylinderGeometry(role==="small"?.035:.055,role==="small"?.045:.08,.48,6),main,side*(role==="small"?.28:.23),.25,along);
+  leg.userData.baseZ=along;legs.push(leg);
+ }
+ const tailLength=id.includes("ribbon")||id.includes("surf")?1.25:id.includes("fang")||role==="predator"?.9:.68;
+ const tail=add(new T.ConeGeometry(id.includes("shard")?.2:.14,tailLength,6),accent,0,.66,-.82,1,1,1,-Math.PI/2);
+ let wings=null;
+ if(role==="flying"){
+  wings=new T.Group();
+  for(const side of [-1,1]){
+   const membrane= new T.Mesh(new T.BoxGeometry(.12,.045,id.includes("ray")||id.includes("skate")?1.35:1),accent);
+   membrane.position.set(side*.53,.86,0);membrane.rotation.z=side*-.2;wings.add(membrane);
+   const spar=new T.Mesh(new T.CylinderGeometry(.025,.035,.95,5),dark);
+   spar.position.set(side*.58,.88,-.08);spar.rotation.z=side*Math.PI/2;wings.add(spar);
+  }
+  g.add(wings);
+ }
+ let shell=null;
+ if(/back|horn|vault|maw|grazer|strider|crawler/i.test(id)){
+  shell=add(new T.SphereGeometry(.43,9,6),accent,0,1.02,-.05,1.25,.72,1.18);
+ }
+ if(/horn|fang|prowler|stalker|maw/i.test(id)){
+  for(const side of [-1,1])add(new T.ConeGeometry(.105,.52,5),accent,side*.24,1.22,.12,1,1,1,side*-.18);
+ }
+ const antennae=[];
+ if(role==="small"||/mite|gnat|skitter|puff|mouse/i.test(id)){
+  for(const side of [-1,1])antennae.push(add(new T.ConeGeometry(.035,.42,5),accent,side*.12,1.17,.72,1,1,1,side*-.22));
+ }
+ if(/crystal|prism|glass|spore|wisp|halo|bell/i.test(id)){
+  add(new T.OctahedronGeometry(.22,0),accent,0,1.38,-.05);
+ }
+ g.scale.setScalar(sp.size);
+ g.userData.wildlifeRig={body,head,tail,legs,wings,shell,antennae};
+ return{g,legs,wings};
+};
+const fpSpawnCreaturesStage45=fpSpawnCreatures;
+fpSpawnCreatures=function(p){
+ fpSpawnCreaturesStage45(p);
+ const saved=Array.isArray(FP.ecosystem?.creatures)?FP.ecosystem.creatures:[];
+ const byId=new Map(saved.map(record=>[String(record.id),record]));
+ for(const creature of FP.creatures){
+  const record=byId.get(String(creature.id));
+  if(record)fpWildlifeRestoreCreature(creature,record);
+  creature.hunger=Math.max(0,Math.min(100,Number(creature.hunger)||20));
+  creature.energy=Math.max(0,Math.min(100,Number(creature.energy)||85));
+  creature.lastPersistedAt=Date.now();
+ }
+ FP.ecosystem.planetId=String(p.id);
+ fpWildlifePersistPlanet();
+ fpWildlifeSyncChunks();
+};
+function fpWildlifeAnimate(dt){
+ for(const c of FP.creatures){
+  if(c.alive===false||!c.mesh)continue;
+  const rig=c.mesh.userData?.wildlifeRig;if(!rig)continue;
+  const moving=["roaming","hunting","fleeing"].includes(c.state);
+  const rate=c.state==="fleeing"?1.8:c.state==="hunting"?1.35:1;
+  const gait=Math.sin((c.phase||0)*rate);
+  if(rig.body){
+   rig.body.rotation.x=c.state==="feeding"?.18+Math.sin(FP.clock*3+c.phase)*.08:c.state==="hunting"?-.12:moving?Math.sin(c.phase)*.035:Math.sin(FP.clock*1.3+c.phase)*.025;
+   rig.body.scale.y=(c.state==="resting"?.78:1)*(1+Math.sin(FP.clock*2+c.phase)*.025);
+  }
+  if(rig.head)rig.head.rotation.x=c.state==="feeding"?.32+Math.sin(FP.clock*4+c.phase)*.12:c.state==="watching"?.16+Math.sin(FP.clock*2+c.phase)*.04:c.state==="hunting"?-.2:Math.sin(FP.clock*1.5+c.phase)*.035;
+  if(rig.tail)rig.tail.rotation.x=Math.sin(FP.clock*2.4+c.phase)*.13+(c.state==="fleeing"?.18:0);
+  for(let i=0;i<rig.legs.length;i++){
+   const leg=rig.legs[i];
+   leg.rotation.x=moving?Math.sin(c.phase*rate+(i%2)*Math.PI)*.48:c.state==="resting"?.05:Math.sin(FP.clock*1.5+c.phase+i)*.025;
+  }
+  if(rig.wings)rig.wings.rotation.z=Math.sin(FP.clock*(c.state==="fleeing"?14:8)+c.phase)* (c.state==="resting"?.035:.24);
+  if(rig.shell)rig.shell.rotation.x=Math.sin(FP.clock*1.4+c.phase)*.025;
+  if(c.state==="feeding")c.hunger=Math.max(0,(Number(c.hunger)||0)-dt*5);
+  else c.hunger=Math.min(100,(Number(c.hunger)||20)+dt*.08);
+  c.energy=moving?Math.max(8,(Number(c.energy)||85)-dt*(c.state==="fleeing"?5:1.5)):Math.min(100,(Number(c.energy)||85)+dt*2);
+  if(c.energy<18&&c.state!=="fleeing"&&c.state!=="hunting"){c.state="resting";c.stateTime=Math.max(c.stateTime||0,2)}
+ }
+}
+const fpCreatureUpdateStage45=fpCreatureUpdate;
+fpCreatureUpdate=function(dt){
+ fpCreatureUpdateStage45(dt);
+ fpWildlifeAnimate(dt);
+ FP.ecoPersistClock=(Number(FP.ecoPersistClock)||0)+Math.max(0,Number(dt)||0);
+ if(FP.ecoPersistClock>=8){FP.ecoPersistClock=0;fpWildlifePersistPlanet();fpWildlifeSyncChunks()}
+};
+
+function fpWildlifeChunkKeyAt(x,z,size=60){const span=Math.max(1,Number(size)||60);return Math.floor((Number(x)+span/2)/span)+","+Math.floor((Number(z)+span/2)/span)}
+function fpWildlifeBuildCreatureFromRecord(record){
+ const sp=fpSpeciesDef(record.species);if(!sp)return null;
+ const population=FP.ecosystem?.species?.find(entry=>entry.id===record.species)?.population;
+ if(!Number.isFinite(Number(population))||Number(population)<=0)return null;
+ const model=fpCreatureModel(sp),g=model.g;
+ const c={id:String(record.id),species:sp.id,role:sp.role,x:record.x,z:record.z,targetX:record.targetX,targetZ:record.targetZ,
+  state:record.state,stateTime:record.stateTime,mesh:g,legs:model.legs,wings:model.wings,phase:record.phase,seed:record.seed,speed:record.speed,
+  homeX:record.homeX,homeZ:record.homeZ,hunger:record.hunger,energy:record.energy,alive:true,surfaceYaw:record.yaw};
+ fpWildlifeRestoreCreature(c,record);fpGrp.add(g);
+ c.object={x:c.x,z:c.z,r:2.4,type:"creature",creature:c,mesh:g};FP.objects.push(c.object);return c;
+}
+function fpWildlifeSyncChunks(){
+ if(!FP.ecosystem||!FP.chunks||!FP.chunks.size||!curP||String(FP.ecosystem.planetId)!==String(curP.id))return 0;
+ const size=Number(FP_CHUNK_SIZE)||60,loaded=new Set(FP.chunks.keys());
+ fpWildlifePersistPlanet();
+ let unloaded=0,restored=0;
+ for(let i=FP.creatures.length-1;i>=0;i--){
+  const c=FP.creatures[i],key=fpWildlifeChunkKeyAt(c.x,c.z,size);
+  if(loaded.has(key))continue;
+  if(c.object){const oi=FP.objects.indexOf(c.object);if(oi>=0)FP.objects.splice(oi,1)}
+  if(c.mesh?.parent)fpGrp.remove(c.mesh);
+  c.mesh?.traverse?.(node=>{if(node.geometry)node.geometry.dispose();if(node.material){if(Array.isArray(node.material))node.material.forEach(m=>m.dispose());else node.material.dispose()}});
+  FP.creatures.splice(i,1);unloaded++;
+ }
+ const active=new Set(FP.creatures.map(c=>String(c.id)));
+ const records=Array.isArray(FP.ecosystem.creatures)?FP.ecosystem.creatures:[];
+ for(const record of records){
+  const key=fpWildlifeChunkKeyAt(record.x,record.z,size);
+  if(!loaded.has(key)||active.has(String(record.id)))continue;
+  const c=fpWildlifeBuildCreatureFromRecord(record);if(c){FP.creatures.push(c);active.add(String(c.id));restored++}
+ }
+ return unloaded+restored;
+}
+const fpEnsureChunksStage45=fpEnsureChunks;
+fpEnsureChunks=function(p,force=false){
+ const before=FP.chunkCenter?fpChunkKey(FP.chunkCenter.x,FP.chunkCenter.z):null;
+ fpEnsureChunksStage45(p,force);
+ const after=FP.chunkCenter?fpChunkKey(FP.chunkCenter.x,FP.chunkCenter.z):null;
+ if(FP.ecosystem&&String(FP.ecosystem.planetId)===String(p?.id)&&(force||before!==after))fpWildlifeSyncChunks();
+};
+
+const fpSavePositionStage45=fpSavePosition;
+fpSavePosition=function(saveNow=true){
+ fpWildlifePersistPlanet();
+ fpSavePositionStage45(saveNow);
+};
+const fpKillCreatureStage45=fpKillCreature;
+fpKillCreature=function(creature,cause="weapon"){
+ fpKillCreatureStage45(creature,cause);
+ if(FP.ecosystem?.creatures)FP.ecosystem.creatures=FP.ecosystem.creatures.filter(record=>String(record.id)!==String(creature?.id));
+ fpWildlifePersistPlanet();
+ if(typeof save==="function")save();
+};
+// Ecosystem updates remain tied to the existing per-planet ecology record.
+// Keep population bounds finite and old species/discovery entries untouched.
+const fpEcoTickStage45=fpEcoTick;
+fpEcoTick=function(dt){
+ fpEcoTickStage45(dt);
+ if(!FP.ecosystem)return;
+ FP.ecosystem.version=Math.max(2,Number(FP.ecosystem.version)||1);
+ FP.ecosystem.wildlifeVersion=FP_WILDLIFE_STATE_VERSION;
+ for(const entry of FP.ecosystem.species||[]){
+  entry.population=Math.max(0,Math.min(120,Math.round(Number(entry.population)||0)));
+  entry.sightings=Math.max(0,Math.floor(Number(entry.sightings)||0));
+ }
+};
 
 </script><!-- STAGE 19: Exploration Equipment Hub, persistent upgrades, and physical energy projectiles. STAGE 20: Solo-AI equipment simulation pause and functional vehicle armor progression. -->
 </body></html>
