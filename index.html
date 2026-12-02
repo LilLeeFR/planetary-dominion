@@ -3226,8 +3226,10 @@ function fpWildlifeSyncChunks(){
 }
 const fpEnsureChunksStage45=fpEnsureChunks;
 fpEnsureChunks=function(p,force=false){
+ const before=FP.chunkCenter?fpChunkKey(FP.chunkCenter.x,FP.chunkCenter.z):null;
  fpEnsureChunksStage45(p,force);
- if(FP.ecosystem&&String(FP.ecosystem.planetId)===String(p?.id))fpWildlifeSyncChunks();
+ const after=FP.chunkCenter?fpChunkKey(FP.chunkCenter.x,FP.chunkCenter.z):null;
+ if(FP.ecosystem&&String(FP.ecosystem.planetId)===String(p?.id)&&(force||before!==after))fpWildlifeSyncChunks();
 };
 
 const fpSavePositionStage45=fpSavePosition;
