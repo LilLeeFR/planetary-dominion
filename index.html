@@ -2734,20 +2734,59 @@ fpBuildTerrainChunk=function(p,cx,cz){
    const rock=new T.Mesh(new T.DodecahedronGeometry(sizeR,1),mat);rock.scale.set(1.25,.72,.92);rock.position.copy(fpGlobePoint(x,z,h+sizeR*.25,p));rock.quaternion.setFromUnitVectors(AX.clone().set(0,1,0),fpGlobeFrame(x,z,p).up);group.add(rock);
   }
  }
- // Stable landmark IDs derive from the spherical location, so revisiting the
- // same physical chunk after crossing the longitude seam does not duplicate it.
- if(rr()<.19){
+ // STAGE 47 — deterministic, biome-aware points of interest.
+ // One stable spherical landmark roll per chunk; IDs are based on the physical globe direction,
+ // so chart seams, pole traversal, and chunk reloads cannot create duplicate sites.
+ if(rr()<.34){
   const px=x0+12+rr()*(size-24),pz=z0+12+rr()*(size-24),ph=fpHeight(px,pz,p);
   if(ph>FP.waterY+.45){
-   const d=fpGlobeDirection(px,pz,p),id='cache-'+p.id+'-'+Math.round(d.x*100000)+'-'+Math.round(d.y*100000)+'-'+Math.round(d.z*100000);
-   const claimed=new Set(FP.explore?.claimedPOIs||[]),cache=new T.Group();
-   const metal=new T.MeshStandardMaterial({color:0x586b78,metalness:.72,roughness:.38}),glow=new T.MeshStandardMaterial({color:0x42cbd0,emissive:0x147f88,emissiveIntensity:.8,metalness:.25,roughness:.3});
-   const hull=new T.Mesh(new T.BoxGeometry(1.35,.72,.9),metal);hull.position.y=.48;cache.add(hull);
-   const lid=new T.Mesh(new T.BoxGeometry(1.42,.16,.96),glow);lid.position.set(0,.91,0);cache.add(lid);
-   const beacon=new T.Mesh(new T.CylinderGeometry(.055,.08,.55,8),glow);beacon.position.set(0,1.25,0);cache.add(beacon);
-   cache.position.copy(fpGlobePoint(px,pz,ph,p));cache.quaternion.copy(fpGlobeYawQuaternion(px,pz,rr()*6.2832,p));cache.userData.poiId=id;cache.traverse(o=>{if(o.isMesh)o.castShadow=true});group.add(cache);
-   const ref={id,x:px,z:pz,r:2.1,type:'poi',data:{name:'Derelict Supply Cache',claimed:claimed.has(id)},mesh:cache};cache.userData.poiRef=ref;FP.objects.push(ref);
-   if(claimed.has(id)){cache.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(0x101719)});cache.userData.claimed=true}
+   const direction=fpGlobeDirection(px,pz,p),id='poi-'+p.id+'-'+Math.round(direction.x*100000)+'-'+Math.round(direction.y*100000)+'-'+Math.round(direction.z*100000);
+   const claimed=new Set(FP.explore?.claimedPOIs||[]),roll=rr(),biome=p.type;
+   const catalogs={
+    forest:[['ancient_ruins','Ancient Canopy Shrine'],['research_outpost','Xenobiology Field Lab'],['supply_cache','Derelict Supply Cache']],
+    grass:[['alien_monument','Ancient Signal Monument'],['research_outpost','Frontier Research Station'],['supply_cache','Sealed Expedition Cache']],
+    agri:[['research_outpost','Agricultural Research Dome'],['ancient_ruins','Buried Archive'],['supply_cache','Abandoned Supply Pod']],
+    desert:[['ancient_ruins','Sunken Sandstone Archive'],['crashed_ship','Crashed Survey Vessel'],['geological','Glass Dune Formation'],['supply_cache','Buried Supply Cache']],
+    frozen:[['research_outpost','Cryogenic Research Station'],['crashed_ship','Frozen Scout Wreck'],['geological','Glacial Crystal Spire'],['supply_cache','Emergency Cache']],
+    volcanic:[['alien_monument','Obsidian Resonance Pillar'],['crashed_ship','Volcanic Landing Wreck'],['geological','Basalt Vent Cathedral'],['supply_cache','Heat-Sealed Cache']],
+    ocean:[['crashed_ship','Abyssal Survey Wreck'],['geological','Tidal Stone Arch'],['research_outpost','Marine Research Platform'],['supply_cache','Pressure-Sealed Cache']],
+    rocky:[['alien_monument','Ancient Relay Monument'],['crashed_ship','Crashed Long-Range Craft'],['geological','Shattered Meteorite Field'],['supply_cache','Derelict Supply Cache']],
+    mineral:[['research_outpost','Mineral Survey Facility'],['ancient_ruins','Subsurface Alien Archive'],['geological','Resonant Crystal Outcrop'],['supply_cache','Mining Emergency Cache']]
+   };
+   const options=catalogs[biome]||[['alien_monument','Ancient Alien Monument'],['research_outpost','Abandoned Research Outpost'],['crashed_ship','Crashed Survey Ship'],['geological','Strange Geological Formation'],['supply_cache','Derelict Supply Cache']];
+   const selected=options[Math.min(options.length-1,Math.floor(roll*options.length))],[kind,name]=selected;
+   const site=new T.Group(),metal=new T.MeshStandardMaterial({color:kind==='crashed_ship'?0x687783:0x344b5c,metalness:.72,roughness:.38}),stone=new T.MeshStandardMaterial({color:biome==='frozen'?0x9bbdca:biome==='volcanic'?0x55403b:0x786d60,roughness:.88}),glow=new T.MeshStandardMaterial({color:kind==='research_outpost'?0x62e5d0:kind==='supply_cache'?0xf2c66d:0x62c9ff,emissive:kind==='research_outpost'?0x126c5c:kind==='supply_cache'?0x765016:0x124f78,emissiveIntensity:1.05,metalness:.35,roughness:.28});
+   const addMesh=(geometry,material,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;site.add(m);return m};
+   if(kind==='alien_monument'||kind==='ancient_ruins'){
+    addMesh(new T.CylinderGeometry(1.7,2.05,.42,kind==='alien_monument'?9:7),stone,0,.21,0);
+    for(let i=0;i<4;i++){const a=i*Math.PI/2,lean=kind==='ancient_ruins'?.18:0;const pillar=addMesh(new T.BoxGeometry(.48,kind==='ancient_ruins'?2.1:3.2,.52),stone,Math.cos(a)*1.05,1.8,Math.sin(a)*1.05);pillar.rotation.z=lean*(i%2?1:-1)}
+    addMesh(new T.OctahedronGeometry(.62,1),glow,0,3.25,0,.8,1.35,.8);
+    if(kind==='ancient_ruins')addMesh(new T.TorusGeometry(1.25,.12,8,24),glow,0,1.15,0,1,1,.35);
+   }else if(kind==='research_outpost'){
+    addMesh(new T.CylinderGeometry(1.25,1.5,.35,10),metal,0,.18,0);
+    addMesh(new T.CylinderGeometry(.95,1.12,1.45,10),metal,0,1.02,0,1,1,.85);
+    addMesh(new T.SphereGeometry(.72,12,8),glow,0,1.95,0,1,.62,1);
+    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;addMesh(new T.BoxGeometry(.12,.85,.12),glow,Math.cos(a)*1.55,.65,Math.sin(a)*1.55)}
+    addMesh(new T.BoxGeometry(2.8,.12,.7),metal,0,1.25,0);
+   }else if(kind==='crashed_ship'){
+    const fuselage=addMesh(new T.CapsuleGeometry(.48,2.8,4,8),metal,0,.72,0,1,.75,1);fuselage.rotation.z=.28;
+    const wing=addMesh(new T.BoxGeometry(3.8,.16,1.15),metal,-.25,.62,.05);wing.rotation.z=-.18;
+    addMesh(new T.SphereGeometry(.34,10,8),glow,.1,1.05,-1.15,1,.75,1);
+    for(let i=0;i<3;i++)addMesh(new T.ConeGeometry(.18,.65,6),stone,(i-1)*.7,.22,.95,1,1,1);
+   }else if(kind==='geological'){
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5,h=1.4+(i%3)*.55,crystal=addMesh(new T.OctahedronGeometry(.58,1),i%2?stone:glow,Math.cos(a)*.9,h*.5,Math.sin(a)*.9,.65,h, .65);crystal.rotation.z=(i-2)*.13}
+    addMesh(new T.CylinderGeometry(1.65,1.9,.25,9),stone,0,.12,0);
+   }else{
+    addMesh(new T.BoxGeometry(1.55,.78,1.1),metal,0,.48,0);
+    addMesh(new T.BoxGeometry(1.62,.16,1.16),glow,0,.94,0);
+    addMesh(new T.CylinderGeometry(.06,.09,.62,8),glow,0,1.28,0);
+    addMesh(new T.SphereGeometry(.16,8,6),glow,0,1.65,0);
+   }
+   site.position.copy(fpGlobePoint(px,pz,ph,p));site.quaternion.copy(fpGlobeYawQuaternion(px,pz,rr()*6.2832,p));site.userData.poiId=id;site.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(site);
+   const descriptions={alien_monument:'An ancient alien structure with a dormant signal core.',ancient_ruins:'Weathered ruins containing traces of a vanished civilization.',research_outpost:'An abandoned field facility with research equipment and sealed stores.',crashed_ship:'A wrecked spacecraft with recoverable expedition supplies.',geological:'An unusual natural formation worth documenting.',supply_cache:'A sealed container left behind by an earlier expedition.'};
+   const ref={id,x:px,z:pz,r:kind==='crashed_ship'?3.4:2.8,type:'poi',data:{name,description:descriptions[kind],poiKind:kind,biome,claimed:claimed.has(id)},mesh:site};
+   site.userData.poiRef=ref;FP.objects.push(ref);
+   if(claimed.has(id)){site.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(0x101719)});site.userData.claimed=true}
   }
  }
  if(rr()<.115){
