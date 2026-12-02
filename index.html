@@ -1895,7 +1895,7 @@ function fpVehicleNormalizeRecord(record){
  const cargo={};let cargoRoom=d.storage;for(const [key,value] of Object.entries(record.cargo&&typeof record.cargo==="object"?record.cargo:{})){const amount=Math.min(cargoRoom,fpVehicleClamp(value,0,d.storage));if(amount>0){cargo[key]=amount;cargoRoom-=amount}if(cargoRoom<=0)break}
  record.version=2;record.cargo=cargo;record.maxHealth=max;record.health=Math.min(max,Math.round(health/priorMax*max));
  record.speed=fpVehicleClamp(record.speed,-d.speed*.42,d.speed);record.odometer=Math.max(0,Number(record.odometer)||0);
- record.lights=record.lights!==false;record.damage=fpVehicleClamp(record.damage,0,100);record.engineTemperature=fpVehicleClamp(record.engineTemperature,0,120);
+ record.lights=record.lights!==false;record.damage=100*(1-record.health/Math.max(1,max));record.engineTemperature=record.engineTemperature?fpVehicleClamp(record.engineTemperature,0,120):20;
  record.disabled=!!record.disabled||record.health<=0;record.lastPhysicsSavedAt=Math.max(0,Number(record.lastPhysicsSavedAt)||0);
  return record;
 }
