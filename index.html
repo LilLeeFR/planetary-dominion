@@ -2025,7 +2025,7 @@ function fpVehiclePhysicsUpdate(v,dt,forward,steer){
  }else v.speed*=Math.exp(-dt*(def.hover?1.05:1.55));
  const oldX=FP.x,oldZ=FP.z,oldGround=fpHeight(oldX,oldZ,curP);
  const speedRatio=Math.min(1,Math.abs(v.speed)/Math.max(1,maxSpeed));
- const steeringGrip=def.hover?.92:fpVehicleClamp(1-(Number(v.record.damage)||0)/170,.45,1);
+ const steeringGrip=def.hover ? .92 :fpVehicleClamp(1-(Number(v.record.damage)||0)/170,.45,1);
  FP.vehicleYaw+=turn*def.turn*(.12+speedRatio*.92)*Math.sign(v.speed||1)*steeringGrip*dt;
  const frame=fpGlobeFrame(FP.x,FP.z,curP);
  const forwardVector=frame.east.clone().multiplyScalar(-Math.sin(FP.vehicleYaw)).addScaledVector(frame.north,Math.cos(FP.vehicleYaw)).multiplyScalar(v.speed);
@@ -2079,7 +2079,7 @@ function fpVehiclePhysicsUpdate(v,dt,forward,steer){
  if(!def.hover&&Math.abs(v.speed)>.2)v.record.odometer=(Number(v.record.odometer)||0)+moved;
  v.x=FP.x;v.z=FP.z;v.yaw=FP.vehicleYaw;v.odometer=Number(v.record.odometer)||0;
  v.record.x=FP.x;v.record.z=FP.z;v.record.yaw=FP.vehicleYaw;v.record.speed=v.speed;
- v.engineTemperature=fpVehicleClamp((Number(v.engineTemperature)||20)+dt*(Math.abs(throttle)*.9+(braking?.12:0)-.28),15,115);
+ v.engineTemperature=fpVehicleClamp((Number(v.engineTemperature)||20)+dt*(Math.abs(throttle)*.9+(braking ? .12 : 0)-.28),15,115);
  v.record.engineTemperature=v.engineTemperature;v.record.disabled=!!v.disabled;v.record.health=v.health;
  v.object.x=FP.x;v.object.z=FP.z;FP.explore.vehicle=v.record;FP.vehicleSpeed=v.speed;
  if(v.hoverUnits)for(let i=0;i<v.hoverUnits.length;i++)v.hoverUnits[i].material.emissiveIntensity=.5+.25*Math.sin(FP.clock*5+i);
