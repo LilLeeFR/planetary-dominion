@@ -35,5 +35,7 @@ jobs:
         run: node scripts/test-biological-research.js
       - name: Validate solar-system travel, arrival, and docked landing
         run: node scripts/test-solar-system-travel.js
+      - name: Validate AI civilizations, economy, diplomacy, and solo-only warfare
+        run: node scripts/test-ai-civilizations.js
       - name: Validate backend JavaScript
         run: node --check server.js
