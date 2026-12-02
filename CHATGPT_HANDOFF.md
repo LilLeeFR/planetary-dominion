@@ -280,6 +280,30 @@ Automated regression coverage checks inline JavaScript parsing, legacy vehicle m
 
 Physical browser visual testing and real iPad Safari/Xbox hardware testing were not available. Do not claim those tests were performed.
 
+### Stage 47 — Points of Interest
+
+Merged into `main`; Render deployment and the handoff-only deployment are tracked below after release verification.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/23
+- Feature branch: `stage-47-points-of-interest`
+- Main squash merge commit: `b8bb13d2c35bc856a6ef1ad641f35c8ff6e897e2`
+- GitHub Actions PR validation run: `46994073747` — `success`; all existing suites and the new Stage 47 regression suite passed.
+
+Implemented:
+- Added six distinct procedural POI families: alien monuments, ancient ruins, research outposts, crashed ships, geological formations, and searchable supply caches.
+- POI catalogs vary by planetary biome (forest, grassland, agricultural, desert, frozen, volcanic, ocean, rocky, and mineral worlds) with distinct silhouettes, geometry, material finishes, and emissive details.
+- Landmark placement uses the existing deterministic spherical chunk RNG and IDs derived from normalized globe directions, preserving identity across longitude seams, pole traversal, and chunk unload/reload.
+- POIs reuse the existing exploration discovery fog, global spherical map, discovered-location records, and Stage 44 chunk landmark persistence/deduplication.
+- Discovered records retain POI category, name, description, biome, and searched/claimed status.
+- Physical interaction searches each site and grants deterministic category-specific rewards using only existing inventory resource keys. The existing `claimedPOIs` save field prevents repeat payouts after revisits/reloads; already searched sites report their state.
+- No new currency, backend schema, account, multiplayer, or destructive save migration was introduced.
+
+Validation:
+- Full inline game JavaScript parse and all existing GitHub Actions suites passed.
+- Added `scripts/test-points-of-interest.js` and wired it into `.github/workflows/validate-game.yml`.
+- Regression coverage checks all POI families, biome catalogs, spherical placement, map metadata, fog/discovery integration, claimed reward persistence, bounded global discovery, and chunk deduplication.
+- Physical browser visual testing and real iPad Safari/Xbox hardware testing were not available; do not claim those tests were performed.
+
 ## Remaining stage roadmap
 
 - **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
@@ -292,7 +316,7 @@ Physical browser visual testing and real iPad Safari/Xbox hardware testing were 
 - **Stage 44 — Terrain and Chunk Persistence:** finite continuous spherical worlds, longitude wrap, poles, deterministic chunks, varied planet-specific biomes, chunk loading/unloading, and persistence of important world data.
 - **Stage 45 — Wildlife and Ecosystem Persistence:** COMPLETE. Species-specific anatomy and animation, predator/prey food webs, player reactions, bounded per-planet individual state, and wildlife unload/reload persistence integrated with spherical chunks.
 - **Stage 46 — Vehicle Physics and Persistence:** COMPLETE. Rate-limited acceleration/braking, speed-sensitive steering, terrain traction, globe-aware collision damage and repair, wheel suspension/rotation or hover lift, touch/keyboard/controller driving, headlights, sound feedback, cargo and versioned parked-state persistence.
-- **Stage 47 — Points of Interest:** distinct waystones and varied POIs (alien monuments, research facilities, crashed ships, geological landmarks, outposts, etc.), discovery fog, external container searches, and saved rewards.
+- **Stage 47 — Points of Interest:** COMPLETE. Biome-aware alien monuments, ancient ruins, research outposts, crashed ships, geological formations, and searchable caches; persistent spherical discovery metadata; deterministic one-time rewards; chunk-safe landmark identity and deduplication.
 - **Stage 48 — Biological Research:** animal-only scanner, scan discovery, defeat/approach/collect physical biological sample, research completion and Research Point rewards, permanent species gallery, and anti-repeat reward safeguards.
 - **Stage 49 — Solar System and Travel:** fully integrated solar-system display, physical spaceship routes, meaningful travel time, arrival state, correct landing, and no zoom bypass.
 - **Stage 50 — AI Civilization Completion:** solo-only AI resource gathering, colonies, research, expansion, fleets, defense, diplomacy, warfare, battles, invasions, blockades, planet capture, AI-vs-AI, treaties, and military progression. Never introduce AI warfare to multiplayer.
@@ -328,4 +352,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–46 are merged; Stage 46's main squash merge is `947436ed684b4f80e04a8fee89dc8a86c7ed277c` and Render deployment `dep-dc89kjuk1f9s73a24or0` was confirmed Live. The next stage is Stage 47 — Points of Interest. Before starting it, verify the current main commit and Render status. Wait for the user's exact `CONTINUE` before coding Stage 47, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–47 are merged; Stage 47's main squash merge is `b8bb13d2c35bc856a6ef1ad641f35c8ff6e897e2`. The next stage is Stage 48 — Biological Research. Before starting it, verify the current main commit, latest GitHub Actions checks, and Render deployment. Wait for the user's exact `CONTINUE` before coding Stage 48, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
