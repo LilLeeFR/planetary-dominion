@@ -1373,7 +1373,7 @@ function plKeys(dt){const s=dt*1.1*pd/(curP.r*3.4);if(keys.w||keys.arrowup)rotPl
 if(keys.q){pc.q=null;plGrp.quaternion.premultiply(_q.setFromAxisAngle(AZ,s))}if(keys.e){pc.q=null;plGrp.quaternion.premultiply(_q.setFromAxisAngle(AZ,-s))}}
 function plUpdate(dt){const k=1-Math.exp(-dt*7);if(pc.q){plGrp.quaternion.slerp(pc.q,1-Math.exp(-dt*6));if(plGrp.quaternion.angleTo(pc.q)<.002)pc.q=null}
 
-camPl.position.z+=(pdg-camPl.position.z)*k}
+camPl.position.z+=(pdg-camPl.position.z)*k;if(view==="pl"&&curP&&!explorationLoadoutOpen&&camPl.position.z<=curP.r*1.28)openExplorationLoadout()}
 const ray=new T.Raycaster();
 function place(p){if(curP.owner!=="player")return say("Establish a colony before building here");
 const dir=p.clone().normalize(),v=dir.clone().multiplyScalar(terrainRadius(curP,p)),k=kindAt(curP,dir.x*curP.r,dir.y*curP.r,dir.z*curP.r),d=B[sel],liq=curP.type=="volcanic"?"lava":"water";
@@ -1987,7 +1987,7 @@ function saveInputPrefs(){try{localStorage.setItem(INPUT_PREF_KEY,JSON.stringify
 function setInputPref(key,value){if(!(key in INPUT_PREF_DEFAULTS))return;const v=Number(value);if(!Number.isFinite(v))return;INPUT_PREFS[key]=Math.max(key==="deadzone"?.08:.45,Math.min(key==="deadzone"?.32:2.0,v));saveInputPrefs();}
 function resetInputPrefs(){INPUT_PREFS={...INPUT_PREF_DEFAULTS};saveInputPrefs();controlsPanel("touch")}
 
-function zoom(f){if(view=="fp"||explorationLoadoutOpen||pan.style.display==="block")return;if(view=="sys"){const min=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12;SC.dd=Math.min(Math.max(1600,solarFrameDistance()*1.5),Math.max(min,SC.dd*f))}else if(view==="pl"&&curP){pdg=Math.min(curP.r*6,Math.max(curP.r*1.24,pdg*f));if(pdg<=curP.r*1.28)openExplorationLoadout()}}
+function zoom(f){if(view=="fp"||explorationLoadoutOpen)return;if(view=="sys"){const min=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12;SC.dd=Math.min(Math.max(1600,solarFrameDistance()*1.5),Math.max(min,SC.dd*f))}else if(view==="pl"&&curP){pdg=Math.min(curP.r*6,Math.max(curP.r*1.24,pdg*f))}}
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("pointerdown",e=>{if(view==="fp"&&e.pointerType==="mouse"&&e.button===0)firePlanetWeapon();pt.set(e.pointerId,[e.clientX,e.clientY]);moved=0;btnDown=e.button;try{cv.setPointerCapture(e.pointerId)}catch(err){}if(view==="fp"&&e.pointerType==="mouse"&&cv.requestPointerLock&&!touchGPU){try{cv.requestPointerLock()}catch(err){}}});
 cv.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId)||!world||trans||menuOpen)return;const o=pt.get(e.pointerId);
