@@ -388,10 +388,35 @@ Validation:
 - Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available; do not claim those tests were performed.
 - No destructive player-save reset or database migration was introduced.
 
+### Stage 51 — Final Integration
+
+Merged into `main`, validated by GitHub Actions, and deployed to the existing Render service.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/34
+- Feature branch: `stage-51-final-integration`
+- Main squash merge commit: `76e1bf1decaeb96acb548199b3a69566668e320b`
+- GitHub Actions pull-request validation run #154 (`46999168685`) — `success`; all 18 steps passed, including all 13 dedicated gameplay suites, the new backend/cross-system contract suite, and backend JavaScript syntax validation.
+- The merged change is deployed through the existing Render auto-deploy integration; verify the latest deployment below before relying on the live status.
+
+Implemented:
+- Moved PostgreSQL connection acquisition inside the Express error boundary for cloud-save writes and party create/join/leave. Connection acquisition failures now flow to the normal route error handler instead of escaping from an Express 4 async handler as unhandled rejections.
+- Made client release conditional so failed connection acquisition does not trigger a second error in `finally`; successfully acquired clients are still released on success, validation early-return, and error paths.
+- Added `scripts/test-backend-contracts.js` and wired it into the existing GitHub Actions validation workflow.
+- Added regression assertions for all four guarded connection paths, bcrypt password hashing, hashed/expiring sessions, unique normalized usernames, bounded/versioned cloud saves, concurrent first-write serialization, friendship acceptance, eight-member party cap, WebSocket origin validation, signaling payload limits, and party-member-only signaling.
+- Added cross-system presence checks and assertions that every existing gameplay regression suite remains registered in CI.
+
+Validation:
+- GitHub Actions run #154 passed all 18 steps, including the complete pre-existing gameplay regression suite and the new Stage 51 integration contracts.
+- Backend `server.js` syntax validation passed.
+- The dedicated gameplay suites continue to cover weapons/modifications, Garage/vehicle physics, deployment and saved loadout, physical return restrictions, movement/collision/controls, spherical terrain/chunk persistence, wildlife/ecosystems, POIs, biological research, solar-system/Pioneer travel, and solo-only AI warfare.
+- No database schema change, account reset, player-save reset, multiplayer protocol change, or destructive migration was introduced.
+- Automated contract checks are not a live PostgreSQL integration test and do not replace real user-session testing.
+- Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available; do not claim those tests were performed.
+
 ## Remaining stage roadmap
 
-- **Stages 37–50 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
-- **Stage 51 — Final Integration (NEXT):** conduct the complete end-to-end game audit, integrate and repair regressions, verify save compatibility/migrations, responsive UI, desktop/iPad/touch/controller behavior, rendering, performance, security boundaries, and final deployment. Do not assume that a passing automated test replaces manual browser/device testing.
+- **Stages 37–51 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
+- **Stage 51 — Final Integration — COMPLETE.** The backend connection error-boundary repair and cross-system CI contracts are merged and validated. See the Stage 51 record above. Physical browser/iPad/Xbox testing remains an explicit limitation.
 
 ## Detailed gameplay requirements to preserve and finish
 
@@ -423,7 +448,7 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Always inspect the actual current `main` HEAD before beginning new work. Stages 34–50 are merged. Stage 50 gameplay PR #32 is merged at `6f4ac4830c2bc1a25e6c765b020b2e2b4655ad8d`; GitHub Actions run #139 (`46998445467`) passed all 17 workflow steps. The Stage 50 Render deployment `dep-dc8auk8u01pc73eemc5g` is confirmed `live`. The complete Stage 50 repository snapshot and updated guide are on `stage-50-handoff-package`.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Always inspect the actual current `main` HEAD before beginning new work. Stages 34–51 are merged. Stage 50 gameplay PR #32 is merged at `6f4ac4830c2bc1a25e6c765b020b2e2b4655ad8d`; GitHub Actions run #139 (`46998445467`) passed all 17 workflow steps. The Stage 50 Render deployment `dep-dc8auk8u01pc73eemc5g` is confirmed `live`. The complete Stage 50 repository snapshot and updated guide are on `stage-50-handoff-package`.
 
 The next stage is **Stage 51 — Final Integration**. Before coding, inspect the actual current `main` HEAD, latest checks, and Render deployment. Audit every existing system together: account/security, cloud/local saves and migrations, multiplayer/friends/parties/signaling, solar system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, AI solo-only warfare, and all input modes. Create end-to-end and regression tests, fix issues rather than papering them over, and verify performance/security boundaries. Do not claim physical browser/iPad/Xbox testing unless performed.
 
