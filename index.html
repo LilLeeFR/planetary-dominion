@@ -2499,6 +2499,7 @@ function fpNormalizePole(){
     if(Number.isFinite(c.surfaceYaw))c.surfaceYaw=Math.PI-c.surfaceYaw;
    }
    if(o.corpse){fpTransformPoleRecord(o.corpse,direction,shift)}
+   if(o.vehicle)fpTransformPoleRecord(o.vehicle,direction,shift);
 
   }
   for(const record of FP.explore?.discoveredLocations||[])fpTransformPoleRecord(record,direction,shift);
