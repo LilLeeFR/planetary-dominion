@@ -102,7 +102,7 @@ assert(restored.selectedVehicle==="hover"&&equipmentContext.FP.selectedVehicleId
 
 const saveContext={
   S:{exploration:{}},curP:{id:7},
-  FP:{x:44.5,z:-9.25,yaw:2.1,pitch:-.3,explore:{discovered:["2,3"],claimedPOIs:["cache-1"],discoveredWaystones:["stone-2"],discoveredLocations:[{id:"poi-2"}],scannedSpecies:["species-a"],scannedCreatures:["creature-a"],remains:[{id:"remains-a"}],vehicle:{type:"rover",x:48,z:-4,cargo:{iron:12},health:90},survival:{health:82,oxygen:76,thermal:94,radiationDose:2}}},
+  FP:{x:44.5,z:-9.25,yaw:2.1,pitch:-.3,survival:{health:82,oxygen:76,thermal:94,radiationDose:2},explore:{discovered:["2,3"],claimedPOIs:["cache-1"],discoveredWaystones:["stone-2"],discoveredLocations:[{id:"poi-2"}],scannedSpecies:["species-a"],scannedCreatures:["creature-a"],remains:[{id:"remains-a"}],vehicle:{type:"rover",x:48,z:-4,cargo:{iron:12},health:90}}},
   save(){throw new Error("saveNow=false must not recursively call save")}
 };
 vm.createContext(saveContext);
