@@ -2017,10 +2017,61 @@ function fpVehiclePhysicsUpdate(v,dt,forward,steer){
  const maxSpeed=def.speed*(1+explorationUpgradeLevel("vehicle")*.06),reverseSpeed=maxSpeed*.42;
  const throttle=fpVehicleClamp(forward,-1,1),turn=fpVehicleClamp(steer,-1,1),brake=fpVehicleClamp(FP.driveBrake||0,0,1);
  const opposing=throttle!==0&&v.speed!==0&&Math.sign(throttle)!==Math.sign(v.speed);
- const braking=bra if(FP.vehicle){
-  const v=FP.vehicle;if(v.disabled||v.health<=0){v.speed=0;FP.vehicleSpeed=0;FP.driveTrigger=0;FP.vehicleYaw=v.yaw;fpVehiclePhysicsUpdate(v,dt,0,0)}
-  else fpVehiclePhysicsUpdate(v,dt,forward,side);
- }else{t+=p.height;rcount++}}
+ const braking=brake>0||opposing;
+ if(braking)v.speed=fpVehicleMoveToward(v.speed,0,(def.accel*2.4+8)*dt*Math.max(brake,opposing?1:0));
+ else if(Math.abs(throttle)>.025){
+  const target=throttle>=0?throttle*maxSpeed:throttle*reverseSpeed;
+  v.speed=fpVehicleMoveToward(v.speed,target,def.accel*dt);
+ }else v.speed*=Math.exp(-dt*(def.hover?1.05:1.55));
+ const oldX=FP.x,oldZ=FP.z,oldGround=fpHeight(oldX,oldZ,curP);
+ const speedRatio=Math.min(1,Math.abs(v.speed)/Math.max(1,maxSpeed));
+ const steeringGrip=def.hover?.92:fpVehicleClamp(1-(Number(v.record.damage)||0)/170,.45,1);
+ FP.vehicleYaw+=turn*def.turn*(.12+speedRatio*.92)*Math.sign(v.speed||1)*steeringGrip*dt;
+ const frame=fpGlobeFrame(FP.x,FP.z,curP);
+ const forwardVector=frame.east.clone().multiplyScalar(-Math.sin(FP.vehicleYaw)).addScaledVector(frame.north,Math.cos(FP.vehicleYaw)).multiplyScalar(v.speed);
+ const chart=fpWorldToChart(FP.x,FP.z,forwardVector,curP);
+ let nx=FP.x+chart.x*dt,nz=FP.z+chart.z*dt;
+ const nextGround=fpHeight(nx,nz,curP),travel=Math.max(.001,fpSurfaceDistance(oldX,oldZ,nx,nz,curP));
+ const grade=(nextGround-oldGround)/travel,wet=nextGround<FP.waterY+.08;
+ let traction=def.hover?1:fpVehicleClamp(1.08-Math.abs(grade)*(def.terrain<1?2.1:.8),.34,1.08);
+ if(wet&&!def.hover)traction*=.42;
+ if(!def.hover&&Math.abs(throttle)>.02){
+  const uphill=Math.max(0,grade*Math.sign(v.speed||1));
+  v.speed*=Math.max(.62,1-uphill*(def.terrain<1?1.8:.72))*traction;
+ }
+ let blocked=null;
+ for(const o of FP.objects){
+  if(o===v.object||!["building","waystone","ship","vehicle"].includes(o.type))continue;
+  const distance=fpSurfaceDistance(o.x,o.z,nx,nz,curP),minimum=(o.r||1.5)+1.25;
+  if(distance<minimum){blocked=o;break}
+ }
+ if(blocked){
+  const impact=Math.abs(v.speed);nx=oldX;nz=oldZ;v.speed=0;
+  if(impact>2.8){
+   const damage=Math.max(1,Math.round((impact-2.2)*.42*(def.terrain<1?1.18:.82)));
+   v.health=Math.max(0,v.health-damage);v.record.health=v.health;v.record.damage=100*(1-v.health/Math.max(1,v.maxHealth));
+   if(v.health<=0){v.disabled=true;v.record.disabled=true;say("Vehicle disabled by impact · cargo and vehicle preserved. Repair it with iron and alloy")}
+   else say("Vehicle collision · integrity "+v.health+"/"+v.maxHealth);
+  }
+ }
+ const moved=fpSurfaceDistance(oldX,oldZ,nx,nz,curP);FP.x=nx;FP.z=nz;
+ if(moved>.01)fpEnsureChunks(curP);
+ const ground=fpHeight(FP.x,FP.z,curP),samples=[];
+ for(const wheel of v.wheels||[]){
+  const lx=Number(wheel.userData.localX)||0,lz=Number(wheel.userData.localZ)||0;
+  const east=lx*Math.cos(FP.vehicleYaw)+lz*Math.sin(FP.vehicleYaw);
+  const north=-lx*Math.sin(FP.vehicleYaw)-lz*Math.cos(FP.vehicleYaw);
+  const sample=fpSphereOffsetChart(FP.x,FP.z,east,north,curP),terrain=fpHeight(sample.x,sample.z,curP);
+  const offset=fpVehicleClamp(terrain-ground,-.42,.42);wheel.userData.terrainHeight=terrain;
+  wheel.position.y=wheel.userData.baseY+offset*.72;
+  if(wheel.userData.strut)wheel.userData.strut.position.y=wheel.userData.baseY+.24+offset*.36;
+  wheel.rotation.x-=v.speed*dt/(wheel.userData.radius||.45);
+  wheel.rotation.y=lz<-.1?turn*.32:0;
+  if(wheel.userData.hub){wheel.userData.hub.position.y=wheel.position.y;wheel.userData.hub.rotation.x=wheel.rotation.x;wheel.userData.hub.rotation.y=wheel.rotation.y}
+  samples.push({x:lx,z:lz,height:terrain});
+ }
+ let front=0,rear=0,left=0,right=0,fc=0,rc=0,lc=0,rcount=0;
+ for(const p of samples){if(p.z<0){front+=p.height;fc++}else{rear+=p.height;rc++}if(p.x<0){left+=p.height;lc++}else{right+=p.height;rcount++}}
  const frontAvg=fc?front/fc:ground,rearAvg=rc?rear/rc:ground,leftAvg=lc?left/lc:ground,rightAvg=rcount?right/rcount:ground;
  const hoverBob=def.hover?Math.sin(FP.clock*3.2+v.odometer*.04)*.1:0;
  v.mesh.position.set(FP.x,ground+(def.hover?1.72:1.12)+hoverBob,FP.z);
