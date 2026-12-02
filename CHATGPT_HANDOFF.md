@@ -45,7 +45,10 @@ Merged to `main` and deployed to Render.
 
 ### Stage 35 — Solar-System Zoom-Out Transition
 
-Implemented on the Stage 35 branch and prepared for merge/deployment.
+Merged into `main` and deployed to Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/4
+- Merge commit: `6a86380d297c65c3dc7a9a84e3e16c748703177f`
 
 Implemented:
 - Zooming outward from normal planetary view now automatically transitions to the existing solar-system scene at the outer planetary zoom threshold.
@@ -64,7 +67,7 @@ Validation:
 - Verified the mouse, touch, keyboard, and controller zoom paths continue to use the shared zoom function.
 - Real browser visual testing and physical iPad/Xbox testing were not available.
 
-Next stage: Stage 36 — Loadout Interface.
+Next stage: Stage 36 — Loadout Interface. Wait for the user's exact `CONTINUE` before beginning Stage 36.
 
 Implemented:
 - Removed the normal planet-panel Explore button.
