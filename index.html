@@ -341,7 +341,7 @@ const TECH={
  warp:{n:"Warp Gate",tree:"unknown",cost:0,fx:"Developer update confirms technology; prerequisites UNKNOWN",ok:0}
 };
 // ---- STATE
-let world=null,S=null,view="sys",menuOpen=true,trans=false,selP=-1,curP=null,sel="select",selB=null,bal=0,eff=1,sat=0,pd=32,pdg=32;
+let world=null,S=null,view="sys",menuOpen=true,trans=false,selP=-1,curP=null,sel="select",selB=null,bal=0,eff=1,sat=0,pd=32,pdg=32,explorationLoadoutOpen=false;
 const pc={q:null},SC={t:new T.Vector3(),tt:new T.Vector3(),yaw:.5,pitch:.75,dist:300,dd:300,follow:-1,back:300,star:null,ring:null};
 const bar=document.getElementById("bar"),topEl=document.getElementById("top"),pan=document.getElementById("pan"),menu=document.getElementById("menu"),fade=document.getElementById("fade"),labels=document.getElementById("labels");
 const cost=c=>Object.entries(c).map(([k,v])=>v+" "+k).join(", ")||"free";
@@ -389,11 +389,11 @@ if(view=="fp"){add("GO TO MENU<small>Armory / Loadout</small>",armoryPanel);add(
 if(view=="sys"){if(S&&S.tutorial&&S.tutorial.active)add("Tutorial Guide<small>lesson "+(S.tutorial.step+1)+"/10</small>",tutorialPanel);add("Menu<small>Esc</small>",openMenu);add("CONTROLS GUIDE<small>Touchscreen · Xbox · Computer</small>",()=>controlsPanel("touch"));add("Planets<small>list</small>",plist);add("Center<small>Space</small>",centerSel);
 add("Travel<small>to selected</small>",()=>selP>=0?travel(selP):say("Select a planet first"));
 add("Orbit motion<small>"+(cfg.motion?"On":"Off")+"</small>",()=>{cfg.motion=!cfg.motion;saveCfg();ui()});add("Stats<small>N</small>",span);add("Data<small>V / P / UNKNOWN</small>",dpan);add("Spaceship<small>cargo & fuel</small>",shipPanel);add("Trade Routes<small>Stage 7</small>",tradePanel);if(soloAIEnabled()){add("Factions & Warfare<small>Stage 11</small>",factionPanel);add("Victory<small>Stage 8</small>",victoryPanel);}add("Multiplayer<small>Stage 9</small>",mpPanel);return}
-if(curP.owner==="player"){add("Explore<small>first-person surface</small>",enterFirstPerson);add("Colony<small>local economy & inventory</small>",()=>colonyPanel(curP.id));add("Select<small>inspect buildings / deposits</small>",()=>{sel="select";ui()},sel=="select");
+if(curP.owner==="player"){add("Colony<small>local economy & inventory</small>",()=>colonyPanel(curP.id));add("Select<small>inspect buildings / deposits</small>",()=>{sel="select";ui()},sel=="select");
 for(const k in B){if(k=="center"||B[k].resource)continue;const d=B[k];if(d.path&&(d.path!==S.orient||!S.done[d.unlock]))continue;add(d.n+"<small>"+cost(d.c)+" (P)</small><small>"+d.d+"</small>",()=>{sel=k;pan.style.display="none";ui()},k==sel)}
 add("Research<small>Technology tree</small>",rpan);if(soloAIEnabled()){add("Factions & Warfare<small>Stage 11</small>",factionPanel);add("Victory<small>Stage 8</small>",victoryPanel);}add("Multiplayer<small>Stage 9</small>",mpPanel);add("Stats<small>N</small>",span);add("Data<small>V / P / UNKNOWN</small>",dpan)}
 else {
-if(!PT[curP.type].gas)add("Explore<small>first-person surface</small>",enterFirstPerson);
+if(!PT[curP.type].gas)
 add("Planet info<small>inspect world</small>",()=>planetInfo(curP.id));
 if(curP.owner==="player") add("Colony<small>manage settlement</small>",()=>colonyPanel(curP.id));
 else if(!curP.owner) add("Colonize<small>establish settlement</small>",()=>colonize(curP.id));
@@ -1372,7 +1372,7 @@ function rotPl(dx,dy){pc.q=null;plGrp.quaternion.premultiply(_q.setFromAxisAngle
 function plKeys(dt){const s=dt*1.1*pd/(curP.r*3.4);if(keys.w||keys.arrowup)rotPl(0,s);if(keys.s||keys.arrowdown)rotPl(0,-s);if(keys.a||keys.arrowleft)rotPl(s,0);if(keys.d||keys.arrowright)rotPl(-s,0);
 if(keys.q){pc.q=null;plGrp.quaternion.premultiply(_q.setFromAxisAngle(AZ,s))}if(keys.e){pc.q=null;plGrp.quaternion.premultiply(_q.setFromAxisAngle(AZ,-s))}}
 function plUpdate(dt){const k=1-Math.exp(-dt*7);if(pc.q){plGrp.quaternion.slerp(pc.q,1-Math.exp(-dt*6));if(plGrp.quaternion.angleTo(pc.q)<.002)pc.q=null}
-else if(cfg.spin&&!pt.size&&!trans)plGrp.quaternion.premultiply(_q.setFromAxisAngle(AY,dt*.036));
+
 camPl.position.z+=(pdg-camPl.position.z)*k}
 const ray=new T.Raycaster();
 function place(p){if(curP.owner!=="player")return say("Establish a colony before building here");
@@ -1854,7 +1854,7 @@ const EXPLORATION_UPGRADES={
 // Stage 20: equipment-panel pause is strictly local to Solo Play Against AI.
 let equipmentPauseActive=false;
 function equipmentSimulationPaused(){return !!(equipmentPauseActive&&S?.gameMode==="solo"&&!MP.role)}
-function closeInfoPanel(){pan.style.display="none";equipmentPauseActive=false;FP.scan&&(FP.scan.active=false);}
+function closeInfoPanel(){pan.style.display="none";pan.classList.remove("start-select");explorationLoadoutOpen=false;equipmentPauseActive=false;FP.scan&&(FP.scan.active=false);}
 function ensureExplorationUpgrades(){if(!S)return;S.explorationUpgrades=S.explorationUpgrades||{};for(const id of Object.keys(EXPLORATION_UPGRADES))S.explorationUpgrades[id]=Math.max(0,Math.min(EXPLORATION_UPGRADES[id].max,Number(S.explorationUpgrades[id]||0)))}
 function explorationUpgradeLevel(id){ensureExplorationUpgrades();return Number(S?.explorationUpgrades?.[id]||0)}
 function explorationUpgradeCost(id){const d=EXPLORATION_UPGRADES[id];return d?d.base*(explorationUpgradeLevel(id)+1):Infinity}
@@ -1876,7 +1876,8 @@ function updateWeaponModel(){if(!FPW.model)return;const w=activeWeapon();FPW.mod
 function equipmentPanel(){if(!S)return;equipmentPauseActive=true;ensureArmory();syncWeaponUnlocks();ensureExplorationUpgrades();const a=S.armory;let h='<h3>EXPLORATION EQUIPMENT</h3><p>Prepare your planetary field loadout. Personal weapons are separate from Pioneer ship weapons. Infinite energy ammunition; weapons cool automatically. Environmental survival is active: suit oxygen, thermal regulation, radiation exposure and health persist separately on each planet.</p>'+(S.gameMode==="solo"&&!MP.role?'<div class="mpstatus"><b>⏸ SOLO SIMULATION PAUSED</b><br><small>AI civilizations, colony production, research progression, warfare and planetary simulation resume when you close this equipment panel.</small></div>':'')+'<div class="mpstatus"><b>RESEARCH RESOURCES</b><br>Military research: <b>'+Math.floor(S.mil||0)+'</b> · Biological research: <b>'+Math.floor(S.bioResearchPoints||0)+'</b><br><small>Research tree unlocks weapons and vehicles; equipment upgrades spend military research points.</small></div>';
  h+='<h3>ACTIVE LOADOUT</h3><p>PRIMARY / AUTOMATIC: <b>'+armoryWeapon(a.primary).name+'</b><br>SIDEARM / PISTOL: <b>'+armoryWeapon(a.sidearm).name+'</b></p><button onclick="armoryPanel()">OPEN PERSONAL ARMORY</button> <button onclick="equipmentUpgradePanel()">UPGRADES</button> <button onclick="vehiclePanel()">VEHICLES</button>';
  h+='<h3>PLANETARY LIFE SUPPORT</h3><div class="mpstatus"><b>Active survival systems</b><br><small>Atmosphere and pressure determine oxygen recovery. Extreme heat/cold drains thermal regulation. High radiation builds exposure over time. Critical suit failure triggers emergency recovery at the landing zone without deleting inventory or research.</small></div><h3>EXPLORATION TOOLS</h3><div class="mpstatus"><b>Animal field scanner</b><br><small>Hold R / on-screen SCAN / LB+RB while aiming at a living animal. Current scan range '+Math.round(34*(1+explorationUpgradeLevel("scanner")*.2))+' m; scan duration '+(Math.max(1.6,3.2*(1-explorationUpgradeLevel("scanner")*.12))).toFixed(1)+' s.</small><br><button onclick="equipmentUpgradePanel()">IMPROVE SCANNER</button></div><div class="mpstatus"><b>Field flashlight</b><br><small>Existing exploration lighting remains active. Suit and flashlight hardware are represented here without adding an unsupported separate inventory item.</small></div>';
- h+='<p>Wildlife defeated: '+(a.kills||0)+' · Energy shots: '+(a.shots||0)+'</p><button onclick="closeInfoPanel()">RETURN TO EXPLORATION</button>';show(h)}
+ h+='<p>Wildlife defeated: '+(a.kills||0)+' · Energy shots: '+(a.shots||0)+'</p><button onclick="closeInfoPanel()">'+(FP.active?"RETURN TO EXPLORATION":"EXIT TO PLANET VIEW")+'</button>';show(h)}
+function openExplorationLoadout(){if(view!=="pl"||!curP||trans||menuOpen||FP.active||explorationLoadoutOpen)return;if(S?.ship&&(S.ship.transit||S.ship.location!==curP.id)){say("Your Pioneer must be docked at this planet before preparing for exploration.");return}explorationLoadoutOpen=true;pdg=curP.r*1.24;pan.classList.add("start-select");equipmentPanel();say("EXPLORATION LOADOUT · Review your equipment before deployment.")}
 function equipmentUpgradePanel(){ensureExplorationUpgrades();let h='<h3>EXPLORATION UPGRADES</h3><p>Military research available: <b>'+Math.floor(S.mil||0)+'</b>. Every purchased upgrade is saved to your civilization.</p>';
  for(const [id,d] of Object.entries(EXPLORATION_UPGRADES)){const lvl=explorationUpgradeLevel(id),cost=explorationUpgradeCost(id),max=lvl>=d.max;h+='<div class="mpstatus"><b>'+d.name+'</b> · LEVEL '+lvl+'/'+d.max+'<br><small>'+d.desc+'</small><br><small>Next cost: <span style="color:'+(max?'#75e6ad':(S.mil||0)>=cost?'#75e6ad':'#ff8b8b')+'">'+(max?'MAX LEVEL':cost+' military research points')+'</span></small><br><button onclick="buyExplorationUpgrade(this.dataset.id)" data-id="'+id+'" '+(max||(S.mil||0)<cost?'disabled':'')+'>'+(max?'MAXED':'PURCHASE UPGRADE')+'</button></div>'}
  h+='<button onclick="equipmentPanel()">BACK TO EQUIPMENT</button>';show(h)}
@@ -1986,7 +1987,7 @@ function saveInputPrefs(){try{localStorage.setItem(INPUT_PREF_KEY,JSON.stringify
 function setInputPref(key,value){if(!(key in INPUT_PREF_DEFAULTS))return;const v=Number(value);if(!Number.isFinite(v))return;INPUT_PREFS[key]=Math.max(key==="deadzone"?.08:.45,Math.min(key==="deadzone"?.32:2.0,v));saveInputPrefs();}
 function resetInputPrefs(){INPUT_PREFS={...INPUT_PREF_DEFAULTS};saveInputPrefs();controlsPanel("touch")}
 
-function zoom(f){if(view=="fp")return;if(view=="sys"){const min=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12;SC.dd=Math.min(Math.max(1600,solarFrameDistance()*1.5),Math.max(min,SC.dd*f))}else pdg=Math.min(curP.r*6,Math.max(curP.r*1.6,pdg*f))}
+function zoom(f){if(view=="fp"||explorationLoadoutOpen||pan.style.display==="block")return;if(view=="sys"){const min=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12;SC.dd=Math.min(Math.max(1600,solarFrameDistance()*1.5),Math.max(min,SC.dd*f))}else if(view==="pl"&&curP){pdg=Math.min(curP.r*6,Math.max(curP.r*1.24,pdg*f));if(pdg<=curP.r*1.28)openExplorationLoadout()}}
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("pointerdown",e=>{if(view==="fp"&&e.pointerType==="mouse"&&e.button===0)firePlanetWeapon();pt.set(e.pointerId,[e.clientX,e.clientY]);moved=0;btnDown=e.button;try{cv.setPointerCapture(e.pointerId)}catch(err){}if(view==="fp"&&e.pointerType==="mouse"&&cv.requestPointerLock&&!touchGPU){try{cv.requestPointerLock()}catch(err){}}});
 cv.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId)||!world||trans||menuOpen)return;const o=pt.get(e.pointerId);
@@ -2001,7 +2002,7 @@ cv.addEventListener("wheel",e=>{if(world&&!trans&&!menuOpen)zoom(1+e.deltaY*.001
 function tap(x,y){const now=performance.now(),dbl=now-lastTap<350&&Math.hypot(x-lx,y-ly)<30;lastTap=dbl?0:now;lx=x;ly=y;
 if(view=="sys"){const id=pickPlanet(x,y);if(id>=0){if(dbl&&id==selP)travel(id);else selectPlanet(id,false)}}else planetTap(x,y)}
 addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;const k=e.key.toLowerCase();
-if(k=="escape"){if(fpFullMap.classList.contains("open")){fpMapClose();return}if(view==="fp"){if(document.pointerLockElement===cv)document.exitPointerLock();exitFirstPerson()}else if(menuOpen){if(world)closeMenu()}else openMenu();return}
+if(k=="escape"){if(fpFullMap.classList.contains("open")){fpMapClose();return}if(explorationLoadoutOpen){closeInfoPanel();return}if(view==="fp"){if(document.pointerLockElement===cv)document.exitPointerLock();exitFirstPerson()}else if(menuOpen){if(world)closeMenu()}else openMenu();return}
 if(menuOpen||pan.style.display==="block"||!world)return;
 if(k=="tab"){e.preventDefault();if(fpFullMap.classList.contains("open")){fpMapClose();return}if(trans)return;if(view==="fp")exitFirstPerson();else if(view=="pl")leavePlanet();else frameSolarSystem();return}
 if(k=="f"&&view=="sys"){frameSolarSystem();return}if((k==="="||k==="+"||k==="-")&&(view==="sys"||view==="pl")){zoom(k==="-"?1.12:.89);return}
