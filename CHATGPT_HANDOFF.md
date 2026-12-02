@@ -255,6 +255,31 @@ Automated Stage 45 regression coverage checks game-script parsing, legacy/defaul
 
 Physical browser visual testing and real iPad Safari/Xbox hardware testing were not available. Do not claim those tests were performed.
 
+### Stage 46 — Vehicle Physics and Persistence
+
+Merged into `main` and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/21
+- Feature branch: `stage-46-vehicle-physics-persistence`
+- Main squash merge commit: `947436ed684b4f80e04a8fee89dc8a86c7ed277c`
+- Render deployment: `dep-dc89kjuk1f9s73a24or0` — `live`.
+- GitHub Actions pull-request validation run: `46984320047` — `success`.
+- GitHub Actions main-branch validation run: `46984417536` — `success`.
+
+Implemented:
+- Replaced instant vehicle speed changes with rate-limited acceleration, coasting drag, braking-before-reversing, speed-sensitive steering, terrain-grade traction, and reduced wheeled traction in water.
+- Added spherical-distance collision checks and impact damage. Disabled vehicles remain parked with cargo intact instead of being deleted.
+- Added per-wheel terrain sampling, wheel spin and front-wheel steering, suspension struts, independent wheel height response, and body pitch/roll. Hover vehicles retain magnetic lift and animated propulsion.
+- Added dedicated touchscreen THROTTLE, BRAKE, and HEADLIGHTS controls. Keyboard controls: W accelerate, S brake/reverse, A/D steer, Space brake, L toggle headlights. Existing Xbox trigger acceleration/reverse and X exit controls remain compatible.
+- Added vehicle save-record version 2: health/max health, cargo, headlights, odometer, damage, engine temperature, disabled status, and last physics save time. Legacy vehicle saves are normalized safely; cargo is bounded by each vehicle's storage capacity.
+- Vehicle state is snapshotted while driving, on exit, and during existing exploration autosaves. Parked vehicles restore at their saved position with condition, lights, and cargo intact.
+- Collision damage can be repaired near the vehicle using 10 iron and 5 alloy.
+- Updated the exploration HUD and in-game vehicle controls guide. Existing Garage unlocks, research costs, selection, cargo transfer, spherical planet movement, player saves, and multiplayer systems remain in place.
+
+Automated regression coverage checks inline JavaScript parsing, legacy vehicle migration, cargo/health bounds, acceleration/deceleration helpers, steering and traction integration, collision damage, suspension sampling, headlights, repairs, touch controls, and parked-state persistence. All existing validation suites passed as well.
+
+Physical browser visual testing and real iPad Safari/Xbox hardware testing were not available. Do not claim those tests were performed.
+
 ## Remaining stage roadmap
 
 - **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
@@ -266,7 +291,7 @@ Physical browser visual testing and real iPad Safari/Xbox hardware testing were 
 - **Stage 43 — Movement and Control Repair:** polished first-person walking/running/jumping/look, gravity, collision, slopes, animations, sounds, touch controls, keyboard/mouse, and Xbox controls.
 - **Stage 44 — Terrain and Chunk Persistence:** finite continuous spherical worlds, longitude wrap, poles, deterministic chunks, varied planet-specific biomes, chunk loading/unloading, and persistence of important world data.
 - **Stage 45 — Wildlife and Ecosystem Persistence:** COMPLETE. Species-specific anatomy and animation, predator/prey food webs, player reactions, bounded per-planet individual state, and wildlife unload/reload persistence integrated with spherical chunks.
-- **Stage 46 — Vehicle Physics and Persistence:** real steering, acceleration, braking, suspension, wheel rotation or hover behavior, collision, entry/exit, sounds, headlights, damage, cargo, and parked-state persistence without duplicates.
+- **Stage 46 — Vehicle Physics and Persistence:** COMPLETE. Rate-limited acceleration/braking, speed-sensitive steering, terrain traction, globe-aware collision damage and repair, wheel suspension/rotation or hover lift, touch/keyboard/controller driving, headlights, sound feedback, cargo and versioned parked-state persistence.
 - **Stage 47 — Points of Interest:** distinct waystones and varied POIs (alien monuments, research facilities, crashed ships, geological landmarks, outposts, etc.), discovery fog, external container searches, and saved rewards.
 - **Stage 48 — Biological Research:** animal-only scanner, scan discovery, defeat/approach/collect physical biological sample, research completion and Research Point rewards, permanent species gallery, and anti-repeat reward safeguards.
 - **Stage 49 — Solar System and Travel:** fully integrated solar-system display, physical spaceship routes, meaningful travel time, arrival state, correct landing, and no zoom bypass.
@@ -303,4 +328,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–45 are merged; Stage 45's main squash merge is `fd6168d0d2aa63ddba98165e2fc27f28f0dd8799` and Render deployment `dep-dc89fkivcj2c73bnatjg` was confirmed Live. The next stage is Stage 46 — Vehicle Physics and Persistence. Before starting it, verify the current main commit and Render status. Wait for the user's exact `CONTINUE` before coding Stage 46, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–46 are merged; Stage 46's main squash merge is `947436ed684b4f80e04a8fee89dc8a86c7ed277c` and Render deployment `dep-dc89kjuk1f9s73a24or0` was confirmed Live. The next stage is Stage 47 — Points of Interest. Before starting it, verify the current main commit and Render status. Wait for the user's exact `CONTINUE` before coding Stage 47, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
