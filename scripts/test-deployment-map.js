@@ -40,7 +40,9 @@ const context = {
     blds:[
       {id:1,t:"center",x:0,y:0,z:1},
       {id:2,t:"iron",x:.2,y:0,z:.98,owner:"player"},
-      {id:3,t:"decorative",x:.1,y:0,z:.99,owner:"player"}
+      {id:3,t:"decorative",x:.1,y:0,z:.99,owner:"player"},
+      {id:4,t:"res",x:.15,y:0,z:.98,owner:"player"},
+      {id:5,t:"habitat",x:.18,y:0,z:.97,owner:"player"}
     ],
     exploration:{"0":{
       discovered:["0,0","1,0"],
@@ -53,8 +55,8 @@ const context = {
       ]
     }}
   },
-  B:{center:{n:"City Center"},iron:{n:"Iron Mine"}},
-  fpIsReturnBuilding:b=>new Set(["res","clay","copper","iron","oil","nickel","uranium","coal","port","lab","researchCenter","university","academy","ministry","technologyFair","secretLab"]).has(b.t)
+  B:{center:{n:"City Center"},iron:{n:"Iron Mine"},res:{n:"Worker Residence"},habitat:{n:"Planetary Habitat"}},
+  fpIsReturnBuilding:b=>new Set(["res","habitat","clay","copper","iron","oil","nickel","uranium","coal","port","lab","researchCenter","university","academy","ministry","technologyFair","secretLab"]).has(b.t)
 };
 vm.createContext(context);
 vm.runInContext([
@@ -66,6 +68,8 @@ const ids=new Set(locations.map(x=>x.id));
 function assert(ok,msg){if(!ok)throw new Error(msg)}
 assert(ids.has("city-center-0"),"Owned colony City Center must be an available destination.");
 assert(ids.has("colony-building-2"),"Owned valid facility must be available.");
+assert(ids.has("colony-building-4"),"Owned worker residence / house must be available.");
+assert(ids.has("colony-building-5"),"Owned habitat must be available.");
 assert(ids.has("pioneer-return-0"),"Landed Pioneer must be available.");
 assert(ids.has("stone-known"),"Discovered waystone must be available.");
 assert(!ids.has("stone-hidden"),"Undiscovered waystone must never be shown.");
@@ -75,6 +79,7 @@ assert(!ids.has("colony-building-3"),"Non-return / invalid building must not be 
 assert(locations.every(x=>Number.isFinite(x.spawnX)&&Number.isFinite(x.spawnZ)),"Every option must have a safe spawn offset.");
 assert(html.includes('onclick="confirmDeploymentLocation()"'),"Confirmation button must be wired.");
 assert(html.includes('onclick="closeDeploymentMap()"'),"Back/cancel controls must be wired.");
+assert(html.includes('if(deploymentMapOpen){closeDeploymentMap();return}'),"Escape must return from the map to the loadout without exiting preparation.");
 assert(html.includes("deploymentMapOpen?deploymentMap"),"Controller focus must target the deployment map.");
 assert(html.includes("return deploymentMapOpen||menuOpen||pan.style.display"),"Deployment map must participate in controller overlay handling.");
 const deploy=extractFunction(html,"deployExplorationFromLoadout");
