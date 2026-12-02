@@ -181,23 +181,29 @@ Players must physically reach a valid landed Pioneer, discovered/activated wayst
 
 ### Stage 43 — First-Person Movement and Control Repair
 
-Implementation is on feature branch `stage-43-movement-controls`, pull request #15; not yet merged at the time this guide revision was prepared.
+Merged into `main` and confirmed Live on Render.
 
 - Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/15
-- Current reviewed feature head: `4ad0dde6d574dad22f02013f582dce58da0b62a8`.
+- Feature branch: `stage-43-movement-controls`
+- Feature branch final commit: `5b9f7dce71834acdcc76a42ff9e5caf5c859a01e`
+- Main squash merge commit: `c3df369be13a709391602b976feda9dff091ed1b`
+- Render deployment: `dep-dc890l3rjlhs73egl6s0` — `live`.
+- GitHub Actions validation run: `46976888188` — `success`; every job step passed, including the new movement regression test.
 
-Changes:
-- Improved on-foot acceleration and deceleration for walking and sprinting.
-- Added multi-pass collision resolution against buildings, waystones, the landed Pioneer, and parked vehicles, with velocity sliding along collision normals.
-- Replaced the old near-zero-vertical-velocity jump condition (which could allow a jump near the apex) with a buffered grounded/coyote-time jump gate.
-- Added subtle movement camera bob and step/landing audio cues.
-- Prevented movement keys from scrolling the browser during first-person play.
-- Ensured touch sprint releases on pointer loss and controller disconnect clears held sprint/scan inputs.
-- Added `scripts/test-movement-controls.js` and wired it into GitHub Actions.
+Implemented:
+- Improved on-foot acceleration and deceleration for steadier walking and sprinting.
+- Added multi-pass collision resolution against buildings, waystones, the landed Pioneer, and parked vehicles. Collision correction keeps the player outside the solid object's radius and removes velocity into collision normals so movement can slide along obstacles.
+- Replaced the previous near-zero vertical velocity jump condition, which could permit a jump at the apex, with a buffered grounded/coyote-time jump gate. Airborne players cannot double-jump.
+- Added subtle movement camera bob and short step/landing audio cues using the existing audio preference and audio context.
+- Prevented movement keys from scrolling the browser while first-person exploration is active.
+- Ensured touch sprint stops on pointer release, cancellation, or lost pointer capture; controller disconnect clears held sprint and scan inputs.
+- Added `scripts/test-movement-controls.js` and wired it into the existing GitHub Actions validation workflow.
 
-GitHub Actions run `46976519219` passed all existing project checks and the new movement regression step on the prior PR head `f26c081e83dc7b711bde549c1456206540fed424`. The final tiny follow-up removed the obsolete legacy jump flag assignment; a fresh run for the latest head should be checked before merge.
+Automated movement regression coverage verifies forward/strafe orientation, diagonal normalization, camera-yaw direction, open terrain, building and waystone collision, non-solid POI/deposit pass-through, grounded/coyote jump eligibility, mid-air double-jump prevention, and touch/controller release safeguards.
 
-Physical browser, iPad Safari, and Xbox controller hardware testing remain unavailable in this environment. Do not claim those tests were performed.
+Preserved existing vehicle driving, weapons and modifications, map/discovery data, save structures, wildlife, and physical return restrictions. No save migration or backend schema change was needed.
+
+Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available in this environment. Do not claim those tests were performed.
 
 ## Remaining stage roadmap
 
@@ -247,4 +253,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–42 are already merged. Finish and verify Stage 43 PR #15 before calling it complete; do not assume the PR is merged just because the feature branch exists. After Stage 43 is merged and Render is confirmed Live, update the stage status, create and verify a complete project ZIP plus continuation guide, then stop and wait for the user's exact `CONTINUE`. The next stage after Stage 43 is Stage 44 — Spherical Terrain and Chunk Persistence.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–43 are merged; Stage 43's current main merge is `c3df369be13a709391602b976feda9dff091ed1b`. The next stage is Stage 44 — Spherical Terrain and Chunk Persistence. Before starting it, verify the current main commit and Render status. Wait for the user's exact `CONTINUE` before coding Stage 44, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
