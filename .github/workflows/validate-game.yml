@@ -2,7 +2,7 @@ name: Game code validation
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'stage-*']
 jobs:
   validate:
     runs-on: ubuntu-latest
