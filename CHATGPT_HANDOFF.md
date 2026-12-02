@@ -68,7 +68,11 @@ Merged into `main` and deployed to Render.
 
 ### Stage 36 — Exploration Loadout Interface
 
-Implemented on branch `stage-36-exploration-loadout-interface`; validation passed. Pull request review and Render deployment are the remaining release steps.
+Merged into `main` and confirmed live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/5
+- Merge commit: `e2a73f407134633f64e3b91d096cd3c25aaaae9a`
+- Render deployment: `dep-dc87h03tqb8s73cfv0hg` — status `live`.
 
 Implemented:
 - Replaced the previous plain equipment panel with a polished, responsive exploration preparation interface.
@@ -95,7 +99,7 @@ Validation:
 - Verified active-exploration equipment does not display preparation-only Deploy/Exit controls or retain preparation-panel styling.
 - Real browser visual testing and physical iPad/Xbox testing were not available.
 
-Next stage after Stage 36 release: Stage 37 — Weapons and Research Point Unlocks.
+Next stage: Stage 37 — Weapons and Research Point Unlocks. Wait for the user's exact `CONTINUE` before starting Stage 37.
 
 ## Remaining stage roadmap
 
