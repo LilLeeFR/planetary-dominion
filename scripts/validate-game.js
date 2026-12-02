@@ -86,4 +86,20 @@ if (!html.includes("spawnPitch") || !html.includes("pendingDeploymentTarget.pitc
   throw new Error("Saved deployment camera orientation is not restored");
 }
 
+
+for (const required of [
+  "FP_RETURN_HOLD_SECONDS=1.5", "fpReturnHoldStart", "fpReturnHoldStop",
+  "fpReturnHoldUpdate(dt)", "exitFirstPerson(nearest.object.id,true)",
+  "Controller B cannot leave exploration", "Escape cannot end planetary exploration",
+  "Tab cannot leave planetary exploration", "fpReturnButton.addEventListener(\"pointerdown\""
+]) {
+  if (!html.includes(required)) throw new Error("Missing Stage 42 physical-return restriction: " + required);
+}
+if ((html.match(/exitFirstPerson\\(/g)||[]).length!==2) {
+  throw new Error("A remote or single-press exitFirstPerson call remains");
+}
+if (html.includes('add("Return to orbital view<small>Esc</small>",exitFirstPerson)')) {
+  throw new Error("A remote return button remains in the exploration toolbar");
+}
+
 console.log("Validated " + inlineScripts.length + " inline script(s), " + weapons.length + " weapons, " + mods.length + " modifications, four priced vehicles, Garage purchase/save migration, and selected-vehicle deployment safeguards.");
