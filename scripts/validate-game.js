@@ -62,4 +62,14 @@ if (html.includes(String.fromCharCode(92) + "n.ld-vehicle-visual")) throw new Er
 if (!html.includes("pendingVehiclePurchase={id,cost}") || !html.includes("loadoutCompleteVehiclePurchase(true)")) {
   throw new Error("Vehicle purchase confirmation flow is incomplete");
 }
+
+for (const required of ["deploymentLocationCatalog", "renderDeploymentMap", "selectDeploymentLocation", "confirmDeploymentLocation", "closeDeploymentMap", "deploymentMapOpen", "pendingDeploymentTarget"]) {
+  if (!html.includes(required)) throw new Error("Missing Stage 40 deployment map behavior: " + required);
+}
+if (!html.includes('onclick="deployExplorationFromLoadout()"') || !html.includes('onclick="confirmDeploymentLocation()"')) {
+  throw new Error("Loadout Deploy or deployment confirmation is not wired");
+}
+if (!html.includes("deploymentApproved") || !html.includes("discoveredWaystones")) throw new Error("Deployment destinations must respect saved discovery and POI approval data");
+if (!html.includes('new Set(["res","habitat","clay"') || !html.includes('if(deploymentMapOpen){closeDeploymentMap();return}')) throw new Error("Residence/habitat deployment access or Escape-to-loadout behavior is missing");
+if (!html.includes("deploymentMapOpen?deploymentMap") || !html.includes("deploymentMapOpen||menuOpen")) throw new Error("Deployment map controller focus/back integration is missing");
 console.log("Validated " + inlineScripts.length + " inline script(s), " + weapons.length + " weapons, " + mods.length + " modifications, four priced vehicles, Garage purchase/save migration, and selected-vehicle deployment safeguards.");
