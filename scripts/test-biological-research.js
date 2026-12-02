@@ -39,7 +39,7 @@ context.world={planets:[{id:1,name:"Test Planet"},{id:2,name:"Second Planet"}]};
 let missions=context.fpBioMissionCatalog();
 const sampleMissions=missions.filter(m=>m.type==="sample");
 assert.equal(sampleMissions.length,3,"a species gets one sample objective globally, not one per planet");
-assert.deepEqual(sampleMissions.map(m=>m.id).sort(),["sample-flyer","sample-grazer","sample-predator"]);
+assert.equal(sampleMissions.map(m=>m.id).sort().join(","),"sample-flyer,sample-grazer,sample-predator");
 assert.equal(missions.filter(m=>m.type==="scan").length,4,"scan objectives remain planet-specific");
 const gallery=missions.find(m=>m.type==="gallery");
 assert.equal(gallery.id,"gallery-global-v2");
