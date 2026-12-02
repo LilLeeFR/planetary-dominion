@@ -77,6 +77,7 @@ assert(ids.has("poi-approved"),"Approved discovered POI must be available.");
 assert(!ids.has("poi-unapproved"),"Unapproved POI must not be shown.");
 assert(!ids.has("colony-building-3"),"Non-return / invalid building must not be shown.");
 assert(locations.every(x=>Number.isFinite(x.spawnX)&&Number.isFinite(x.spawnZ)),"Every option must have a safe spawn offset.");
+for(const p of locations.filter(x=>x.type!=="center"))assert(Math.hypot(p.spawnX-p.x,p.spawnZ-p.z)>5.25,"Deployment spawn must not begin inside the immediate return-point interaction radius: "+p.id);
 assert(html.includes('onclick="confirmDeploymentLocation()"'),"Confirmation button must be wired.");
 assert(html.includes('onclick="closeDeploymentMap()"'),"Back/cancel controls must be wired.");
 assert(html.includes('if(deploymentMapOpen){closeDeploymentMap();return}'),"Escape must return from the map to the loadout without exiting preparation.");
@@ -90,4 +91,26 @@ assert(confirm.includes("deploymentLocationCatalog()")&&confirm.includes("enterF
 assert(confirm.indexOf("deploymentLocationCatalog()")<confirm.indexOf("enterFirstPerson()"),"Destination must be revalidated before deployment.");
 assert(html.includes("if(pendingDeploymentTarget){FP.x="),"Confirmed destination must be passed to the first-person spawn handoff.");
 assert(html.includes("deploymentApproved:!!(o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint)"),"POI approval must be persisted with discovered map records.");
+
+vm.runInContext(`
+let deploymentMapOpen=false,deploymentMapSelectedId="city-center-0",pendingDeploymentTarget=null,explorationLoadoutOpen=true,equipmentPauseActive=true;
+let view="pl",trans=false,FP={active:false},PT={grass:{}},deploymentCalls=0,renderCalls=0,capturedTarget=null;
+const deploymentMap={classList:{add(){},remove(){}}},deploymentMapList={querySelector(){return null}},pan={style:{display:"block"},classList:{add(){},remove(){}}};
+const say=()=>{},renderDeploymentMap=()=>{renderCalls++},enterFirstPerson=()=>{deploymentCalls++;capturedTarget=pendingDeploymentTarget;FP.active=true},equipmentPanel=()=>{};
+` + [
+  extractFunction(html,"deployExplorationFromLoadout"),
+  extractFunction(html,"closeDeploymentMap"),
+  extractFunction(html,"confirmDeploymentLocation")
+].join("\\n"),context);
+vm.runInContext("deployExplorationFromLoadout()",context);
+assert(vm.runInContext("deploymentMapOpen",context),"Deploy click must open the full-screen map.");
+assert(vm.runInContext("deploymentCalls===0",context),"Opening the map must not start first-person exploration.");
+assert(vm.runInContext("renderCalls===1",context),"Opening the map must populate destinations.");
+vm.runInContext("closeDeploymentMap()",context);
+assert(!vm.runInContext("deploymentMapOpen",context),"Back/cancel must close the map.");
+assert(vm.runInContext("explorationLoadoutOpen&&pan.style.display==='block'&&deploymentCalls===0",context),"Back/cancel must return to the loadout without deploying.");
+vm.runInContext("deploymentMapSelectedId='city-center-0';deployExplorationFromLoadout();confirmDeploymentLocation()",context);
+assert(vm.runInContext("deploymentCalls===1&&FP.active",context),"Explicit confirmation must be the only action that begins exploration.");
+assert(vm.runInContext("capturedTarget&&capturedTarget.id==='city-center-0'&&capturedTarget.type==='center'",context),"The selected destination must be handed to the deployment spawn.");
+
 console.log("Stage 40 deployment-map tests passed: valid destination catalog, hidden-location filtering, approval filtering, spawn offsets, map opening without deployment, explicit confirmation, controller focus, and target handoff.");
