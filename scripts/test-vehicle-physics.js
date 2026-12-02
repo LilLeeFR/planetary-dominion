@@ -13,7 +13,7 @@ for (const token of [
   "function fpVehicleMoveToward", "function fpVehiclePhysicsUpdate", "fpVehicleTouchControls",
   "fpVehicleHoldControl(fpDriveThrottleButton", "fpVehicleHoldControl(fpDriveBrakeButton",
   "fpVehicleLightsButton.addEventListener", "function fpVehicleRepair",
-  "wheel.userData.localX=x", "wheel.userData.localZ=z", "wheel.userData.baseY=y",
+  "w.userData.localX=x", "w.userData.localZ=z", "w.userData.baseY=y",
   "wheel.userData.strut", "wheel.userData.terrainHeight", "record.odometer",
   "record.engineTemperature", "record.disabled", "record.lastPhysicsSavedAt",
   "fpVehiclePersist(v,true)", "10 iron and 5 alloy", "fpSurfaceDistance(o.x,o.z,nx,nz,curP)"
