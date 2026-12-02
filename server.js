@@ -228,8 +228,9 @@ app.get('/api/saves', auth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 app.put('/api/saves', auth, async (req, res, next) => {
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     const slot = String(req.body.slot || '');
     const data = req.body.data;
     if (!validSlot(slot)) return fail(res, 400, 'Invalid save slot.');
@@ -277,7 +278,7 @@ app.put('/api/saves', auth, async (req, res, next) => {
   } catch (error) {
     try { await client.query('ROLLBACK'); } catch (_) { /* transaction may already be closed */ }
     next(error);
-  } finally { client.release(); }
+  } finally { if (client) client.release(); }
 });
 
 app.get('/api/friends', auth, async (req, res, next) => {
@@ -324,9 +325,10 @@ app.post('/api/friends/accept', auth, async (req, res, next) => {
 });
 
 app.post('/api/party/create', auth, async (req, res, next) => {
-  const client = await pool.connect();
+  let client;
   let oldCodes = [];
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     oldCodes = await detachUserFromParties(client, req.user.id);
     let code = null;
@@ -344,12 +346,13 @@ app.post('/api/party/create', auth, async (req, res, next) => {
   } catch (error) {
     try { await client.query('ROLLBACK'); } catch (_) { /* ignore */ }
     next(error);
-  } finally { client.release(); }
+  } finally { if (client) client.release(); }
 });
 app.post('/api/party/join', auth, async (req, res, next) => {
-  const client = await pool.connect();
+  let client;
   let oldCodes = [];
   try {
+    client = await pool.connect();
     const code = cleanName(req.body.code).toUpperCase();
     if (!validPartyCode(code)) return fail(res, 400, 'Enter a valid six-character party code.');
     await client.query('BEGIN');
@@ -373,7 +376,7 @@ app.post('/api/party/join', auth, async (req, res, next) => {
   } catch (error) {
     try { await client.query('ROLLBACK'); } catch (_) { /* ignore */ }
     next(error);
-  } finally { client.release(); }
+  } finally { if (client) client.release(); }
 });
 app.get('/api/party/:code', auth, async (req, res, next) => {
   try {
@@ -386,8 +389,9 @@ app.get('/api/party/:code', auth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 app.post('/api/party/leave', auth, async (req, res, next) => {
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     const code = cleanName(req.body.code).toUpperCase();
     if (!validPartyCode(code)) return fail(res, 400, 'Invalid party code.');
     await client.query('BEGIN');
@@ -403,7 +407,7 @@ app.post('/api/party/leave', auth, async (req, res, next) => {
   } catch (error) {
     try { await client.query('ROLLBACK'); } catch (_) { /* ignore */ }
     next(error);
-  } finally { client.release(); }
+  } finally { if (client) client.release(); }
 });
 
 server.on('upgrade', async (req, socket, head) => {
