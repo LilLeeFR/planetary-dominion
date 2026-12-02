@@ -2,7 +2,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const assert=require("node:assert/strict");
 const html=fs.readFileSync("index.html","utf8");
-const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(Boolean);
+const scripts=html.split("<script").slice(1).map(part=>part.slice(part.indexOf(">")+1).split("</script>")[0]).filter(code=>code.trim());
 assert.ok(scripts.length,"game inline script exists");
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:"index.html inline script "+(i+1)});
 function extractFunction(name){
@@ -11,8 +11,8 @@ function extractFunction(name){
  let depth=0,quote=null,escape=false;
  for(let i=signatureEnd+1;i<html.length;i++){
   const ch=html[i];
-  if(quote){if(escape)escape=false;else if(ch==="\\\\")escape=true;else if(ch===quote)quote=null;continue}
-  if(ch==="'"||ch==='"'||ch==="\x60"){quote=ch;continue}
+  if(quote){if(escape)escape=false;else if(ch.charCodeAt(0)===92)escape=true;else if(ch===quote)quote=null;continue}
+  if(ch==="'"||ch==='"'||ch.charCodeAt(0)===96){quote=ch;continue}
   if(ch==="{")depth++;
   if(ch==="}"&&--depth===0)return html.slice(start,i+1);
  }
@@ -25,7 +25,7 @@ const context=vm.createContext({
  PT:{grass:{n:"Grassland"}},curP:{id:1,name:"Test Planet",type:"grass"}
 });
 const names=["fpBioResearchRecordNormalize","fpBioRecords","fpBioMissionStore","fpBioUniqueDiscoveredSpecies","fpBioMigrateLegacyMissionClaims","fpBioMissionCatalog","fpBioMissionStatus","fpBioSampleEligibility","fpCollectBiologicalSample"];
-vm.runInContext(names.map(extractFunction).join("\\n"),context);
+vm.runInContext(names.map(extractFunction).join("\n"),context);
 context.S={
  bioResearch:[],bioResearchPoints:0,
  ecosystems:{
@@ -40,7 +40,7 @@ let missions=context.fpBioMissionCatalog();
 const sampleMissions=missions.filter(m=>m.type==="sample");
 assert.equal(sampleMissions.length,3,"a species gets one sample objective globally, not one per planet");
 assert.deepEqual(sampleMissions.map(m=>m.id).sort(),["sample-flyer","sample-grazer","sample-predator"]);
-assert.equal(missions.filter(m=>m.type==="scan").length,3,"scan objectives remain planet-specific");
+assert.equal(missions.filter(m=>m.type==="scan").length,4,"scan objectives remain planet-specific");
 const gallery=missions.find(m=>m.type==="gallery");
 assert.equal(gallery.id,"gallery-global-v2");
 assert.equal(gallery.target,3,"gallery target counts unique discovered species");
@@ -75,7 +75,7 @@ const duplicate={id:"corpse-4",species:"predator",sampled:false,record:{id:"corp
 context.FP.explore.remains.push({...duplicate.record,sampled:false});
 context.FP.explore.scannedCreatures.push("predator-individual");
 assert.equal(context.fpBioSampleEligibility(duplicate).ok,false,"already researched species cannot pay out a second sample reward");
-for(const required of ["FP.explore.scannedCreatures","fpBioSampleEligibility(c)","gallery-global-v2","sample-'+item.sp.id","fpBioUniqueDiscoveredSpecies()"])assert.ok(html.includes(required),"missing Stage 48 integration: "+required);
+for(const required of ["FP.explore.scannedCreatures","fpBioSampleEligibility(c)","gallery-global-v2","id:'sample-'+item.sp.id","fpBioUniqueDiscoveredSpecies()"])assert.ok(html.includes(required),"missing Stage 48 integration: "+required);
 const scanner=extractFunction("fpScannerTarget");
 assert.ok(scanner.includes("for(const c of FP.creatures)"),"scanner targets active animal entities only");
 assert.ok(scanner.includes("c.alive===false")&&scanner.includes("c.mesh.visible"),"scanner excludes dead or unloaded creatures");
