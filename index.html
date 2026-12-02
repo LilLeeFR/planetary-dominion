@@ -2029,7 +2029,7 @@ function fpUpdate(dt){
  if(performance.now()-FPW.lastHud>180){FPW.lastHud=performance.now();hud()}if(performance.now()-FP.lastSave>12000){FP.lastSave=performance.now();fpSavePosition()}
 }
 function fpTouchLook(dx,dy,source="touch"){const sens=source==="mouse"?INPUT_PREFS.mouseLook:INPUT_PREFS.touchLook,scale=.004*sens;if(FP.vehicle)FP.vehicleCameraYaw-=dx*scale;else FP.yaw-=dx*scale;FP.pitch=Math.max(-1.35,Math.min(1.35,FP.pitch-dy*scale))}
-function fpJumpAction(){if(FP.active&&!FP.vehicle){FP.jump=true;FP.jumpBuffer=Math.max(FP.jumpBuffer||0,.14)}}
+function fpJumpAction(){if(FP.active&&!FP.vehicle)FP.jumpBuffer=Math.max(FP.jumpBuffer||0,.14)}
 function fpMapToggle(){if(!FP.active)return;if(fpFullMap.classList.contains('open')){fpMapClose();return}fpFullMap.classList.add('open');fpFullMapTitle.textContent=(curP?.name||'PLANET')+' · EXPLORATION MAP';fpMapDrawFull();fpFullMapClose.focus?.()}
 function fpMapClose(){fpFullMap.classList.remove('open');if(FP.active)fpMapDrawMapAfterClose()}
 function fpMapDrawMapAfterClose(){fpDrawMap()}
