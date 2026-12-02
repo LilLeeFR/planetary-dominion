@@ -1854,7 +1854,7 @@ const EXPLORATION_UPGRADES={
 // Stage 20: equipment-panel pause is strictly local to Solo Play Against AI.
 let equipmentPauseActive=false;
 function equipmentSimulationPaused(){return !!(equipmentPauseActive&&S?.gameMode==="solo"&&!MP.role)}
-function closeInfoPanel(){pan.style.display="none";pan.classList.remove("start-select");explorationLoadoutOpen=false;equipmentPauseActive=false;FP.scan&&(FP.scan.active=false);}
+function closeInfoPanel(){pan.style.display="none";pan.classList.remove("start-select");if(explorationLoadoutOpen&&view==="pl"&&curP)pdg=curP.r*3.4;explorationLoadoutOpen=false;equipmentPauseActive=false;FP.scan&&(FP.scan.active=false);}
 function ensureExplorationUpgrades(){if(!S)return;S.explorationUpgrades=S.explorationUpgrades||{};for(const id of Object.keys(EXPLORATION_UPGRADES))S.explorationUpgrades[id]=Math.max(0,Math.min(EXPLORATION_UPGRADES[id].max,Number(S.explorationUpgrades[id]||0)))}
 function explorationUpgradeLevel(id){ensureExplorationUpgrades();return Number(S?.explorationUpgrades?.[id]||0)}
 function explorationUpgradeCost(id){const d=EXPLORATION_UPGRADES[id];return d?d.base*(explorationUpgradeLevel(id)+1):Infinity}
