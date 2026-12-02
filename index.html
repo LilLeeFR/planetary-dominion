@@ -2473,13 +2473,13 @@ function fpSurfaceDistance(x1,z1,x2,z2,p=curP){
 }
 function fpPoleTransformState(x,z,yaw,vx,vz,radius,direction){
  const shift=Math.PI*radius;
- return {x:x+shift,z:direction>0?shift-z:-shift-z,yaw:Math.PI-yaw,vx,vz:-vz};
+ return {x:x+shift,z:direction>0?shift-z:-shift-z,yaw:yaw+Math.PI,vx:-vx,vz:-vz};
 }
 function fpTransformPoleRecord(record,direction,shift){
  if(!record||!Number.isFinite(record.x)||!Number.isFinite(record.z))return;
  record.x+=shift;record.z=direction>0?shift-record.z:-shift-record.z;
- if(Number.isFinite(record.yaw))record.yaw=Math.PI-record.yaw;
- if(Number.isFinite(record.surfaceYaw))record.surfaceYaw=Math.PI-record.surfaceYaw;
+ if(Number.isFinite(record.yaw))record.yaw+=Math.PI;
+ if(Number.isFinite(record.surfaceYaw))record.surfaceYaw+=Math.PI;
 }
 function fpNormalizePole(){
  if(!curP)return;
@@ -2489,14 +2489,14 @@ function fpNormalizePole(){
   direction=FP.z>half?1:-1;
   const next=fpPoleTransformState(FP.x,FP.z,FP.yaw,FP.vx,FP.vz,R,direction);
   FP.x=next.x;FP.z=next.z;FP.yaw=next.yaw;FP.vx=next.vx;FP.vz=next.vz;
-  if(FP.vehicleYaw!=null)FP.vehicleYaw=Math.PI-FP.vehicleYaw;
+  if(FP.vehicleYaw!=null)FP.vehicleYaw+=Math.PI;
   for(const o of FP.objects||[]){
    fpTransformPoleRecord(o,direction,shift);
-   if(o._pdSurfaceYaw!=null)o._pdSurfaceYaw=Math.PI-o._pdSurfaceYaw;
+   if(o._pdSurfaceYaw!=null)o._pdSurfaceYaw+=Math.PI;
    if(o.creature){
     const c=o.creature;
     for(const k of ["x","z","homeX","homeZ","targetX","targetZ"]){if(Number.isFinite(c[k])){if(k==="x"||k.endsWith("X"))c[k]+=shift;else c[k]=direction>0?shift-c[k]:-shift-c[k]}}
-    if(Number.isFinite(c.surfaceYaw))c.surfaceYaw=Math.PI-c.surfaceYaw;
+    if(Number.isFinite(c.surfaceYaw))c.surfaceYaw+=Math.PI;
    }
    if(o.corpse){fpTransformPoleRecord(o.corpse,direction,shift)}
    if(o.vehicle)fpTransformPoleRecord(o.vehicle,direction,shift);
