@@ -68,7 +68,11 @@ Merged into `main` and deployed to Render.
 
 ### Stage 36 — Exploration Loadout Interface
 
-Implemented on branch `stage-36-exploration-loadout-interface`; validation passed. Pull request review and Render deployment are the remaining release steps.
+Merged into `main` and confirmed live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/5
+- Merge commit: `e2a73f407134633f64e3b91d096cd3c25aaaae9a`
+- Render deployment: `dep-dc87h03tqb8s73cfv0hg` — `live`.
 
 Implemented:
 - Replaced the previous plain equipment panel with a polished, responsive exploration preparation interface.
@@ -95,12 +99,32 @@ Validation:
 - Verified active-exploration equipment does not display preparation-only Deploy/Exit controls or retain preparation-panel styling.
 - Real browser visual testing and physical iPad/Xbox testing were not available.
 
-Next stage after Stage 36 release: Stage 37 — Weapons and Research Point Unlocks.
+### Stage 37 — Weapons and Research Point Unlocks
+
+Implemented on branch `stage-37-weapon-research-unlocks`; all code-level and isolated behavior tests passed. Pull request and Render release remain.
+
+Implemented:
+- Kept the existing 13-weapon catalog and the existing two free starter weapons (Pulse Carbine and Pulse Sidearm).
+- Added an individual Military Research Point price for each of the other 11 weapons. Prices: Volt SMG 75, Magnum Arc Pistol 70, Arc Battle Rifle 90, Plasma Rifle 140, Plasma Pistol 110, Scatterwave 155, Needlepoint 160, Phase Pistol 190, Aegis Heavy Emitter 210, Longshot Beam Rifle 220, Nova Disruptor 250.
+- Weapon cards show their existing combat stats, description, category, distinct vector model preview, technology requirement, Research Point price, and green/red affordability state.
+- Existing Armory technology tiers remain the prerequisite gates. Completing a tier now makes its weapons available for individual purchase; it no longer automatically grants every weapon to new progression.
+- Added a confirmation step before purchase. Confirmation rechecks ownership, technology, and current balance; deducts the exact Military Research amount once; adds the weapon to the saved unlock list; equips it in its correct primary or sidearm slot; updates the held weapon model during active exploration; saves; and refreshes the UI.
+- Duplicate purchases, cancelled purchases, insufficient balances, and changed balances between confirmation and finalization cannot charge the player.
+- Updated the first-person Armory entry point to use the same full loadout and purchase interface.
+- Added backward-compatible save migration: old saves that already had the previous Armory and completed the relevant weapon technology retain the weapons that the old game had automatically granted. New Armory progression uses individual purchases. Existing save schema and currencies are unchanged.
+- No new currency was added; all weapon purchases use existing `S.mil` Military Research Points.
+
+Validation:
+- Full game inline JavaScript and backend `server.js` parse successfully.
+- Catalog audit confirmed 13 weapons, 2 starter weapons, 11 individually priced weapons, and no missing prices.
+- Isolated tests verified all 13 unique weapon vector previews, affordability states, technology gating, explicit confirmation, exact point deduction, correct slot equip, duplicate protection, cancel/no-charge, insufficient balance, balance recheck at confirmation, and legacy-save migration.
+- Physical browser, iPad Safari, and Xbox controller testing are not available in this environment.
+
+Next stage: Stage 38 — Weapon Modifications.
 
 ## Remaining stage roadmap
 
-- **Stage 36 — Loadout Interface:** polished exploration preparation screen with Main Weapons, Pistols, weapon modifications, Garage, Research Point balance, selected equipment, Deploy, and Exit.
-- **Stage 37 — Weapons and Research Point Unlocks:** detailed weapon cards, statistics, research costs, locked/unlocked states, purchase confirmation, persistence, equip behavior, and no duplicate charges. Use existing Research Points only.
+- **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
 - **Stage 38 — Weapon Modifications:** compatible scopes, optics, barrels, muzzles, magazines, grips, stocks, recoil/accuracy/reload improvements; saved configurations and actual gameplay effects.
 - **Stage 39 — Vehicle Garage:** separate garage, detailed vehicle cards, Research Point unlocks, selection persistence, and correct vehicle spawn. Preserve the six-wheel rover, four-wheel buggy, armored vehicle, and hover vehicle identities.
 - **Stage 40 — Deployment Map:** full-screen map opened by Deploy, discovered locations only, valid deployment points, labels/info, confirmation, and return to loadout.
