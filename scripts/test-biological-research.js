@@ -82,7 +82,7 @@ context.FP.explore.remains.push({id:"corpse-6",creatureId:"missing-expiry-indivi
 context.FP.explore.scannedCreatures.push("missing-expiry-individual");
 assert.equal(context.fpBioSampleEligibility(missingExpiry).ok,false,"remains without a valid expiry are rejected");
 context.S.bioResearch=[{species:"predator",name:"Longgrass Fang",planetId:1,researchPoints:50,sampleCollectedAt:1}];
-const duplicate={id:"corpse-4",species:"predator",sampled:false,record:{id:"corpse-4",creatureId:"predator-individual",expiresAt:Date.now()+60000}};
+const duplicate={id:"corpse-4",species:"predator",sampled:false,record:{id:"corpse-4",creatureId:"predator-individual",species:"predator",expiresAt:Date.now()+60000}};
 context.FP.explore.remains.push({...duplicate.record,sampled:false});
 context.FP.explore.scannedCreatures.push("predator-individual");
 assert.equal(context.fpBioSampleEligibility(duplicate).ok,false,"already researched species cannot pay out a second sample reward");
