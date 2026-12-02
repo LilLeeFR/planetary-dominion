@@ -2052,28 +2052,8 @@ function fpUpdate(dt){
  const run=keys.shift||FP.run,move=fpMovementInputVector(forward,side,FP.yaw);
  let mx=move.x,mz=move.z;if(typeof fpMovementChartOverride!=='undefined'&&fpMovementChartOverride){mx=fpMovementChartOverride.x;mz=fpMovementChartOverride.z;const length=Math.hypot(mx,mz);if(length>1){mx/=length;mz/=length}}FP.moveX=mx;FP.moveY=mz;
  if(FP.vehicle){
-  const v=FP.vehicle,def=VEHICLE_DEFS[v.type];if(!def){fpExitVehicle();return}
-  const throttle=Math.max(-1,Math.min(1,forward)),steer=Math.max(-1,Math.min(1,side));
-  const vehicleBonus=1+explorationUpgradeLevel("vehicle")*.06;const target=throttle>=0?throttle*def.speed*vehicleBonus:throttle*def.speed*vehicleBonus*.42;
-  const grip=1-Math.exp(-dt*def.accel);FP.vehicleSpeed+=(target-FP.vehicleSpeed)*grip;
-  if(Math.abs(throttle)<.025)FP.vehicleSpeed*=Math.exp(-dt*(def.hover?1.5:2.2));
-  FP.vehicleYaw+=steer*def.turn*(.22+Math.min(1,Math.abs(FP.vehicleSpeed)/Math.max(1,def.speed)))*Math.sign(FP.vehicleSpeed||1)*dt;
-  const vehicleFrame=fpGlobeFrame(FP.x,FP.z,curP),vehicleForward=vehicleFrame.east.clone().multiplyScalar(-Math.sin(FP.vehicleYaw)).add(vehicleFrame.north.clone().multiplyScalar(Math.cos(FP.vehicleYaw))).multiplyScalar(FP.vehicleSpeed),vehicleChart=fpWorldToChart(FP.x,FP.z,vehicleForward,curP),nx=FP.x+vehicleChart.x*dt,nz=FP.z+vehicleChart.z*dt;
-  const oldGround=fpHeight(FP.x,FP.z,curP),newGround=fpHeight(nx,nz,curP),dist=Math.max(.001,Math.hypot(nx-FP.x,nz-FP.z)),slope=Math.abs(newGround-oldGround)/dist;
-  const wet=newGround<FP.waterY+.08;if(wet&&!def.hover){FP.vehicleSpeed*=.25;}
-  const terrainPenalty=def.hover?1:Math.max(.38,1-slope*(def.terrain<1?1.8:.85));
-  let tx=FP.x+(nx-FP.x)*terrainPenalty,tz=FP.z+(nz-FP.z)*terrainPenalty,blocked=false;
-  for(const o of FP.objects){if(o.type!=="building"&&o.type!=="waystone"&&o.type!=="ship"&&o.type!=="vehicle")continue;if(o===v.object)continue;const dx=tx-o.x,dz=tz-o.z,d=Math.hypot(dx,dz),min=(o.r||1.5)+1.05;if(d<min){blocked=true;if(d>.001){tx=o.x+dx/d*min;tz=o.z+dz/d*min}else{tx=FP.x;tz=FP.z}}}
-  if(blocked){if(Math.abs(FP.vehicleSpeed)>6){v.health=Math.max(0,v.health-Math.max(1,Math.round(Math.abs(FP.vehicleSpeed)*.22)));v.record.health=v.health; if(v.health<=0){say("Vehicle disabled by collision damage");fpDestroyVehicle();return}else say("Vehicle impact · integrity "+v.health)}FP.vehicleSpeed*=.22}
-  FP.x=tx;FP.z=tz;fpEnsureChunks(curP);
-  const ground=fpHeight(FP.x,FP.z,curP),bob=def.hover?Math.sin(FP.clock*3.4)*.12:Math.sin(FP.clock*7+Math.abs(FP.vehicleSpeed))*.025;
-  v.x=FP.x;v.z=FP.z;v.yaw=FP.vehicleYaw;v.record.x=FP.x;v.record.z=FP.z;v.record.yaw=FP.vehicleYaw;v.object.x=FP.x;v.object.z=FP.z;FP.explore.vehicle=v.record;v.mesh.position.set(FP.x,ground+bob,FP.z);v.mesh.rotation.y=FP.vehicleYaw;
-  for(const wheel of v.wheels||[]){wheel.rotation.x-=FP.vehicleSpeed*dt/(wheel.userData.radius||.45);wheel.rotation.y=wheel.userData.localZ<0?steer*.28:0;const offset=Math.max(-.3,Math.min(.3,fpHeight(FP.x+wheel.userData.localX,FP.z+wheel.userData.localZ,curP)-ground));wheel.position.y=wheel.userData.baseY+offset*.68;if(wheel.userData.hub){wheel.userData.hub.position.y=wheel.position.y;wheel.userData.hub.rotation.x=wheel.rotation.x;wheel.userData.hub.rotation.y=wheel.rotation.y}}
-  if(v.hoverUnits)for(let i=0;i<v.hoverUnits.length;i++)v.hoverUnits[i].material.emissiveIntensity=.45+.2*Math.sin(FP.clock*5+i);
-  FP.y=ground+(def.hover?2.0:1.15);
-  const vehicleCamYaw=FP.vehicleYaw+FP.vehicleCameraYaw;FP.yaw=vehicleCamYaw;camPl.position.set(FP.x+Math.sin(FP.vehicleYaw)*8,ground+4.6,FP.z+Math.cos(FP.vehicleYaw)*8);camPl.rotation.order="YXZ";camPl.rotation.set(FP.pitch-.24,vehicleCamYaw,0);
-  if(FPW.model)FPW.model.visible=false;
-  if(cfg.audio&&Math.abs(FP.vehicleSpeed)>1&&performance.now()-FP.vehicleAudioAt>520){FP.vehicleAudioAt=performance.now();uiTone(78+Math.abs(FP.vehicleSpeed)*7,.07)}
+  const v=FP.vehicle;if(v.disabled||v.health<=0){v.speed=0;FP.vehicleSpeed=0;FP.driveTrigger=0;FP.vehicleYaw=v.yaw;fpVehiclePhysicsUpdate(v,dt,0,0)}
+  else fpVehiclePhysicsUpdate(v,dt,forward,side);
  }else{
   const moveBonus=1+explorationUpgradeLevel("movement")*.08,speed=(run?10:5.2)*moveBonus,hasInput=Math.hypot(mx,mz)>.001;
   const response=1-Math.exp(-dt*(FP.grounded?(hasInput?13:10):3.6));
