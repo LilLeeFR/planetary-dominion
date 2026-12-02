@@ -72,4 +72,18 @@ if (!html.includes('onclick="deployExplorationFromLoadout()"') || !html.includes
 if (!html.includes("deploymentApproved") || !html.includes("discoveredWaystones")) throw new Error("Deployment destinations must respect saved discovery and POI approval data");
 if (!html.includes('new Set(["res","habitat","clay"') || !html.includes('if(deploymentMapOpen){closeDeploymentMap();return}')) throw new Error("Residence/habitat deployment access or Escape-to-loadout behavior is missing");
 if (!html.includes("deploymentMapOpen?deploymentMap") || !html.includes("deploymentMapOpen||menuOpen")) throw new Error("Deployment map controller focus/back integration is missing");
+
+for (const required of [
+  "deploymentDefaultLocationId", "restoreDeploymentEquipment", "lastPositionSavedAt",
+  "S.armory.activeSlot", "fpSavePosition(false)", "fpRestoreRemains(p);fpRestoreVehicle()"
+]) {
+  if (!html.includes(required)) throw new Error("Missing Stage 41 complete-deployment restoration: " + required);
+}
+if (!html.includes('saved:"LAST SAVED POSITION"') || !html.includes('find(x=>x.type==="saved")?.id||list.find(x=>x.type==="center")?.id')) {
+  throw new Error("Returning-player saved-position default or first-time City Center default is missing");
+}
+if (!html.includes("spawnPitch") || !html.includes("pendingDeploymentTarget.pitch")) {
+  throw new Error("Saved deployment camera orientation is not restored");
+}
+
 console.log("Validated " + inlineScripts.length + " inline script(s), " + weapons.length + " weapons, " + mods.length + " modifications, four priced vehicles, Garage purchase/save migration, and selected-vehicle deployment safeguards.");
