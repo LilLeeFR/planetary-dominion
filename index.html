@@ -987,7 +987,7 @@ function tickFactionEconomy(f,dt){
   c.sci=(c.sci||0)+c.researchRate*dt;
  }
  f.research.science=(f.research.science||0)+f.colonies.reduce((n,p)=>n+(f.colonyData[p]?.researchRate||0),0)*dt;
- f.research.military=(f.research.military||0)+f.colonies.reduce((n,p)=>n+(f.colonyData[p]?.population||0)*.006,0)*dt;
+ f.research.military=(f.research.military||0)+f.colonies.reduce((n,p)=>n+(f.colonyData[p]?.population||0)*.006*(S.warfare?.blockades?.includes(p)?0.5:1),0)*dt;
  const branch=["defensive","aggressive"].includes(f.personality)?"military":"science";
  for(const key of Object.keys(TECH)){const t=TECH[key];if(!t.ok||f.research.done[key]||!(t.tree==="shared"||(branch==="military"?["military","shipweapons","defense"].includes(t.tree):t.tree==="science"))||(t.req&&!f.research.done[t.req]))continue;const pool=branch==="military"?"military":"science";if((f.research[pool]||0)>=t.cost){f.research[pool]-=t.cost;f.research.done[key]=true;break}}
  f.score=factionScore(f);
