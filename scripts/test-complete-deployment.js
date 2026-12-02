@@ -119,7 +119,7 @@ const confirmContext={
   deploymentMapSelectedId:"last-position-0",deploymentMap:{classList:{remove(){}}},
   pan:{style:{display:"block"},classList:{remove(){},add(){}}},equipmentPauseActive:true,
   deploymentLocationCatalog:()=>[{id:"last-position-0",type:"saved",spawnX:27.25,spawnZ:-12.5,spawnYaw:1.2,spawnPitch:-.18}],
-  say(){},enterFirstPerson(){this.entered=true;this.handoff=this.pendingDeploymentTarget}
+  say(){},equipmentPanel(){},enterFirstPerson(){this.entered=true;this.handoff=this.pendingDeploymentTarget}
 };
 vm.createContext(confirmContext);
 vm.runInContext(extractFunction(html,"confirmDeploymentLocation"),confirmContext);
