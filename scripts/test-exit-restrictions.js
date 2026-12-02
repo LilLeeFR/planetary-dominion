@@ -69,6 +69,11 @@ lost.FP.objects=[];
 vm.runInContext("fpReturnHoldUpdate(.5)",lost);
 assert(!lost.fpReturnHold.active,"Moving away from the chosen point must cancel the hold.");
 
+const released=makeContext([objects[0]]);
+vm.runInContext("fpReturnHoldStart('touch')",released);
+vm.runInContext("fpReturnHoldStop('touch')",released);
+assert(!released.fpReturnHold.active&&released.fpReturnHold.elapsed===0,"Releasing touch before completion must cancel and reset the hold.");
+
 const changed=makeContext([objects[0]]);
 vm.runInContext("fpReturnHoldStart('controller')",changed);
 changed.FP.objects=[objects[2]];
