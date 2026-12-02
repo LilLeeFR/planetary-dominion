@@ -360,12 +360,38 @@ Validation:
 - No account, authentication, backend schema, multiplayer, AI warfare, or destructive save migration changes were made.
 - Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available; do not claim those tests were performed.
 
+### Stage 50 — AI Civilization Completion
+
+Merged into `main`, validated by GitHub Actions, and deployed to the existing Render service.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/32
+- Feature branch: `stage-50-ai-civilizations-warfare`
+- Main squash merge commit: `6f4ac4830c2bc1a25e6c765b020b2e2b4655ad8d`
+- GitHub Actions run #139 (`46998445467`) — `success`; all 17 workflow steps passed, including the Stage 50 AI suite and all previous game regression suites.
+- Render deployment for the Stage 50 gameplay merge: `dep-dc8auk8u01pc73eemc5g` — `live`, verified after the build completed.
+
+Implemented:
+- Audited and retained the existing faction system: deterministic solo-world faction generation, AI colonies, resource economies, population growth, research, timed Pioneer travel, expansion, cargo shuttles, diplomacy, treaties, fleets, orbital battles, invasions, and victory goals.
+- Added safe migration/normalization for legacy faction and colony data, bounded resource and fleet values, valid homeworld/colony references, ship transit/cargo state, research/treaty records, rivalry references, battle records, defenses, stations, and blockades. Existing valid AI progress is preserved.
+- Added copper and iron extractors to AI colony infrastructure and ongoing resource production, plus alloy processing from real copper/iron stockpiles. Mining and processing consume colony energy.
+- Removed free timer-based AI fleet generation. AI fleet commissioning now requires the faction's own colony brick and alloy stockpiles plus military research, and deducts those costs before adding a ship.
+- Hardened AI ship travel and colonization against invalid destinations, active-trip replacement, insufficient fuel, gas-giant colonization, and duplicate colony records.
+- Validated treaty types and prevent treaty proposals while the faction is at war; existing relation thresholds and alliance prerequisite remain.
+- Hardened combat against invalid participants/targets, self-battles, duplicate active engagements, corrupted saved battles, and repeated resolution. Player and AI invasions update ownership and faction colony rosters.
+- Orbital space-battle victories establish saved blockades. Blockades reduce affected player and AI colony production/research; successful invasion clears the blockade.
+- Preserved the solo-only boundary: AI faction simulation and warfare do not run in standard/tutorial mode or multiplayer. No multiplayer protocol, accounts, authentication, or backend schema changes were made.
+- Added `scripts/test-ai-civilizations.js` and wired it into `.github/workflows/validate-game.yml`.
+
+Validation:
+- GitHub Actions run #139 passed all 17 steps, including all existing gameplay regression suites, the new Stage 50 suite, and `node --check server.js`.
+- Stage 50 regression tests cover faction generation, safe save migration, resource mining/alloy processing, paid fleet commissioning, AI ship travel and colonization, duplicate/self battle prevention, player and AI invasions, blockade penalties/removal, invalid battle cleanup, and multiplayer isolation.
+- Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available; do not claim those tests were performed.
+- No destructive player-save reset or database migration was introduced.
+
 ## Remaining stage roadmap
 
-- **Stages 37–48 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, and biological research are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
-- **Stage 49 — Solar System and Travel (NEXT):** audit and complete the integrated solar-system display, physical spaceship routes, meaningful travel time, destination/arrival state, correct landing, and strict prevention of zoom or selection bypasses. Selecting a planet must never count as arrival.
-- **Stage 50 — AI Civilization Completion:** solo-only AI resource gathering, colonies, research, expansion, fleets, defense, diplomacy, warfare, battles, invasions, blockades, planet capture, AI-vs-AI, treaties, and military progression. Never introduce AI warfare to multiplayer.
-- **Stage 51 — Final Integration:** integrate and audit all systems, repair regressions, verify saves/migrations, responsive UI, controls, rendering, performance, and deployment.
+- **Stages 37–50 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
+- **Stage 51 — Final Integration (NEXT):** conduct the complete end-to-end game audit, integrate and repair regressions, verify save compatibility/migrations, responsive UI, desktop/iPad/touch/controller behavior, rendering, performance, security boundaries, and final deployment. Do not assume that a passing automated test replaces manual browser/device testing.
 
 ## Detailed gameplay requirements to preserve and finish
 
@@ -397,8 +423,8 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. The current `main` branch contains the Stage 48 gameplay merge commit `01b4747cbf54cb46ef024a12a74a3d04d169bc76` and the updated Stage 48 handoff guide. Always inspect the actual current `main` HEAD before beginning new work. Stages 34–48 are merged; Stage 48's pull request is https://github.com/LilLeeFR/planetary-dominion/pull/26 and its Render deployment `dep-dc8ankou01pc73eebkgg` is confirmed Live. The complete Stage 48 repository snapshot and this guide are on `stage-48-handoff-package`.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Always inspect the actual current `main` HEAD before beginning new work. Stages 34–50 are merged. Stage 50 gameplay PR #32 is merged at `6f4ac4830c2bc1a25e6c765b020b2e2b4655ad8d`; GitHub Actions run #139 (`46998445467`) passed all 17 workflow steps. The Stage 50 Render deployment `dep-dc8auk8u01pc73eemc5g` is confirmed `live`. The complete Stage 50 repository snapshot and updated guide are on `stage-50-handoff-package`.
 
-The next stage is **Stage 49 — Solar System and Travel**. Before coding, inspect the actual current implementation of solar-system rendering, planet selection, Pioneer ship position, travel routes/timing, arrival state, camera transitions, and exploration deployment gates. Preserve the existing game and saves. Do not treat planet selection as arrival. Do not allow zoom to bypass travel. Build tests for route state, travel time, arrival validation, correct landing, and integration with the existing preparation/deployment flow. Keep AI warfare solo-only.
+The next stage is **Stage 51 — Final Integration**. Before coding, inspect the actual current `main` HEAD, latest checks, and Render deployment. Audit every existing system together: account/security, cloud/local saves and migrations, multiplayer/friends/parties/signaling, solar system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, AI solo-only warfare, and all input modes. Create end-to-end and regression tests, fix issues rather than papering them over, and verify performance/security boundaries. Do not claim physical browser/iPad/Xbox testing unless performed.
 
-Wait for the user's exact `CONTINUE` before starting Stage 49, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
+Wait for the user's exact `CONTINUE` before starting Stage 51, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
