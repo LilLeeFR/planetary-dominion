@@ -629,7 +629,7 @@ window.up=o=>{
 // ---- STAGE 3/4 colony and spaceship systems (kept in the master HTML)
 function normalizePlayerShipTransit(sh){
  if(!sh||!sh.transit)return false;
- const tr=sh.transit,from=Number(tr.from),to=Number(tr.to),duration=Number(tr.duration),elapsed=Number(tr.elapsed),fuel=Number(tr.fuel);
+ const tr=sh.transit,from=Number(tr.from),to=Number(tr.to),duration=Number(tr.duration),fuel=Number(tr.fuel),elapsed=Number.isFinite(Number(tr.elapsed))?Math.max(0,Number(tr.elapsed)):Number.isFinite(Number(tr.startedAt))?Math.max(0,(Date.now()-Number(tr.startedAt))/1000):0;
  const valid=Number.isInteger(from)&&Number.isInteger(to)&&from!==to&&!!world?.planets?.[from]&&!!world?.planets?.[to]&&Number.isFinite(duration)&&duration>0&&Number.isFinite(elapsed)&&elapsed>=0;
  if(!valid){
   if(Number.isFinite(fuel)&&fuel>0)sh.fuel=Math.min(Number(sh.maxFuel)||100,Math.max(0,Number(sh.fuel)||0)+fuel);
@@ -1444,7 +1444,7 @@ function updateShipMarker(){
  ensureStage3();const sh=S.ship;SC.shipMesh.visible=true;
  let pos;
  if(sh.transit){
-  const a=world.planets[sh.transit.from],b=world.planets[sh.transit.to],t=Math.max(0,Math.min(1,sh.transit.elapsed/sh.transit.duration)),arc=Math.max(5,Math.abs(a.orbit-b.orbit)*.12);
+  const a=world.planets[sh.transit.from],b=world.planets[sh.transit.to],t=Math.max(0,Math.min(1,sh.transit.elapsed/sh.transit.duration)),routeDistance=a.pos.distanceTo(b.pos),arc=Math.max(5,routeDistance*.12);
   pos=a.pos.clone().lerp(b.pos,t);pos.y+=Math.sin(t*Math.PI)*arc;
   const pts=[];for(let i=0;i<=48;i++){const u=i/48,v=a.pos.clone().lerp(b.pos,u);v.y+=Math.sin(u*Math.PI)*arc;pts.push(v)}
   if(SC.routeLine){for(let i=0;i<pts.length;i++){SC.routeLine.geometry.attributes.position.setXYZ(i,pts[i].x,pts[i].y,pts[i].z);SC.routeGlow.geometry.attributes.position.setXYZ(i,pts[i].x,pts[i].y,pts[i].z)}SC.routeLine.geometry.attributes.position.needsUpdate=true;SC.routeGlow.geometry.attributes.position.needsUpdate=true;SC.routeLine.geometry.computeBoundingSphere();SC.routeGlow.geometry.computeBoundingSphere();SC.routeLine.visible=SC.routeGlow.visible=true}
