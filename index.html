@@ -2290,7 +2290,7 @@ addEventListener("keyup",e=>{const k=e.key.toLowerCase();delete keys[k];if(k==="
 addEventListener("blur",()=>{for(const k in keys)delete keys[k];fpReturnHoldStop()});
 function resizeGame(){ren.setSize(innerWidth,innerHeight);camSys.aspect=camPl.aspect=innerWidth/innerHeight;camSys.updateProjectionMatrix();camPl.updateProjectionMatrix();GP.x=Math.min(innerWidth,Math.max(0,GP.x));GP.y=Math.min(innerHeight,Math.max(0,GP.y))}
 addEventListener("resize",resizeGame);addEventListener("orientationchange",()=>setTimeout(resizeGame,120));
-document.addEventListener("visibilitychange",()=>{if(document.hidden){for(const k in keys)delete keys[k];pt.clear();if(FP.active)fpSavePosition(false);if(world&&!S?.startingSelection)save()}else{last=performance.now();say("Simulation resumed")}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){for(const k in keys)delete keys[k];pt.clear();fpReturnHoldStop();if(FP.active)fpSavePosition(false);if(world&&!S?.startingSelection)save()}else{last=performance.now();say("Simulation resumed")}});
 // ---- controller support: standard Xbox / PlayStation mapping through the browser Gamepad API
 const gcursor=document.getElementById("gcursor"),ghelp=document.getElementById("ghelp");
 const GP={connected:false,index:-1,prev:[],x:innerWidth/2,y:innerHeight/2,uiFocus:false,root:null,focusIndex:0,navAt:0};
