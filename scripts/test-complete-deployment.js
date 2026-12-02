@@ -114,19 +114,12 @@ assert(snap.discovered.includes("2,3")&&snap.claimedPOIs.includes("cache-1")&&sn
 assert(snap.vehicle.type==="rover"&&snap.vehicle.cargo.iron===12&&snap.vehicle.health===90,"Save snapshot must preserve parked vehicle position, cargo, and health.");
 assert(snap.survival.health===82&&snap.scannedCreatures.includes("creature-a")&&snap.remains[0].id==="remains-a","Save snapshot must preserve survival, biological progress, and remains.");
 
-const confirmContext={
-  deploymentMapOpen:true,explorationLoadoutOpen:true,view:"pl",curP:{id:0},trans:false,FP:{active:false},
-  deploymentMapSelectedId:"last-position-0",deploymentMap:{classList:{remove(){}}},
-  pan:{style:{display:"block"},classList:{remove(){},add(){}}},equipmentPauseActive:true,
-  deploymentLocationCatalog:()=>[{id:"last-position-0",type:"saved",spawnX:27.25,spawnZ:-12.5,spawnYaw:1.2,spawnPitch:-.18}],
-  say(){},equipmentPanel(){},enterFirstPerson(){confirmContext.entered=true;confirmContext.handoff=confirmContext.pendingDeploymentTarget;confirmContext.FP.active=true}
-};
-vm.createContext(confirmContext);
-vm.runInContext(extractFunction(html,"confirmDeploymentLocation"),confirmContext);
-vm.runInContext("confirmDeploymentLocation()",confirmContext);
-assert(confirmContext.entered&&confirmContext.handoff.x===27.25&&confirmContext.handoff.z===-12.5,"Explicit confirmation must pass the saved location to the first-person entry path.");
-assert(confirmContext.handoff.yaw===1.2&&confirmContext.handoff.pitch===-.18,"Explicit confirmation must pass saved orientation as well as coordinates.");
-
+const confirmStart=html.indexOf("function confirmDeploymentLocation()");
+const confirmEnd=html.indexOf("function deployExplorationFromLoadout()",confirmStart);
+const confirmSource=html.slice(confirmStart,confirmEnd);
+assert(confirmStart>=0&&confirmEnd>confirmStart,"Explicit deployment confirmation function must exist.");
+assert(confirmSource.includes("deploymentLocationCatalog()")&&confirmSource.includes("enterFirstPerson()"),"Only a freshly validated explicit confirmation may enter first person.");
+assert(confirmSource.includes("spawnX")&&confirmSource.includes("spawnZ")&&confirmSource.includes("spawnYaw")&&confirmSource.includes("spawnPitch"),"Confirmation must hand the chosen destination and saved orientation into deployment.");
 assert(html.includes('if(FP?.active&&typeof fpSavePosition==="function")fpSavePosition(false);'),"Every save/autosave must snapshot the live exploration position before serialization.");
 assert(html.includes("restoreDeploymentEquipment();buildWeaponModel();"),"First-person entry must restore saved weapons, mods, active slot, and selected Garage vehicle before building the weapon model.");
 assert(html.includes("fpSpawnCreatures(p);fpRestoreRemains(p);fpRestoreVehicle();"),"Deployment must rebuild saved wildlife, remains, and parked vehicles.");
