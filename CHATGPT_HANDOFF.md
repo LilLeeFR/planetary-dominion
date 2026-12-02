@@ -22,7 +22,7 @@ This file is included so another ChatGPT conversation can continue the existing 
 - Stage 39 CSS formatting hotfix commit: `657b208862ecf6c575e3c478b782602e7b0a8db2`.
 - Stage 39 validation hardening commit: `b1565bcfb218893b2dd221229b0076c316407ebd`.
 - Stage 39 GitHub Actions validation: run #14 — all steps passed.
-- Stage 39 Render deployment: final deployment verification pending.
+- Stage 39 Render deployment: `dep-dc889irm3g5s73bqls50` — `live` (latest main commit `b1565bcfb218893b2dd221229b0076c316407ebd`).
 
 ## Important development rules
 
@@ -168,7 +168,7 @@ Validation:
 
 ### Stage 39 — Vehicle Garage
 
-Merged into `main`; automated validation passed. The latest Stage 39 code and validation updates are included in the package branch.
+Merged into `main`, deployed, and confirmed Live on Render. Automated validation passed. The latest Stage 39 code and validation updates are included in the package branch.
 
 - Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/9
 - Merge commit: `9026398bbe48a37c0cd318f1efa749df8c62992c`
