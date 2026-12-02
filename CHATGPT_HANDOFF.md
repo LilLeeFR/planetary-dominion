@@ -333,6 +333,33 @@ Validation:
 - No account, authentication, multiplayer, backend schema, or destructive save migration changes were made.
 - Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available; do not claim those tests were performed.
 
+### Stage 49 — Solar System and Pioneer Travel Integrity
+
+Merged into `main`, validated by GitHub Actions, and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/30
+- Feature branch: `stage-49-solar-system-travel`
+- Main squash merge commit: `a0de11ab8e62aa8cb5b124be634d4a523b19a341`
+- GitHub Actions push validation run: `46997026268` (run #107) — `success`; all 15 workflow steps passed, including the new Stage 49 travel suite and all previous regression suites.
+- Render deployment: `dep-dc8aq1mtlv9c738a91f0` — `live`.
+
+Implemented:
+- Audited and retained the existing solar-system display, orbital movement, planet selection, Pioneer ship marker, curved travel path, real-time elapsed travel, fuel consumption, and existing trade-route integration.
+- Changed manual Pioneer journey distance to use the current three-dimensional separation of the orbiting origin and destination planets, with a safe legacy fallback when positions are unavailable. Fuel and travel duration are calculated from that distance while preserving existing propulsion technology modifiers and existing balance bounds.
+- Saved each new trip's origin, destination, elapsed time, duration, fuel cost, measured distance, and departure timestamp. The Pioneer remains docked at its origin until the trip has actually completed.
+- Added safe saved-transit normalization. Valid older in-flight saves without an elapsed-time field derive progress from their saved departure timestamp. Invalid destinations/durations are cancelled safely, and recorded fuel is refunded once within the ship's maximum fuel.
+- Kept elapsed travel progress monotonic and bounded. Arrival is applied only to the validated saved destination after the duration elapses; arrival focuses that planet in the solar-system view but does not automatically deploy the player.
+- Added destination validation and explicit docked-at-destination checks in the normal travel transition, its delayed landing callback, and the direct planet-entry function. Planet selection, camera zoom, and a second travel request cannot bypass a journey already in progress.
+- Scaled the visible Pioneer flight arc to the actual 3D route distance.
+- Added `scripts/test-solar-system-travel.js` and wired it into `.github/workflows/validate-game.yml`.
+
+Validation:
+- GitHub Actions run #107 passed all 15 steps: game/catalog validation, Garage, deployment map, deployment restoration, physical exit restrictions, movement controls, spherical terrain/chunks, wildlife persistence, vehicle physics/persistence, POI persistence, biological research, Stage 49 solar-system travel, and backend JavaScript syntax.
+- Stage 49 regression tests cover 3D route distance, fuel and duration, origin retention during transit, blocking a second journey, preventing direct/early landing, arrival-only docking, legacy in-flight migration, malformed-save recovery and one-time fuel refund, insufficient fuel, and same-planet no-op.
+- Render deployment `dep-dc8aq1mtlv9c738a91f0` reached `live` for main commit `a0de11ab8e62aa8cb5b124be634d4a523b19a341`.
+- No account, authentication, backend schema, multiplayer, AI warfare, or destructive save migration changes were made.
+- Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available; do not claim those tests were performed.
+
 ## Remaining stage roadmap
 
 - **Stages 37–48 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, and biological research are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
