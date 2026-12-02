@@ -3193,6 +3193,8 @@ fpCreatureUpdate=function(dt){
 function fpWildlifeChunkKeyAt(x,z,size=60){const span=Math.max(1,Number(size)||60);return Math.floor((Number(x)+span/2)/span)+","+Math.floor((Number(z)+span/2)/span)}
 function fpWildlifeBuildCreatureFromRecord(record){
  const sp=fpSpeciesDef(record.species);if(!sp)return null;
+ const population=FP.ecosystem?.species?.find(entry=>entry.id===record.species)?.population;
+ if(!Number.isFinite(Number(population))||Number(population)<=0)return null;
  const model=fpCreatureModel(sp),g=model.g;
  const c={id:String(record.id),species:sp.id,role:sp.role,x:record.x,z:record.z,targetX:record.targetX,targetZ:record.targetZ,
   state:record.state,stateTime:record.stateTime,mesh:g,legs:model.legs,wings:model.wings,phase:record.phase,seed:record.seed,speed:record.speed,
