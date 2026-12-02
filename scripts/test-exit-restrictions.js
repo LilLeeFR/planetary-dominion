@@ -46,7 +46,7 @@ ctx.exitFirstPerson=(id,complete)=>{ctx.returned={id,complete}};
 assert(vm.runInContext("fpNearestReturnPoint().object.id",ctx)==="ship-1","Nearest valid return point should be the landed Pioneer.");
 ctx.FP.objects=objects.slice(1);
 assert(vm.runInContext("fpNearestReturnPoint().object.id",ctx)==="stone-known","Only discovered waystones and eligible owned buildings may be return points.");
-ctx.FP.objects=objects.slice(1,4);
+ctx.FP.objects=[objects[1],objects[3]];
 assert(vm.runInContext("fpNearestReturnPoint()",ctx)===null,"Hidden waystones and enemy-owned facilities must not be return points.");
 ctx.FP.objects=[objects[0]];
 vm.runInContext("fpReturnHoldStart('keyboard')",ctx);
