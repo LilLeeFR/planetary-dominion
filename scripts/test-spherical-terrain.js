@@ -113,5 +113,6 @@ assert(/fpEnsureChunksStage43=fpEnsureChunks/.test(html) && /fpChunkStateSync\(\
 assert(/fpDeduplicateChunkLandmarks\(FP\.chunks,FP\.objects\)/.test(html), "Overlapping spherical chunk windows must not duplicate active landmarks");
 assert(/surfaceVersion=2/.test(html) && /chunkStateVersion=1/.test(html), "Spherical terrain persistence version must be written without discarding legacy save fields");
 assert(/fpGlobeCoordinates\(x,z,p\)[\s\S]*?fpNormalizeSphericalCoordinates\(x,z,fpGlobeRadius\(p\)\)/.test(html), "Live globe projection must use the tested coordinate normalization");
+assert(/k==="x"\|\|k\.endsWith\("X"\)/.test(html), "Creature x coordinates must shift eastward when the chart reflects across a pole");
 
 console.log("Spherical terrain tests passed: longitude seam continuity, north/south pole equivalence, multi-pole normalization, stable chunk seeds, persistent chunk/landmark records, revisit metadata, and bounded chunk-state storage.");
