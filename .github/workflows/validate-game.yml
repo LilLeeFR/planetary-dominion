@@ -21,5 +21,7 @@ jobs:
         run: node scripts/test-complete-deployment.js
       - name: Validate physical exploration return restrictions
         run: node scripts/test-exit-restrictions.js
+      - name: Validate first-person movement, collision, and controls
+        run: node scripts/test-movement-controls.js
       - name: Validate backend JavaScript
         run: node --check server.js
