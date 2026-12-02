@@ -86,5 +86,5 @@ assert(html.includes('Escape cannot end planetary exploration')&&html.includes('
 assert(html.includes('if(FP?.active){say("The command menu is unavailable during planetary exploration.') ,"The command menu must be blocked while exploring.");
 assert(html.includes('fpReturnHoldUpdate(dt);'),"The hold timer must be advanced by the actual exploration update loop.");
 assert(html.includes('fpSavePosition();say("Returning from "') ,"Successful return must save exploration progress before transitioning.");
-assert((html.match(/exitFirstPerson\(/g)||[]).length===2,"Only the guarded hold completion may call exitFirstPerson.");
+assert(html.split("exitFirstPerson(").length-1===2,"Only the guarded hold completion may call exitFirstPerson.");
 console.log("Stage 42 exit-restriction tests passed: return-point eligibility, hidden waystone/enemy filtering, location-locked hold, 1.5-second duration, release/away cancellation, unauthorized-exit rejection, keyboard/touch/controller hold wiring, remote-exit guards, and save-before-return.");
