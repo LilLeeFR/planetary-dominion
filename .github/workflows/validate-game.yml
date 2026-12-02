@@ -33,5 +33,7 @@ jobs:
         run: node scripts/test-points-of-interest.js
       - name: Validate biological research, physical samples, and one-time rewards
         run: node scripts/test-biological-research.js
+      - name: Validate solar-system travel, arrival, and docked landing
+        run: node scripts/test-solar-system-travel.js
       - name: Validate backend JavaScript
         run: node --check server.js

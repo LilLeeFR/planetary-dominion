@@ -627,10 +627,34 @@ window.up=o=>{
  info(selB);ui();save();
 };
 // ---- STAGE 3/4 colony and spaceship systems (kept in the master HTML)
+function normalizePlayerShipTransit(sh){
+ if(!sh||!sh.transit)return false;
+ const tr=sh.transit,from=Number(tr.from),to=Number(tr.to),duration=Number(tr.duration),fuel=Number(tr.fuel),elapsed=Number.isFinite(Number(tr.elapsed))?Math.max(0,Number(tr.elapsed)):Number.isFinite(Number(tr.startedAt))?Math.max(0,(Date.now()-Number(tr.startedAt))/1000):0;
+ const valid=Number.isInteger(from)&&Number.isInteger(to)&&from!==to&&!!world?.planets?.[from]&&!!world?.planets?.[to]&&Number.isFinite(duration)&&duration>0&&Number.isFinite(elapsed)&&elapsed>=0;
+ if(!valid){
+  if(Number.isFinite(fuel)&&fuel>0)sh.fuel=Math.min(Number(sh.maxFuel)||100,Math.max(0,Number(sh.fuel)||0)+fuel);
+  sh.transit=null;sh.travelRepairPending=true;return true;
+ }
+ let changed=false;
+ if(tr.from!==from){tr.from=from;changed=true}
+ if(tr.to!==to){tr.to=to;changed=true}
+ const safeDuration=Math.max(5,Math.min(24,duration));
+ if(tr.duration!==safeDuration){tr.duration=safeDuration;changed=true}
+ const safeElapsed=Math.min(safeDuration,Math.max(0,elapsed));
+ if(tr.elapsed!==safeElapsed){tr.elapsed=safeElapsed;changed=true}
+ if(sh.location!==from&&!(sh.location===to&&safeElapsed>=safeDuration)){sh.location=from;changed=true}
+ if(!Number.isFinite(Number(tr.startedAt))){tr.startedAt=Date.now()-safeElapsed*1000;changed=true}
+ if(changed)sh.travelRepairPending=true;
+ return changed;
+}
 function ensureStage3(){
  if(S.startingSelection)return;
  S.ship=S.ship||{name:"Pioneer",location:world.home,fuel:100,maxFuel:100,cargo:{brick:30,veg:10,clay:0},capacity:100};
  S.ship.cargo=S.ship.cargo||{brick:30,veg:10,clay:0};
+ S.ship.maxFuel=Math.max(1,Number(S.ship.maxFuel)||100);
+ S.ship.fuel=Math.max(0,Math.min(S.ship.maxFuel,Number.isFinite(Number(S.ship.fuel))?Number(S.ship.fuel):S.ship.maxFuel));
+ if(!Number.isInteger(S.ship.location)||!world.planets[S.ship.location])S.ship.location=Number.isInteger(world.home)&&world.planets[world.home]?world.home:0;
+ normalizePlayerShipTransit(S.ship);
  S.colonies=S.colonies||{};S.routes=Array.isArray(S.routes)?S.routes:[];S.routeId=S.routeId||1;
  if(!Array.isArray(S.ships))S.ships=[S.ship];if(S.ships.length===0)S.ships=[S.ship];
  if(S.activeColony===undefined)S.activeColony=world.home;
@@ -706,17 +730,20 @@ function seedColony(pid){
 function shipTravel(pid,routeLeg){
  ensureStage3();const sh=S.ship;
  if(!Number.isInteger(pid)||!world.planets[pid])return say("Choose a valid destination planet"),false;
+ normalizePlayerShipTransit(sh);
  if(!Number.isInteger(sh.location)||!world.planets[sh.location])sh.location=world.home;
  if(!routeLeg&&sh.routeId&&S.routes&&S.routes.some(r=>r.id===sh.routeId&&!r.paused))return say("The Pioneer is assigned to an active trade route. Pause it before manual travel"),false;
  if(sh.transit){say("Pioneer is already travelling");return false}
  if(sh.location===pid)return true;
- const from=sh.location,distance=Math.abs(world.planets[from].orbit-world.planets[pid].orbit)+12;
+ const from=sh.location,origin=world.planets[from],destination=world.planets[pid];
+ const orbitalDistance=origin.pos&&destination.pos&&typeof origin.pos.distanceTo==="function"?origin.pos.distanceTo(destination.pos):Math.abs(origin.orbit-destination.orbit)+12;
+ const distance=Math.max(12,Number.isFinite(orbitalDistance)?orbitalDistance:Math.abs(origin.orbit-destination.orbit)+12);
  const fuel=Math.max(3,Math.ceil(distance/12*(techLevel("stellarEngineering")?0.8:1)));
  if(sh.fuel<fuel){say("Insufficient fuel: this journey needs "+fuel+" fuel");return false}
  const engineLevel=techLevel("propulsion"),driveLevel=techLevel("engineMk2"),rareDrive=techLevel("engineMk3"),speed=Math.max(.38,(engineLevel?0.7:1)*Math.pow(.85,driveLevel)*Math.pow(.88,rareDrive)),duration=Math.max(5,Math.min(24,distance*.22*speed));
  sh.fuel-=fuel;
- sh.transit={from,to:pid,elapsed:0,duration,fuel,startedAt:Date.now()};
- say("Pioneer departed "+world.planets[from].name+" · destination "+world.planets[pid].name);save();return true;
+ sh.transit={from,to:pid,elapsed:0,duration,fuel,distance,startedAt:Date.now()};
+ say("Pioneer departed "+origin.name+" · destination "+destination.name);save();return true;
 }
 
 function pioneerCapacity(){return (Number(S?.ship?.capacity)||100)+(techLevel("stellarEngineering")?20:0)}
@@ -784,12 +811,16 @@ function routeTransfer(r,pid,loading){
 }
 function stage7Tick(dt){
  if(!S||!S.ship)return;ensureStage3();const sh=S.ship;
+ if(sh.travelRepairPending){delete sh.travelRepairPending;save();say("Pioneer travel data was safely repaired while loading this save.")}
  if(sh.transit){
+  normalizePlayerShipTransit(sh);
+  if(!sh.transit){delete sh.travelRepairPending;save();hud();return}
   const tr=sh.transit;
-  if(!Number.isFinite(Number(tr.startedAt)))tr.startedAt=Date.now()-Math.max(0,Number(tr.elapsed)||0)*1000;
-  tr.elapsed=Math.max(Number(tr.elapsed)||0,Math.max(0,(Date.now()-Number(tr.startedAt))/1000));
+  tr.elapsed=Math.min(tr.duration,Math.max(Number(tr.elapsed)||0,Math.max(0,(Date.now()-Number(tr.startedAt))/1000)));
   if(tr.elapsed>=tr.duration){
-   const dest=tr.to;sh.location=dest;sh.transit=null;
+   const dest=tr.to,from=tr.from;
+   if(!Number.isInteger(dest)||!world.planets[dest]||sh.location!==from){sh.transit=null;sh.travelRepairPending=true;save();say("Pioneer arrival data was invalid; the ship remains safely at its last dock.");hud();return}
+   sh.location=dest;sh.transit=null;
    say("Pioneer arrived at "+world.planets[dest].name);
    if(sh.routeId){const activeRoute=S.routes.find(x=>x.id===sh.routeId);if(activeRoute&&!activeRoute.paused){if(dest===activeRoute.to){const n=routeTransfer(activeRoute,dest,false);activeRoute.delivered=(activeRoute.delivered||0)+n;activeRoute.status="Delivered "+n+" "+activeRoute.resource;activeRoute.phase="return"}else if(dest===activeRoute.from){activeRoute.status="Docked at source";activeRoute.phase="load"}}}
    if(view==="sys"){selectPlanet(dest,false);SC.follow=dest;if(pan.style.display==="block")shipPanel()}
@@ -1413,7 +1444,7 @@ function updateShipMarker(){
  ensureStage3();const sh=S.ship;SC.shipMesh.visible=true;
  let pos;
  if(sh.transit){
-  const a=world.planets[sh.transit.from],b=world.planets[sh.transit.to],t=Math.max(0,Math.min(1,sh.transit.elapsed/sh.transit.duration)),arc=Math.max(5,Math.abs(a.orbit-b.orbit)*.12);
+  const a=world.planets[sh.transit.from],b=world.planets[sh.transit.to],t=Math.max(0,Math.min(1,sh.transit.elapsed/sh.transit.duration)),routeDistance=a.pos.distanceTo(b.pos),arc=Math.max(5,routeDistance*.12);
   pos=a.pos.clone().lerp(b.pos,t);pos.y+=Math.sin(t*Math.PI)*arc;
   const pts=[];for(let i=0;i<=48;i++){const u=i/48,v=a.pos.clone().lerp(b.pos,u);v.y+=Math.sin(u*Math.PI)*arc;pts.push(v)}
   if(SC.routeLine){for(let i=0;i<pts.length;i++){SC.routeLine.geometry.attributes.position.setXYZ(i,pts[i].x,pts[i].y,pts[i].z);SC.routeGlow.geometry.attributes.position.setXYZ(i,pts[i].x,pts[i].y,pts[i].z)}SC.routeLine.geometry.attributes.position.needsUpdate=true;SC.routeGlow.geometry.attributes.position.needsUpdate=true;SC.routeLine.geometry.computeBoundingSphere();SC.routeGlow.geometry.computeBoundingSphere();SC.routeLine.visible=SC.routeGlow.visible=true}
@@ -1455,14 +1486,16 @@ function panSys(dx,dy){const u=.83*SC.dist/innerHeight,sy=Math.sin(SC.yaw),cy=Ma
 SC.tt.x+=-cy*dx*u+(-sy)*dy*u;SC.tt.z+=sy*dx*u+(-cy)*dy*u;SC.follow=-1;clampT()}
 function travel(pid){
  if(trans||menuOpen||view!=="sys")return;
- const p=world.planets[pid];if(!p)return;
+ if(!Number.isInteger(pid)||!world.planets[pid])return say("Choose a valid destination planet");
+ const p=world.planets[pid];
  if(S){
   ensureStage3();if(!shipTravel(pid))return;
   if(S.ship.transit){selectPlanet(pid,false);SC.follow=-1;shipPanel();hud();return}
+  if(S.ship.location!==pid)return say("The Pioneer has not arrived at this planet yet.");
  }
  trans=true;pan.style.display="none";SC.back=SC.dd;selectPlanet(pid,false);pan.style.display="none";SC.follow=pid;SC.dd=Math.max(4,p.r*.12*5.5);
  setTimeout(()=>{fade.style.opacity=1},1500);
- setTimeout(()=>{enterPlanet(pid);fade.style.opacity=0},1900);setTimeout(()=>{trans=false},2300)
+ setTimeout(()=>{if(S&&(!S.ship||S.ship.transit||S.ship.location!==pid)){trans=false;fade.style.opacity=0;say("Landing cancelled: the Pioneer is not docked at this planet.");return}enterPlanet(pid);fade.style.opacity=0},1900);setTimeout(()=>{trans=false},2300)
 }
 function beginSolarSystemZoomOut(){if(view!=="pl"||!curP||trans||menuOpen||FP.active||explorationLoadoutOpen||pan.style.display==="block")return false;const planet=curP,pid=planet.id;persistActiveColony();activateColony(world.home);const direction=new T.Vector3(0,0,1).applyQuaternion(plGrp.quaternion).normalize();planet.sm.quaternion.copy(plGrp.quaternion);SC.yaw=Math.atan2(direction.x,direction.z);SC.pitch=Math.asin(Math.max(-.999,Math.min(.999,direction.y)));SC.follow=-1;SC.t.copy(planet.pos);SC.tt.set(0,0,0);SC.dist=Math.max(planet.r*2.35,camPl.position.z);SC.dd=Math.max(90,solarFrameDistance());SC.back=SC.dd;selP=pid;if(SC.ring)SC.ring.visible=true;view="sys";curP=null;selB=null;pan.style.display="none";pan.classList.remove("start-select");labels.style.display="block";plGrp.visible=false;atmGrp.visible=false;clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);solarZoomTransition={planetId:pid,elapsed:0,duration:2.1};trans=true;ui();hud();return true}
 function updateSolarZoomTransition(dt){if(!solarZoomTransition)return;solarZoomTransition.elapsed+=dt;if(solarZoomTransition.elapsed<solarZoomTransition.duration)return;const pid=solarZoomTransition.planetId;solarZoomTransition=null;trans=false;selectPlanet(pid,false);SC.follow=-1;SC.tt.set(0,0,0);SC.dd=Math.max(90,solarFrameDistance());hud()}
@@ -1470,7 +1503,10 @@ function leavePlanet(){if(view==="fp"){say("You cannot leave exploration remotel
 setTimeout(()=>{const pid=curP.id;clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);view="sys";curP=null;selB=null;pan.style.display="none";
 SC.follow=pid;SC.dist=Math.max(4,world.planets[pid].r*.12*5.5);SC.dd=Math.max(120,SC.back||300);labels.style.display="block";selectPlanet(pid,false);ui();hud();fade.style.opacity=0},400);
 setTimeout(()=>{trans=false},850)}
-function enterPlanet(pid){fpControls.style.display="none";fpMapWrap.style.display="none";FP.active=false;fpGrp.visible=false;plGrp.visible=true;atmGrp.visible=true;curP=world.planets[pid];if(curP.owner==="player"){activateColony(pid);if(pid!==world.home)seedColony(pid)}view="pl";clearGroup(plGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);plGrp.quaternion.identity();pc.q=null;
+function enterPlanet(pid){
+ if(!Number.isInteger(pid)||!world?.planets?.[pid]){say("Cannot land: invalid planet selection.");return false}
+ if(S&&!S.startingSelection){ensureStage3();if(S.ship.transit||S.ship.location!==pid){say("Cannot land until the Pioneer has arrived and docked at this planet.");return false}}
+ fpControls.style.display="none";fpMapWrap.style.display="none";FP.active=false;fpGrp.visible=false;plGrp.visible=true;atmGrp.visible=true;curP=world.planets[pid];if(curP.owner==="player"){activateColony(pid);if(pid!==world.home)seedColony(pid)}view="pl";clearGroup(plGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);plGrp.quaternion.identity();pc.q=null;
 const touch=(navigator.maxTouchPoints||0)>0||matchMedia("(pointer:coarse)").matches;
 const planetDetail=touch?5:6;
 plGrp.add(new T.Mesh(surfaceGeo(curP,planetDetail),surfMat()));const d=decorMesh(curP);if(d)plGrp.add(d);buildDeposits(curP);atmos(curP);
