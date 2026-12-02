@@ -1970,7 +1970,7 @@ function buildWeaponModel(){if(FPW.model){camPl.remove(FPW.model);FPW.model.trav
  for(let i=0;i<3;i++){const coil=addPart(new T.TorusGeometry(.067,.012,6,12),glow,.34,-.25,-.73+i*.095,Math.PI/2);coil.scale.set(.8,1,1)}
  addPart(new T.BoxGeometry(.13,.035,.12),accent,.34,-.15,-.48);
  const installed=weaponModsFor(w.id);
- if(installed.includes("reflexOptic")||installed.includes("precisionScope")){const scope=new T.Group();const tube=addPart(new T.CylinderGeometry(.035,.035,.28,12),dark,.34,-.105,-.58,Math.PI/2);tube.rotation.z=Math.PI/2;addPart(new T.CylinderGeometry(.052,.052,.025,12),accent,.34,-.105,-.58,Math.PI/2);addPart(new T.BoxGeometry(.055,.045,.12),dark,.34,-.145,-.58);scope.add(tube)}
+ if(installed.includes("reflexOptic")||installed.includes("precisionScope")){const tube=addPart(new T.CylinderGeometry(.035,.035,.28,12),dark,.34,-.105,-.58,Math.PI/2);tube.rotation.z=Math.PI/2;addPart(new T.CylinderGeometry(.052,.052,.025,12),accent,.34,-.105,-.58,Math.PI/2);addPart(new T.BoxGeometry(.055,.045,.12),dark,.34,-.145,-.58)}
  if(installed.includes("rapidBarrel")||installed.includes("longBarrel")){const length=installed.includes("longBarrel")?.28:.12;addPart(new T.CylinderGeometry(.043,.043,length,10),accent,.34,-.25,-1.02-length/2,Math.PI/2)}
  if(installed.includes("fluxMuzzle")){addPart(new T.CylinderGeometry(.075,.06,.12,10),dark,.34,-.25,-1.25,Math.PI/2);addPart(new T.TorusGeometry(.06,.012,6,12),glow,.34,-.25,-1.31,Math.PI/2)}
  if(installed.includes("extendedCell")||installed.includes("capacitor"))addPart(new T.BoxGeometry(.12,.17,.2),accent,.34,-.43,-.63);
