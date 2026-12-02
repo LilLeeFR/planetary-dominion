@@ -22,7 +22,7 @@ function extractFunction(name){
  throw new Error("Unclosed function: "+name);
 }
 function extractConst(name){
- const m=html.match(new RegExp("const "+name+"\\s*=\\s*(\\{[\\s\\S]*?\\});"));
+ const m=html.match(new RegExp("const "+name+"\\s*=\\s*([\\[{][\\s\\S]*?[\\]}]);"));
  assert.ok(m,"constant exists: "+name);return "const "+name+"="+m[1]+";";
 }
 const names=["factionId","factionById","factionName","makeAIColony","normalizeAIColony","soloAIEnabled","deactivateAIForNonSolo","factionScore","initializeFactions","ensureWarfare","fleetPower","fleetSummary","warRecord","aiCreateColony","aiTravel","tickFactionEconomy","aiBuildDecision","aiCommissionFleet","tickFactions","startWarBattle","removeFleetShips","resolveWarBattle","tickWarfare"];
@@ -63,7 +63,7 @@ preserved.relations.player=500;
 preserved.fleet.destroyer=-4;
 preserved.warWith=[preserved.id,"missing","faction-2"];
 context.initializeFactions(false);
-assert.equal(S.factions[0].colonyData[preserved.home].inv.brick,28,"legacy/corrupt resource stock is repaired without resetting the faction");
+assert.equal(S.factions[0].colonyData[preserved.home].inv.brick,0,"negative legacy resource stock is safely clamped without resetting the faction");
 assert.ok(Array.isArray(S.factions[0].colonyData[preserved.home].buildings),"legacy missing building lists migrate safely");
 assert.equal(S.factions[0].colonyData[preserved.home].population,oldPopulation,"saved population is preserved");
 assert.equal(S.factions[0].relations.player,100,"diplomacy is bounded");
