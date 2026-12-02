@@ -112,4 +112,5 @@ assert(vm.runInContext("explorationLoadoutOpen&&pan.style.display==='block'&&dep
 vm.runInContext("deploymentMapSelectedId='city-center-0';deployExplorationFromLoadout();confirmDeploymentLocation()",context);
 assert(vm.runInContext("deploymentCalls===1&&FP.active",context),"Explicit confirmation must be the only action that begins exploration.");
 assert(vm.runInContext("capturedTarget&&capturedTarget.id==='city-center-0'&&capturedTarget.type==='center'",context),"The selected destination must be handed to the deployment spawn.");
-\nconsole.log("Stage 40 deployment-map tests passed: valid destination catalog, hidden-location filtering, approval filtering, spawn offsets, map opening without deployment, explicit confirmation, controller focus, and target handoff.");
+
+console.log("Stage 40 deployment-map tests passed: valid destination catalog, hidden-location filtering, approval filtering, spawn offsets, map opening without deployment, explicit confirmation, controller focus, and target handoff.");
