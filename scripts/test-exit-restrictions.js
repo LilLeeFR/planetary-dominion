@@ -42,6 +42,7 @@ const objects=[
  {id:"owned-building",type:"building",x:2,z:0,returnPoint:true,data:{owner:"player",t:"mine"}}
 ];
 const ctx=makeContext(objects);
+ctx.exitFirstPerson=(id,complete)=>{ctx.returned={id,complete}};
 assert(vm.runInContext("fpNearestReturnPoint().object.id",ctx)==="ship-1","Nearest valid return point should be the landed Pioneer.");
 ctx.FP.objects=objects.slice(1);
 assert(vm.runInContext("fpNearestReturnPoint().object.id",ctx)==="stone-known","Only discovered waystones and eligible owned buildings may be return points.");
@@ -55,7 +56,7 @@ assert(ctx.fpReturnHold.elapsed===.75,"A half-duration hold must not complete.")
 vm.runInContext("fpReturnHoldUpdate(.74)",ctx);
 assert(!ctx.returned,"A hold shorter than 1.5 seconds must not trigger return.");
 vm.runInContext("fpReturnHoldUpdate(.02)",ctx);
-assert(ctx.returned===undefined,"The hold update delegates only after reaching the full threshold; the real exit is separately guarded.");
+assert(ctx.returned?.id==="ship-1"&&ctx.returned.complete===true,"Only a full 1.5-second hold may authorize the exact selected return point.");
 
 const unauthorized=makeContext([objects[0]]);
 vm.runInContext("exitFirstPerson('ship-1',false)",unauthorized);
