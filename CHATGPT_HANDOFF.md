@@ -13,6 +13,27 @@ This file is included so another ChatGPT conversation can continue the existing 
 - Stage 34 preservation-polish commit: `0ce9ba9d19aacce5be7a327d3daef73d80ccb783`
 - Stage 34 pull request: https://github.com/LilLeeFR/planetary-dominion/pull/2
 - Stage 34 preservation-polish pull request: https://github.com/LilLeeFR/planetary-dominion/pull/3
+- Stage 38 feature merge commit: `4cd22d95c74618ab57471d26ef95bb0f3f741973`
+- Stage 38 hardening merge commit: `c02ea2f36011b77c06859dbba13ae7b3b78cce76`
+- Stage 38 hardening pull request: https://github.com/LilLeeFR/planetary-dominion/pull/8
+- Stage 38 Render deployment: `dep-dc883ksipgvc73aakup0` — `live`.
+- Stage 39 merge commit: `9026398bbe48a37c0cd318f1efa749df8c62992c`.
+- Stage 39 pull request: https://github.com/LilLeeFR/planetary-dominion/pull/9
+- Stage 39 CSS formatting hotfix commit: `657b208862ecf6c575e3c478b782602e7b0a8db2`.
+- Stage 39 validation hardening commit: `b1565bcfb218893b2dd221229b0076c316407ebd`.
+- Stage 39 GitHub Actions validation: run #14 — all steps passed.
+- Stage 39 Render deployment: `dep-dc889irm3g5s73bqls50` — `live` (historical Stage 39 deployment).
+- Stage 40 deployment-map PR #10: https://github.com/LilLeeFR/planetary-dominion/pull/10
+- Stage 40 merge commit: `9ef2a828e0b889ee0fb20596aa1294e5f3312b3a`.
+- Stage 40 spawn-safety hotfix PR #11: https://github.com/LilLeeFR/planetary-dominion/pull/11
+- Stage 40 spawn-safety merge commit: `691d6083217703b0c3ad25eca362f4b39c02a826`.
+- Stage 40 GitHub Actions run #25: all steps passed on latest `main`.
+- Stage 40 Render deployment: `dep-dc88evkipgvc73abajcg` — `live` (latest main commit `691d6083217703b0c3ad25eca362f4b39c02a826`).
+- Stage 41 pull request: https://github.com/LilLeeFR/planetary-dominion/pull/13
+- Stage 41 merge commit / current main commit: `244fdfe4ac9465346431f4f6e1da1687bd182939`.
+- Stage 41 GitHub Actions main validation: run #34 — all steps passed.
+- Stage 41 Render deployment: `dep-dc88obutlv9c7386qo10` — `live`.
+
 
 ## Important development rules
 
@@ -101,7 +122,11 @@ Validation:
 
 ### Stage 37 — Weapons and Research Point Unlocks
 
-Implemented on branch `stage-37-weapon-research-unlocks`; all code-level and isolated behavior tests passed. Pull request and Render release remain.
+Merged into `main` and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/6
+- Merge commit: `55c749557f7eb61898224d24b7961cbaa2e4f757`
+- Render deployment: `dep-dc87mcmtlv9c7384pjkg` — `live`.
 
 Implemented:
 - Kept the existing 13-weapon catalog and the existing two free starter weapons (Pulse Carbine and Pulse Sidearm).
@@ -120,16 +145,131 @@ Validation:
 - Isolated tests verified all 13 unique weapon vector previews, affordability states, technology gating, explicit confirmation, exact point deduction, correct slot equip, duplicate protection, cancel/no-charge, insufficient balance, balance recheck at confirmation, and legacy-save migration.
 - Physical browser, iPad Safari, and Xbox controller testing are not available in this environment.
 
-Next stage: Stage 38 — Weapon Modifications.
+### Stage 38 — Weapon Modifications
+
+Merged into `main`, hardened, and confirmed Live on Render.
+
+- Feature pull request: https://github.com/LilLeeFR/planetary-dominion/pull/7
+- Feature merge commit: `4cd22d95c74618ab57471d26ef95bb0f3f741973`
+- Hardening pull request: https://github.com/LilLeeFR/planetary-dominion/pull/8
+- Hardening merge commit: `c02ea2f36011b77c06859dbba13ae7b3b78cce76`
+- Render deployment: `dep-dc883ksipgvc73aakup0` — `live`.
+- Current game URL: https://planetary-dominion.onrender.com
+
+Implemented:
+- Expanded the existing workbench with 12 attachment options across optics/scopes, barrels, muzzle devices, energy magazines, cooling, grips, and stocks.
+- Each weapon only displays compatible modifications. The existing 13-weapon catalog remains intact, and every weapon has multiple compatible options.
+- Preserved the existing attachment array format and legacy identifiers (`stabilizer`, `capacitor`, and `cooling`) so prior saves and purchases remain valid.
+- Added purchase and removal confirmation. Purchase confirmation rechecks compatibility, duplicate ownership, and the current Military Research Point balance before deducting the exact cost. Removal is confirmed and does not refund points.
+- Modifications are stored separately for each weapon in the existing `S.armory.attachments` save data.
+- Effects are connected to live first-person combat: accuracy/spread, recoil, damage, fire rate, projectile range, heat per shot, energy capacity, and cooling.
+- Added physical attachment geometry to the first-person weapon model.
+- Fixed the modification workbench's primary/sidearm selector so changing the selected weapon also rebuilds the held first-person model and refreshes the HUD. Switching weapons clears any stale pending modification confirmation.
+- No new currency was added; all purchases use existing Military Research Points.
+
+Validation:
+- Game inline JavaScript and backend `server.js` parse successfully.
+- Isolated checks verified all 13 weapons, all 12 unique modification definitions, positive costs, per-weapon compatibility, all required attachment categories, and all eight gameplay effect types.
+- Isolated behavior checks covered purchase confirmation, cancellation without charge, exact point deduction, duplicate protection, removal without refund, balance recheck at confirmation, incompatible-mod rejection, legacy attachment preservation, and per-weapon saved configurations.
+- First-person weapon-switch checks verified the selected slot, held model rebuild, HUD refresh, and clearing of stale pending confirmation.
+- Fixed the escaped inline-script matcher in `scripts/validate-game.js` and expanded its catalog/integration checks.
+- GitHub Actions workflow `.github/workflows/validate-game.yml` passed both the game/catalog validation job and backend syntax check.
+- Render build succeeded; app logs confirmed `Planetary Dominion listening on 10000`, and deployment status is `live`.
+- Physical browser visual testing and physical iPad Safari/Xbox controller testing were not available in this environment.
+
+### Stage 39 — Vehicle Garage
+
+Merged into `main`, deployed, and confirmed Live on Render. Automated validation passed. The latest Stage 39 code and validation updates are included in the package branch.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/9
+- Merge commit: `9026398bbe48a37c0cd318f1efa749df8c62992c`
+- CSS formatting hotfix: `657b208862ecf6c575e3c478b782602e7b0a8db2`
+- Validation hardening: `b1565bcfb218893b2dd221229b0076c316407ebd`
+
+Implemented:
+- Turned the existing Garage tab into a dedicated vehicle ownership, comparison, and selection system with distinct vector silhouettes and detailed cards.
+- Preserved the four vehicle identities and their existing world models: six-wheel exploration rover, four-wheel rapid buggy, six-wheel armored transport, and magnetic hovercraft.
+- Added permanent unlock prices of 120, 170, 240, and 320 Military Research Points respectively. Purchases use existing `S.mil`; no new currency was introduced.
+- Added explicit purchase confirmation and cancellation, balance rechecks, exact one-time deduction, duplicate-purchase protection, insufficient-balance protection, and automatic selection after purchase.
+- Vehicle cards show description, top speed, acceleration, durability, handling, storage, terrain capability, drive type, ownership, selection, cost, and affordability.
+- Saved Garage ownership in `S.vehicleGarage` and the expedition selection in the existing `S.explorationGarageSelection` field.
+- Added backward-compatible migration of previously researched vehicle technologies, previously selected vehicles, and parked vehicles. Existing parked vehicle position, health, cargo, and world record remain preserved.
+- Removed the duplicate vehicle technology purchase group from the Technology Tree. Legacy technology IDs remain in the save model solely so old progress can migrate without losing unlocks.
+- The field vehicle panel opens the Garage for locked vehicles, allows selection of owned vehicles, and only deploys the currently selected owned vehicle. Existing physical entry/exit, parked vehicle restoration, cargo, and vehicle world model behavior remain connected.
+- Cleared pending purchase confirmations when leaving the Garage or closing the panel.
+- Added distinct Garage vehicle silhouettes; the stylesheet newline issue was corrected in the Stage 39 hotfix.
+
+Validation:
+- GitHub Actions run #14 passed: full inline game JavaScript parse, 13-weapon/12-modification integration/catalog validation, four vehicle catalog and price checks, Garage purchase and save migration tests, and backend syntax check.
+- Isolated Garage behavioral tests passed for new-save defaults, insufficient balance, cancellation, balance recheck, exact deduction, duplicate protection, selection restrictions, and legacy migration.
+- Physical browser visual testing and physical iPad Safari/Xbox controller testing were not available in this environment.
+
+### Stage 40 — Full-screen Deployment Map
+
+<badge>COMPLETE</badge> Merged into `main`, automated validation passed, and the latest Stage 40 hotfix is confirmed Live on Render.
+
+- Deployment Map PR #10: https://github.com/LilLeeFR/planetary-dominion/pull/10
+- Stage 40 merge commit: `9ef2a828e0b889ee0fb20596aa1294e5f3312b3a`
+- Spawn-safety hotfix PR #11: https://github.com/LilLeeFR/planetary-dominion/pull/11
+- Spawn-safety merge commit / current Stage 40 main commit: `691d6083217703b0c3ad25eca362f4b39c02a826`
+- GitHub Actions run #21 (Stage 40 feature): passed all steps.
+- GitHub Actions run #23 (spawn-safety hotfix): passed all steps.
+- Render deployment: `dep-dc88evkipgvc73abajcg` — `live`, deployed commit `691d6083217703b0c3ad25eca362f4b39c02a826`.
+- Live game: https://planetary-dominion.onrender.com
+
+Implemented:
+- The preparation Deploy action now opens a dedicated full-screen deployment selector; it no longer starts first-person exploration immediately.
+- The map presents saved surveyed terrain and only valid destinations: the owned colony City Center, owned deployment-capable facilities/mines, worker residences/houses, habitats, the landed Pioneer, already discovered/activated waystones, and explicitly approved discovered POIs.
+- Hidden waystones and unapproved POIs are filtered out. The destination list and map pins use the same verified catalog.
+- Each option has a clear type label, selected state, details, coordinates, and an explicit confirmation button. Empty-state guidance appears when no valid destination exists.
+- Mouse and touch can select destinations from the list. Xbox/gamepad navigation supports focus, D-pad/left-stick movement, A to activate/confirm, and B to return. Keyboard Escape, Back, and Cancel return to the loadout without leaving preparation.
+- Confirmation rebuilds the valid destination catalog and rechecks the selected ID immediately before starting exploration. The chosen spawn target is handed to the existing first-person entry path through a narrow pending-target handoff.
+- Spawn points for return-capable facilities, the Pioneer, discovered waystones, and approved POIs are spaced outside the existing 5.25 m return interaction radius, preventing an immediate return action on spawn. The City Center uses its own safe nearby spawn offset.
+- Existing account, save, exploration, loadout, weapon, modification, and Garage state are preserved. Stage 40 does not implement Stage 41's full restoration or first-deployment City Center rules.
+- Added `scripts/test-deployment-map.js` and wired it into GitHub Actions. Tests cover valid/invalid destination types, hidden waystones, POI approval, residence/habitat support, spawn-offset safety, map opening without deployment, cancel/back, explicit confirmation, selected-target handoff, and controller integration.
+
+Validation:
+- Run #21 passed game JavaScript/catalog validation, vehicle Garage purchase/save migration tests, deployment-map filtering/confirmation tests, and backend syntax validation.
+- Run #23 passed the same checks plus safe spawn-distance and deployment lifecycle tests.
+- Run #25 passed on the latest `main` commit after merge, confirming the complete repository validation workflow.
+- Render build completed and deployment `dep-dc88evkipgvc73abajcg` is confirmed `live` for the latest main commit.
+- Physical browser visual testing and physical iPad Safari/Xbox controller testing were not available in this environment; do not claim those were performed.
+
+### Stage 41 — Complete Deployment
+
+<badge>COMPLETE</badge> Merged into `main`, all automated validation passed, and the latest deployment is confirmed Live on Render.
+
+- Pull request #13: https://github.com/LilLeeFR/planetary-dominion/pull/13
+- Merge commit: `244fdfe4ac9465346431f4f6e1da1687bd182939`
+- GitHub Actions pull-request validation: passed all steps.
+- GitHub Actions main-branch validation: run #34 — all steps passed.
+- Render deployment: `dep-dc88obutlv9c7386qo10` — `live`, deployed commit `244fdfe4ac9465346431f4f6e1da1687bd182939`.
+- Live game: https://planetary-dominion.onrender.com
+
+Implemented:
+- Returning players receive a **Last Saved Position** destination on the Stage 40 full-screen deployment map. It is selected by default and uses the exact saved player coordinates, yaw, and pitch.
+- Players may still explicitly select another valid destination. Confirmation rebuilds/revalidates the destination catalog and hands the selected location and saved orientation into first-person entry.
+- First-time deployment defaults to the owned **City Center** when that valid location is available, rather than the Pioneer or an arbitrary/random terrain coordinate.
+- The selected primary weapon, selected sidearm, per-weapon upgrades, installed modifications, and active weapon slot are preserved. The active slot is saved in `S.armory.activeSlot`; legacy saves safely default to the primary slot. Weapon slot changes through keyboard, loadout, purchase, and equipment controls persist.
+- The selected owned Garage vehicle is restored and validated against the saved Garage ownership list. Existing parked vehicle records are restored with their type, position, heading, health, and cargo.
+- Every normal save/autosave now snapshots the live exploration position and orientation before serialization. The snapshot includes surveyed cells, claimed POIs, discovered waystones/locations, scanned species and creatures, biological remains, parked vehicle state, and survival metrics.
+- Existing surface reconstruction continues to restore colony structures, resource deposits, the landed Pioneer, wildlife/ecosystem state, biological remains, and parked vehicles.
+- The existing save format remains version 13. No save wipe, account reset, currency change, or incompatible schema migration was introduced.
+
+Validation:
+- Added `scripts/test-complete-deployment.js` and wired it into `.github/workflows/validate-game.yml`.
+- Tests cover returning-player saved-position default, first-time City Center default, explicit alternate destination handoff, saved yaw/pitch, selected primary/sidearm and modifications, active weapon slot migration, selected Garage vehicle, current-position autosave, discoveries, survival, biological progress/remains, and parked vehicle health/cargo.
+- GitHub Actions run #34 passed the game JavaScript syntax/catalog validator, existing vehicle Garage tests, Stage 40 deployment-map tests, Stage 41 complete-deployment tests, and backend syntax validation.
+- Physical browser visual testing and physical iPad Safari/Xbox hardware testing were not available in this environment; do not claim those were performed.
 
 ## Remaining stage roadmap
 
 - **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
-- **Stage 38 — Weapon Modifications:** compatible scopes, optics, barrels, muzzles, magazines, grips, stocks, recoil/accuracy/reload improvements; saved configurations and actual gameplay effects.
-- **Stage 39 — Vehicle Garage:** separate garage, detailed vehicle cards, Research Point unlocks, selection persistence, and correct vehicle spawn. Preserve the six-wheel rover, four-wheel buggy, armored vehicle, and hover vehicle identities.
-- **Stage 40 — Deployment Map:** full-screen map opened by Deploy, discovered locations only, valid deployment points, labels/info, confirmation, and return to loadout.
-- **Stage 41 — Complete Deployment:** deploy only after confirming a location; restore world state, selected weapons/mods, selected vehicle, and player position; first-time deployment begins at a recognizable City Center.
-- **Stage 42 — Exit Restrictions:** after deployment, no instant exit or zoom escape. The player must physically reach and interact with a valid discovered return point (landed ship, owned mine/habitat/approved building, or discovered waystone), hold the interaction, then save and return to planetary view.
+- **Stage 38 — Weapon Modifications:** COMPLETE. Compatible attachments, saved per-weapon configurations, purchase/removal confirmations, existing-currency charging, and live combat-stat/model effects.
+- **Stage 39 — Vehicle Garage:** COMPLETE. Four permanent vehicle unlocks, detailed comparison cards and visual silhouettes, Military Research Point purchases with confirmation and balance safeguards, persistent ownership/selection, legacy-save migration, and selected-vehicle deployment gating. Preserve the six-wheel rover, four-wheel buggy, armored vehicle, and hover vehicle identities.
+- **Stage 40 — Deployment Map: COMPLETE.** Full-screen selector, surveyed/discovered valid destinations only, approved POI and waystone filtering, owned colony/facility/residence/habitat options, landed Pioneer, mouse/touch/controller navigation, explicit confirmation, safe spawn spacing, and cancel/back to loadout.
+- **Stage 41 — Complete Deployment: COMPLETE.** Confirmed destination handoff, returning-player saved-position default and orientation, first-time City Center default, selected main/sidearm weapons and modifications, active weapon slot, selected owned Garage vehicle, parked vehicle cargo/health/position, live exploration autosave snapshots, and backward-compatible v13 saves.
+- **Stage 42 — Exit Restrictions: NEXT.** after deployment, no instant exit or zoom escape. The player must physically reach and interact with a valid discovered return point (landed ship, owned mine/habitat/approved building, or discovered waystone), hold the interaction, then save and return to planetary view.
 - **Stage 43 — Movement and Control Repair:** polished first-person walking/running/jumping/look, gravity, collision, slopes, animations, sounds, touch controls, keyboard/mouse, and Xbox controls.
 - **Stage 44 — Terrain and Chunk Persistence:** finite continuous spherical worlds, longitude wrap, poles, deterministic chunks, varied planet-specific biomes, chunk loading/unloading, and persistence of important world data.
 - **Stage 45 — Wildlife and Ecosystem Persistence:** distinct species and animations, food chains, predator/prey behavior, wildlife persistence through chunk unload, and believable reactions.
@@ -149,7 +289,9 @@ The intended camera has three smoothly connected scales: full solar system, norm
 The preparation screen must show Main Weapons, Pistols, modifications, Garage, Research Point balance, selected equipment, Deploy, and Exit. Exit is only available before deployment and only closes preparation. Weapons must have meaningful stats, prices, research status, and actual gameplay behavior. Use existing Research Points; do not invent a new currency.
 
 ### Vehicles
-Maintain four distinct vehicle types:
+Maintain four distinct vehicle types, each shown in the Garage with a visual preview and permanent Military Research Point unlock (120 rover, 170 buggy, 240 armored transport, 320 hovercraft). Purchases use the existing Military Research balance, require confirmation, recheck the balance, and save ownership. Existing researched, selected, or parked vehicles migrate as already owned. The Garage selection is saved and must match the vehicle chosen for field deployment. Legacy vehicle technology IDs remain only for save migration; new vehicle purchases are made in the Garage.
+
+Maintain these four vehicle types:
 - Six-wheel rugged rover with six visible wheels, suspension, cockpit, lights, storage, steering and rough-terrain behavior.
 - Fast four-wheel buggy with open frame/roll cage, responsive handling and lower durability.
 - Heavy armored exploration vehicle with reinforced body, slower movement and higher durability.
@@ -170,4 +312,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch. Confirm Stage 36's merge and current Render deployment before making changes. Do not redo Stages 34–36. The next task is Stage 37 — Weapons and Research Point Unlocks. Wait for the user's exact `CONTINUE` before coding Stage 37, and apply the stage-completion rules above.
+Start by reading this handoff file and inspecting the current `main` branch. Confirm the latest Render deployment before making changes. Do not redo Stages 34–41. Stage 41 is merged and deployed Live. The next task is **Stage 42 — Exit Restrictions**: after deployment, prevent instant menu exit, zoom escape, and remote return; require the player to physically reach a valid discovered return point (landed Pioneer, eligible owned facility/habitat/building, or activated waystone), hold the interaction action, then save all progress and return to planetary view. Preserve all existing saves and Stage 41 deployment restoration. Wait for the user's exact `CONTINUE` before coding Stage 42, and apply the stage-completion rules above.
