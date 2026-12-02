@@ -3187,7 +3187,7 @@ fpCreatureUpdate=function(dt){
  fpCreatureUpdateStage45(dt);
  fpWildlifeAnimate(dt);
  FP.ecoPersistClock=(Number(FP.ecoPersistClock)||0)+Math.max(0,Number(dt)||0);
- if(FP.ecoPersistClock>=8){FP.ecoPersistClock=0;fpWildlifePersistPlanet()}
+ if(FP.ecoPersistClock>=8){FP.ecoPersistClock=0;fpWildlifePersistPlanet();fpWildlifeSyncChunks()}
 };
 
 function fpWildlifeChunkKeyAt(x,z,size=60){const span=Math.max(1,Number(size)||60);return Math.floor((Number(x)+span/2)/span)+","+Math.floor((Number(z)+span/2)/span)}
@@ -3236,6 +3236,7 @@ fpSavePosition=function(saveNow=true){
 const fpKillCreatureStage45=fpKillCreature;
 fpKillCreature=function(creature,cause="weapon"){
  fpKillCreatureStage45(creature,cause);
+ if(FP.ecosystem?.creatures)FP.ecosystem.creatures=FP.ecosystem.creatures.filter(record=>String(record.id)!==String(creature?.id));
  fpWildlifePersistPlanet();
  if(typeof save==="function")save();
 };
