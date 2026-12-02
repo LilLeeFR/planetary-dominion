@@ -2010,6 +2010,41 @@ function fpResolveFootCollision(x,z,objects=[],facing=0){
 function fpCanJump(grounded,coyoteTime,jumpBuffer){
  return jumpBuffer>0&&(grounded||coyoteTime>0);
 }
+
+function fpVehicleMoveToward(value,target,maxDelta){return value<target?Math.min(target,value+maxDelta):Math.max(target,value-maxDelta)}
+function fpVehiclePhysicsUpdate(v,dt,forward,steer){
+ const def=VEHICLE_DEFS[v.type];if(!def){fpExitVehicle();return}
+ const maxSpeed=def.speed*(1+explorationUpgradeLevel("vehicle")*.06),reverseSpeed=maxSpeed*.42;
+ const throttle=fpVehicleClamp(forward,-1,1),turn=fpVehicleClamp(steer,-1,1),brake=fpVehicleClamp(FP.driveBrake||0,0,1);
+ const opposing=throttle!==0&&v.speed!==0&&Math.sign(throttle)!==Math.sign(v.speed);
+ const braking=bra if(FP.vehicle){
+  const v=FP.vehicle;if(v.disabled||v.health<=0){v.speed=0;FP.vehicleSpeed=0;FP.driveTrigger=0;FP.driveBrake=1;FP.vehicleYaw=v.yaw;fpVehiclePhysicsUpdate(v,dt,0,0)}
+  else fpVehiclePhysicsUpdate(v,dt,forward,side);
+ }else{t+=p.height;rcount++}}
+ const frontAvg=fc?front/fc:ground,rearAvg=rc?rear/rc:ground,leftAvg=lc?left/lc:ground,rightAvg=rcount?right/rcount:ground;
+ const hoverBob=def.hover?Math.sin(FP.clock*3.2+v.odometer*.04)*.1:0;
+ v.mesh.position.set(FP.x,ground+(def.hover?1.72:1.12)+hoverBob,FP.z);
+ v.mesh.rotation.set(def.hover?Math.sin(FP.clock*1.8)*.025:fpVehicleClamp((rearAvg-frontAvg)*.11,-.18,.18),FP.vehicleYaw,fpVehicleClamp((rightAvg-leftAvg)*.12,-.16,.16));
+ if(!def.hover&&Math.abs(v.speed)>.2)v.record.odometer=(Number(v.record.odometer)||0)+moved;
+ v.x=FP.x;v.z=FP.z;v.yaw=FP.vehicleYaw;v.odometer=Number(v.record.odometer)||0;
+ v.record.x=FP.x;v.record.z=FP.z;v.record.yaw=FP.vehicleYaw;v.record.speed=v.speed;
+ v.engineTemperature=fpVehicleClamp((Number(v.engineTemperature)||20)+dt*(Math.abs(throttle)*.9+(braking?.12:0)-.28),15,115);
+ v.record.engineTemperature=v.engineTemperature;v.record.disabled=!!v.disabled;v.record.health=v.health;
+ v.object.x=FP.x;v.object.z=FP.z;FP.explore.vehicle=v.record;FP.vehicleSpeed=v.speed;
+ if(v.hoverUnits)for(let i=0;i<v.hoverUnits.length;i++)v.hoverUnits[i].material.emissiveIntensity=.5+.25*Math.sin(FP.clock*5+i);
+ FP.y=ground+(def.hover?2.1:1.15);
+ const cameraYaw=FP.vehicleYaw+FP.vehicleCameraYaw;FP.yaw=cameraYaw;
+ camPl.position.set(FP.x+Math.sin(FP.vehicleYaw)*8,ground+4.6,FP.z+Math.cos(FP.vehicleYaw)*8);
+ camPl.rotation.order="YXZ";camPl.rotation.set(FP.pitch-.24,cameraYaw,0);
+ if(FPW.model)FPW.model.visible=false;
+ if(cfg.audio&&performance.now()-(FP.vehicleAudioAt||0)>220){
+  FP.vehicleAudioAt=performance.now();const rpm=def.hover?110:58+Math.abs(v.speed)*5+Math.abs(throttle)*30;
+  uiTone(rpm,.055);
+ }
+ if(v.persistClock==null)v.persistClock=0;v.persistClock+=dt;
+ if(v.persistClock>=12){v.persistClock=0;fpVehiclePersist(v,true)}
+}
+
 function fpUpdate(dt){
  if(!FP.active)return;
  fpReturnHoldUpdate(dt);
