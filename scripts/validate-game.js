@@ -42,4 +42,22 @@ for (const required of ["weaponStatsFor", "loadoutRequestModAction", "loadoutCom
 if (!html.includes("dir.addScaledVector(right") || !html.includes("w.recoilMultiplier")) {
   throw new Error("Weapon accuracy spread or recoil effects are not connected to firing");
 }
+
+const vehicleIds = ["rover", "buggy", "armored", "hover"];
+const vehicleCostsMatch = html.match(/const VEHICLE_RESEARCH_COSTS\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+if (!vehicleCostsMatch) throw new Error("Vehicle Garage research prices are missing");
+const vehicleCosts = vm.runInNewContext("(" + vehicleCostsMatch[1] + ")");
+for (const id of vehicleIds) {
+  if (!html.includes(id + ":{name:") && !html.includes(id + ":{ name:")) throw new Error("Missing vehicle definition: " + id);
+  if (!(vehicleCosts[id] > 0)) throw new Error("Missing positive Garage unlock price for " + id);
+}
+for (const required of ["ensureVehicleGarage", "loadoutRequestVehiclePurchase", "loadoutCompleteVehiclePurchase", "loadoutSelectVehicle", "vehicleResearchCost"]) {
+  if (!html.includes(required)) throw new Error("Missing Garage progression behavior: " + required);
+}
+for (const required of ["S.vehicleGarage.unlocked", "Number(prior.version||0)<1", "techLevel(VEHICLE_DEFS[id].tech)", "S.mil-=cost", "S.explorationGarageSelection!==id"]) {
+  if (!html.includes(required)) throw new Error("Missing Garage save, migration, purchase, or spawn safeguard: " + required);
+}
+if (!html.includes("pendingVehiclePurchase={id,cost}") || !html.includes("loadoutCompleteVehiclePurchase(true)")) {
+  throw new Error("Vehicle purchase confirmation flow is incomplete");
+}
 console.log("Validated " + inlineScripts.length + " inline script(s), " + weapons.length + " weapons, " + mods.length + " unique modifications, compatibility for every weapon, and integrated combat effects.");
