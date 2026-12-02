@@ -54,7 +54,7 @@ for (const token of [
   'function fpEnsureChunks', 'function fpEcoTick', 'function startWarBattle',
   'function aiCommissionFleet', 'function confirmDeploymentLocation',
   'function fpReturnHoldUpdate', 'function restoreDeploymentEquipment',
-  'function weaponStatsFor', 'function vehiclePhysics'
+  'function weaponStatsFor', 'function fpVehiclePhysicsUpdate'
 ]) assert.ok(html.includes(token), 'integrated game subsystem exists: ' + token);
 
 const requiredSuites = [
