@@ -57,6 +57,7 @@ for (const required of ["ensureVehicleGarage", "loadoutRequestVehiclePurchase", 
 for (const required of ["S.vehicleGarage.unlocked", "Number(prior.version||0)<1", "techLevel(VEHICLE_DEFS[id].tech)", "S.mil-=cost", "S.explorationGarageSelection!==id"]) {
   if (!html.includes(required)) throw new Error("Missing Garage save, migration, purchase, or spawn safeguard: " + required);
 }
+if (html.includes('["PLANETARY VEHICLES","vehicles"')) throw new Error("Legacy vehicle technology purchases must not remain visible alongside Garage prices");
 if (!html.includes("pendingVehiclePurchase={id,cost}") || !html.includes("loadoutCompleteVehiclePurchase(true)")) {
   throw new Error("Vehicle purchase confirmation flow is incomplete");
 }
