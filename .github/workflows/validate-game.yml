@@ -1,0 +1,17 @@
+name: Game code validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate game JavaScript and weapon catalog
+        run: node scripts/validate-game.js
+      - name: Validate backend JavaScript
+        run: node --check server.js
