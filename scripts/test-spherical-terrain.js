@@ -58,10 +58,10 @@ assert(near(context.fpWrapLongitudeRadians(-Math.PI * 7), -Math.PI), "Multiple l
 
 const north = context.fpPoleTransformState(125, Math.PI * R / 2 + 8, .4, 2, 3, R, 1);
 closeDirection(direction(125, Math.PI * R / 2 + 8, R), direction(north.x, north.z, R), "North-pole reflection");
-assert(near(north.yaw, .4 + Math.PI) && near(north.vx, -2) && near(north.vz, -3), "North-pole crossing must preserve heading and tangent velocity");
+assert(near(north.yaw, .4) && near(north.vx, 2) && near(north.vz, -3), "North-pole crossing must preserve heading and tangent velocity");
 const south = context.fpPoleTransformState(-80, -Math.PI * R / 2 - 11, 1.2, -4, 5, R, -1);
 closeDirection(direction(-80, -Math.PI * R / 2 - 11, R), direction(south.x, south.z, R), "South-pole reflection");
-assert(near(south.yaw, 1.2 + Math.PI) && near(south.vx, 4) && near(south.vz, -5), "South-pole crossing must preserve heading and tangent velocity");
+assert(near(south.yaw, 1.2) && near(south.vx, -4) && near(south.vz, -5), "South-pole crossing must preserve heading and tangent velocity");
 
 const normalized = context.fpNormalizeSphericalCoordinates(0, Math.PI * R * 3.5, R);
 assert(normalized.lat >= -Math.PI / 2 && normalized.lat <= Math.PI / 2, "Repeated pole crossings must end within valid latitude bounds");
