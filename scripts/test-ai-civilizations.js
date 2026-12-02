@@ -2,7 +2,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const assert=require("node:assert/strict");
 const html=fs.readFileSync("index.html","utf8");
-const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1].trim()).filter(Boolean);
+const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1].trim()).filter(Boolean);
 assert.ok(scripts.length,"game inline script exists");
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:"index.html inline script "+(i+1)});
 function extractFunction(name){
@@ -10,7 +10,7 @@ function extractFunction(name){
  const open=html.indexOf("{",start);let depth=0,quote=null,escaped=false,line=false,block=false;
  for(let i=open;i<html.length;i++){
   const ch=html[i],next=html[i+1];
-  if(line){if(ch==="\\n")line=false;continue}
+  if(line){if(ch==="\n")line=false;continue}
   if(block){if(ch==="*"&&next==="/"){block=false;i++}continue}
   if(quote){if(escaped)escaped=false;else if(ch.charCodeAt(0)===92)escaped=true;else if(ch===quote)quote=null;continue}
   if(ch==="/"&&next==="/"){line=true;i++;continue}
@@ -26,7 +26,7 @@ function extractConst(name){
  assert.ok(m,"constant exists: "+name);return "const "+name+"="+m[1]+";";
 }
 const names=["factionId","factionById","factionName","makeAIColony","normalizeAIColony","soloAIEnabled","deactivateAIForNonSolo","factionScore","initializeFactions","ensureWarfare","fleetPower","fleetSummary","warRecord","aiCreateColony","aiTravel","tickFactionEconomy","aiBuildDecision","aiCommissionFleet","tickFactions","startWarBattle","removeFleetShips","resolveWarBattle","tickWarfare"];
-const source=[extractConst("FACTION_NAMES"),extractConst("FACTION_LEADERS"),extractConst("FACTION_COLORS"),extractConst("AI_RESOURCE_DEFAULTS"),extractConst("WAR_SHIPS"),...names.map(extractFunction)].join("\\n");
+const source=[extractConst("FACTION_NAMES"),extractConst("FACTION_LEADERS"),extractConst("FACTION_COLORS"),extractConst("AI_RESOURCE_DEFAULTS"),extractConst("WAR_SHIPS"),...names.map(extractFunction)].join("\n");
 let clock=100000;
 class FakeDate extends Date{static now(){return clock}}
 let seed=17;
@@ -131,5 +131,5 @@ assert.ok(world.planets.every(p=>!String(p.owner||"").startsWith("ai:")),"standa
 S.gameMode="solo";MP.role="host";context.initializeFactions(false);
 assert.equal(context.soloAIEnabled(),false,"multiplayer host is not treated as solo AI");
 assert.equal(S.factions.length,0,"multiplayer initialization removes AI factions");
-for(const token of ["function aiCommissionFleet(f)","c.production.copper=count(\"copper\")","c.production.iron=count(\"iron\")","const alloyMake=","aiCommissionFleet(f)","function normalizeAIColony","if(!soloAIEnabled()||!attacker||!defender","!['nonAggression','trade','alliance'].includes(type)","tickFactions(step);tickWarfare(step)"])assert.ok(html.includes(token),"missing Stage 50 integration: "+token);
+for(const token of ["function aiCommissionFleet(f)","c.production.copper=count(\"copper\")","c.production.iron=count(\"iron\")","const alloyMake=","aiCommissionFleet(f)","function normalizeAIColony","if(!soloAIEnabled()||!attacker||!defender","! [\"nonAggression\",\"trade\",\"alliance\"].includes(type)","tickFactions(step);tickWarfare(step)"])assert.ok(html.includes(token),"missing Stage 50 integration: "+token);
 console.log("Stage 50 AI civilization and warfare tests passed: solo-only faction generation, safe save migration, resource extraction and alloy processing, paid fleet commissioning, AI colony/travel logic, duplicate battle prevention, player and AI invasions, battle save repair, and multiplayer isolation.");
