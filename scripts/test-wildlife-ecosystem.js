@@ -18,7 +18,9 @@ for (const token of [
 function extractFunction(name) {
   const start = html.indexOf("function " + name + "(");
   assert.notEqual(start, -1, "function exists: " + name);
-  const open = html.indexOf("{", start);
+  const signatureEnd = html.indexOf("){", start);
+  assert.notEqual(signatureEnd, -1, "function body starts: " + name);
+  const open = signatureEnd + 1;
   let depth = 0, quote = null, escape = false;
   for (let i = open; i < html.length; i++) {
     const ch = html[i];
