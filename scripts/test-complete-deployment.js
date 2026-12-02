@@ -89,7 +89,7 @@ assert(vm.runInContext("deploymentDefaultLocationId(deploymentLocationCatalog())
 
 const equipmentContext={
   S:{armory:{primary:"ionRepeater",sidearm:"burstPistol",activeSlot:"sidearm",attachments:{ionRepeater:["stabilizer","longBarrel"],burstPistol:["reflexOptic"]}},explorationGarageSelection:"hover",vehicleGarage:{unlocked:["rover","hover"]}},
-  FPW:{active:"primary"},
+  FPW:{active:"primary"},FP:{},
   ensureArmory(){},syncWeaponUnlocks(){},ensureVehicleGarage(){}
 };
 vm.createContext(equipmentContext);
@@ -98,7 +98,7 @@ const restored=vm.runInContext("restoreDeploymentEquipment()",equipmentContext);
 assert(restored.activeSlot==="sidearm"&&equipmentContext.FPW.active==="sidearm","Deployment must restore the selected active weapon slot.");
 assert(restored.primary==="ionRepeater"&&restored.sidearm==="burstPistol","Deployment must preserve both selected weapon IDs.");
 assert(restored.attachments.ionRepeater.includes("longBarrel")&&restored.attachments.burstPistol.includes("reflexOptic"),"Deployment must preserve installed weapon modifications.");
-assert(restored.selectedVehicle==="hover"&&restored.unlockedVehicles.includes("hover"),"Deployment must preserve the selected owned Garage vehicle.");
+assert(restored.selectedVehicle==="hover"&&equipmentContext.FP.selectedVehicleId==="hover"&&restored.unlockedVehicles.includes("hover"),"Deployment must preserve the selected owned Garage vehicle.");
 
 const saveContext={
   S:{exploration:{}},curP:{id:7},
