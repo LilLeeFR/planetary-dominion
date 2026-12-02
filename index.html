@@ -2495,7 +2495,7 @@ function fpNormalizePole(){
    if(o._pdSurfaceYaw!=null)o._pdSurfaceYaw=Math.PI-o._pdSurfaceYaw;
    if(o.creature){
     const c=o.creature;
-    for(const k of ["x","z","homeX","homeZ","targetX","targetZ"]){if(Number.isFinite(c[k])){if(k.endsWith("X"))c[k]+=shift;else c[k]=direction>0?shift-c[k]:-shift-c[k]}}
+    for(const k of ["x","z","homeX","homeZ","targetX","targetZ"]){if(Number.isFinite(c[k])){if(k==="x"||k.endsWith("X"))c[k]+=shift;else c[k]=direction>0?shift-c[k]:-shift-c[k]}}
     if(Number.isFinite(c.surfaceYaw))c.surfaceYaw=Math.PI-c.surfaceYaw;
    }
    if(o.corpse){fpTransformPoleRecord(o.corpse,direction,shift)}
