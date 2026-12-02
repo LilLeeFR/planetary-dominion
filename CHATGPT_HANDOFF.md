@@ -101,7 +101,11 @@ Validation:
 
 ### Stage 37 — Weapons and Research Point Unlocks
 
-Implemented on branch `stage-37-weapon-research-unlocks`; all code-level and isolated behavior tests passed. Pull request and Render release remain.
+Merged into `main` and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/6
+- Merge commit: `55c749557f7eb61898224d24b7961cbaa2e4f757`
+- Render deployment: `dep-dc87mcmtlv9c7384pjkg` — `live`.
 
 Implemented:
 - Kept the existing 13-weapon catalog and the existing two free starter weapons (Pulse Carbine and Pulse Sidearm).
@@ -120,12 +124,34 @@ Validation:
 - Isolated tests verified all 13 unique weapon vector previews, affordability states, technology gating, explicit confirmation, exact point deduction, correct slot equip, duplicate protection, cancel/no-charge, insufficient balance, balance recheck at confirmation, and legacy-save migration.
 - Physical browser, iPad Safari, and Xbox controller testing are not available in this environment.
 
-Next stage: Stage 38 — Weapon Modifications.
+### Stage 38 — Weapon Modifications
+
+Merged into `main` and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/7
+- Feature branch: `stage-38-weapon-modifications-v2`
+- Merge commit: `4cd22d95c74618ab57471d26ef95bb0f3f741973`
+- Render deployment: `dep-dc880hetlv9c7385ddd0` — `live`.
+
+Implemented:
+- Expanded the existing workbench into a compatible attachment system covering optics/scopes, barrels, muzzle devices, magazines, cooling, grips, and stocks, with 12 distinct attachment options.
+- Compatibility is filtered per weapon across the existing 13-weapon catalog; incompatible attachments are not offered.
+- Preserved legacy attachment identifiers and per-weapon saved configurations.
+- Added purchase and removal confirmation, exact Military Research Point charging, balance rechecks, duplicate protection, and no-refund removal.
+- Attachment effects feed into live weapon behavior, including accuracy/spread, damage, fire cadence, range, heat/thermal capacity, cooling, and recoil.
+- Added visible attachment geometry to first-person weapon models.
+- No new currency was introduced; the existing Military Research Point balance is used.
+
+Validation:
+- Game inline JavaScript and backend syntax checks passed.
+- Automated catalog and compatibility checks passed across the 13 weapons.
+- Isolated behavior checks covered purchase/removal confirmation, exact charging, balance rechecks, duplicate protection, and saved configuration compatibility.
+- Physical browser, iPad Safari, and Xbox controller testing were not available in this environment.
 
 ## Remaining stage roadmap
 
 - **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
-- **Stage 38 — Weapon Modifications:** compatible scopes, optics, barrels, muzzles, magazines, grips, stocks, recoil/accuracy/reload improvements; saved configurations and actual gameplay effects.
+- **Stage 38 — Weapon Modifications:** COMPLETE. Compatible attachments, saved per-weapon configurations, purchase/removal confirmations, existing-currency charging, and live combat-stat/model effects.
 - **Stage 39 — Vehicle Garage:** separate garage, detailed vehicle cards, Research Point unlocks, selection persistence, and correct vehicle spawn. Preserve the six-wheel rover, four-wheel buggy, armored vehicle, and hover vehicle identities.
 - **Stage 40 — Deployment Map:** full-screen map opened by Deploy, discovered locations only, valid deployment points, labels/info, confirmation, and return to loadout.
 - **Stage 41 — Complete Deployment:** deploy only after confirming a location; restore world state, selected weapons/mods, selected vehicle, and player position; first-time deployment begins at a recognizable City Center.
@@ -170,4 +196,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch. Confirm Stage 36's merge and current Render deployment before making changes. Do not redo Stages 34–36. The next task is Stage 37 — Weapons and Research Point Unlocks. Wait for the user's exact `CONTINUE` before coding Stage 37, and apply the stage-completion rules above.
+Start by reading this handoff file and inspecting the current `main` branch. Confirm the latest Render deployment before making changes. Do not redo Stages 34–38. The next task is Stage 39 — Vehicle Garage: implement the separate vehicle garage, detailed vehicle cards, Military Research Point unlocks, selection persistence, and correct vehicle spawning while preserving the six-wheel rover, four-wheel buggy, armored vehicle, and hover vehicle identities. Wait for the user's exact `CONTINUE` before coding Stage 39, and apply the stage-completion rules above.
