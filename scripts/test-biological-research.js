@@ -63,10 +63,10 @@ assert.equal(context.S.bioResearchPoints,25,"common biological sample awards its
 assert.equal(context.S.bioResearch[0].planetId,1);
 assert.equal(context.FP.explore.remains[0].sampled,true,"sampled state persists to the saved remains record");
 assert.equal(context.fpBioSampleEligibility(corpse).ok,false,"the same remains cannot be sampled twice");
-const unscanned={id:"corpse-2",species:"flyer",sampled:false,record:{id:"corpse-2",creatureId:"flyer-individual",expiresAt:Date.now()+60000}};
+const unscanned={id:"corpse-2",species:"flyer",sampled:false,record:{id:"corpse-2",creatureId:"flyer-individual",species:"flyer",expiresAt:Date.now()+60000}};
 context.FP.explore.remains.push({...unscanned.record,sampled:false});
 assert.equal(context.fpBioSampleEligibility(unscanned).ok,false,"an unscanned individual cannot provide a sample");
-const expired={id:"corpse-3",species:"flyer",sampled:false,record:{id:"corpse-3",creatureId:"flyer-individual",expiresAt:Date.now()-1}};
+const expired={id:"corpse-3",species:"flyer",sampled:false,record:{id:"corpse-3",creatureId:"flyer-individual",species:"flyer",expiresAt:Date.now()-1}};
 context.FP.explore.remains.push({...expired.record,sampled:false});
 context.FP.explore.scannedCreatures.push("flyer-individual");
 assert.equal(context.fpBioSampleEligibility(expired).ok,false,"expired remains cannot be sampled");
@@ -74,7 +74,7 @@ const mismatched={id:"corpse-5",species:"flyer",sampled:false,record:{id:"corpse
 context.FP.explore.remains.push({id:"corpse-5",creatureId:"actual-individual",species:"flyer",expiresAt:Date.now()+60000,sampled:false});
 context.FP.explore.scannedCreatures.push("different-individual");
 assert.equal(context.fpBioSampleEligibility(mismatched).ok,false,"mismatched remains identity cannot be sampled");
-const missingExpiry={id:"corpse-6",species:"flyer",sampled:false,record:{id:"corpse-6",creatureId:"missing-expiry-individual"}};
+const missingExpiry={id:"corpse-6",species:"flyer",sampled:false,record:{id:"corpse-6",creatureId:"missing-expiry-individual",species:"flyer"}};
 context.FP.explore.remains.push({id:"corpse-6",creatureId:"missing-expiry-individual",species:"flyer",sampled:false});
 context.FP.explore.scannedCreatures.push("missing-expiry-individual");
 assert.equal(context.fpBioSampleEligibility(missingExpiry).ok,false,"remains without a valid expiry are rejected");
