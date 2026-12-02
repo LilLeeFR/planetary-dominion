@@ -396,7 +396,7 @@ Merged into `main`, validated by GitHub Actions, and deployed to the existing Re
 - Feature branch: `stage-51-final-integration`
 - Main squash merge commit: `76e1bf1decaeb96acb548199b3a69566668e320b`
 - GitHub Actions pull-request validation run #154 (`46999168685`) — `success`; all 18 steps passed, including all 13 dedicated gameplay suites, the new backend/cross-system contract suite, and backend JavaScript syntax validation.
-- The merged change is deployed through the existing Render auto-deploy integration; verify the latest deployment below before relying on the live status.
+- Render deployment: `dep-dc8b0rrrjlhs73ejuml0` — `live` for main commit `76e1bf1decaeb96acb548199b3a69566668e320b`.
 
 Implemented:
 - Moved PostgreSQL connection acquisition inside the Express error boundary for cloud-save writes and party create/join/leave. Connection acquisition failures now flow to the normal route error handler instead of escaping from an Express 4 async handler as unhandled rejections.
