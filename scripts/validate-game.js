@@ -95,7 +95,7 @@ for (const required of [
 ]) {
   if (!html.includes(required)) throw new Error("Missing Stage 42 physical-return restriction: " + required);
 }
-if ((html.match(/exitFirstPerson\\(/g)||[]).length!==2) {
+if (html.split("exitFirstPerson(").length-1!==2) {
   throw new Error("A remote or single-press exitFirstPerson call remains");
 }
 if (html.includes('add("Return to orbital view<small>Esc</small>",exitFirstPerson)')) {
