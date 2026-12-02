@@ -9,8 +9,10 @@ This file is included so another ChatGPT conversation can continue the existing 
 - Render game: https://planetary-dominion.onrender.com
 - Render dashboard: https://dashboard.render.com/web/srv-dc7mj3navr4c73d96000
 - Render deploys automatically from GitHub `main` on new commits.
-- Stage 34 main merge commit: `66df11805711584ad5c9baa351ccd1af960d6056`\n- Stage 34 preservation-polish commit: `0ce9ba9d19aacce5be7a327d3daef73d80ccb783`
-- Stage 34 pull request: https://github.com/LilLeeFR/planetary-dominion/pull/2\n- Stage 34 preservation-polish pull request: https://github.com/LilLeeFR/planetary-dominion/pull/3
+- Stage 34 main merge commit: `66df11805711584ad5c9baa351ccd1af960d6056`
+- Stage 34 preservation-polish commit: `0ce9ba9d19aacce5be7a327d3daef73d80ccb783`
+- Stage 34 pull request: https://github.com/LilLeeFR/planetary-dominion/pull/2
+- Stage 34 preservation-polish pull request: https://github.com/LilLeeFR/planetary-dominion/pull/3
 
 ## Important development rules
 
@@ -41,59 +43,59 @@ The current game is a large single-page Three.js game with a Node backend. The s
 
 ### Stage 34 — Camera and Exploration Entry Repair
 
-Merged to `main` and deployed to Render.
+Merged into `main` and deployed to Render.
+
+- Close-range zoom on a solid planet opens the exploration preparation panel rather than immediately entering first person.
+- Camera distance is clamped before passing through the planet.
+- Preparation Exit closes only the preparation panel and restores normal planetary camera distance.
+- Normal planetary management view does not auto-rotate.
+- The existing Pioneer docked/arrival check remains in place.
 
 ### Stage 35 — Solar-System Zoom-Out Transition
 
-Implemented on the Stage 35 branch and prepared for merge/deployment.
+Merged into `main` and deployed to Render.
+
+- Zooming outward from normal planetary view automatically transitions into the existing solar-system scene.
+- The transition starts from the planet camera's current world-space direction and distance, preserving orientation.
+- Camera focus smoothly moves from the selected planet to the solar-system center and reveals the star, planets, and orbital paths.
+- The previously selected planet remains selected and its information panel returns after the transition.
+- Full-system framing no longer uses the previous 1,600-unit cap.
+- Mouse wheel, touch pinch, keyboard zoom, and Xbox triggers use the shared zoom handler.
+- Active first-person exploration remains outside this zoom path; physical return-point restrictions remain unchanged.
+- No separate Solar System button was added.
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/4
+- Merge commit: `6a86380d297c65c3dc7a9a84e3e16c748703177f`
+
+### Stage 36 — Exploration Loadout Interface
+
+Implemented on branch `stage-36-exploration-loadout-interface`; validation passed. Pull request review and Render deployment are the remaining release steps.
 
 Implemented:
-- Zooming outward from normal planetary view now automatically transitions to the existing solar-system scene at the outer planetary zoom threshold.
-- The transition begins from the planet camera's current world-space direction and distance. The solar-system planet model adopts the current planetary-view orientation to avoid a sudden rotation jump.
-- The camera smoothly expands outward while its target moves from the selected planet toward the solar-system center, revealing the star, planets, and orbital paths.
-- The previously selected planet remains selected and its information panel reappears after the transition, while the camera stays framed on the full system.
-- Removed the previous 1,600-unit cap from the explicit full-system framing calculation so larger systems can fit.
-- Mouse wheel, touch pinch, keyboard zoom, and Xbox triggers share the existing zoom handler and therefore use the same transition.
-- Active first-person exploration is excluded from this path; the physical return-point restrictions remain unchanged.
-- No separate Solar System button was added.
+- Replaced the previous plain equipment panel with a polished, responsive exploration preparation interface.
+- Added Overview, Main Weapons, Pistols, Modifications, and Garage sections.
+- Added live Military Research, Science Research, and Biological Research balances using the game's existing saved research fields. No new currency was created.
+- Main weapon and pistol cards use the real existing weapon definitions and display damage, fire rate, accuracy, range, energy capacity, cooling, description, unlock status, and technology prerequisites.
+- Unlocked weapons sort before locked weapons; main weapons and pistols are separate categories.
+- Existing weapon equip functions are reused, and the interface refreshes after equipment selection.
+- Added a modifications workbench for the currently equipped primary or sidearm, using the existing weapon upgrades and attachments, costs, and gameplay effects.
+- Added a Garage overview using the existing four vehicle definitions and real speed, durability, handling, storage, terrain, hover, unlock, and technology data.
+- Added saved selection for vehicles already unlocked through the existing technology tree. Locked vehicles cannot be selected. Vehicle deployment and full unlock purchasing remain in their later dedicated stages.
+- Added distinct Deploy and Exit to Planet View actions during preparation. Deploy validates a walkable planet and docked Pioneer before starting the existing first-person deployment path. Exit only closes preparation and restores planetary view.
+- When equipment is opened during active first-person exploration, the interface shows Return to Exploration instead of a preparation-only Deploy/Exit action.
+- Kept the preparation-only panel styling scoped so active exploration equipment does not leave stale preparation styling on other panels.
+- Research balances, selected vehicle, and existing equipment data are included in the existing full civilization save object; no old save format is replaced.
 
 Validation:
-- Complete inline game JavaScript parsed successfully.
-- Backend `server.js` parsed successfully.
-- Isolated logic checks verified transition start at the outer zoom threshold, switch to system view, selected-planet retention, camera target return to the system center, and transition-lock release.
-- Verified the mouse, touch, keyboard, and controller zoom paths continue to use the shared zoom function.
+- Full inline game JavaScript parses successfully.
+- Backend `server.js` parses successfully.
+- Isolated rendering tests exercised all five loadout sections and compiled every generated inline button handler.
+- Verified main weapons and pistols remain separate and unlocked weapons sort before locked weapons.
+- Verified unlocked vehicle selection persists through the existing save call and locked vehicle selection is rejected.
+- Verified Deploy is blocked when the Pioneer is in transit or at another planet, and succeeds only from the valid preparation state.
+- Verified active-exploration equipment does not display preparation-only Deploy/Exit controls or retain preparation-panel styling.
 - Real browser visual testing and physical iPad/Xbox testing were not available.
 
-Next stage: Stage 36 — Loadout Interface.
-
-Implemented:
-- Removed the normal planet-panel Explore button.
-- Zooming close to a solid planet now triggers the existing exploration equipment/loadout preparation panel at the actual camera-distance threshold.
-- The camera smoothly approaches the threshold and is clamped before it can pass through the planet.
-- The preparation panel has an explicit **EXIT TO PLANET VIEW** action. Closing it restores the normal planetary camera distance.
-- Escape and the existing controller Back behavior close the preparation panel.
-- Normal planetary management view no longer auto-rotates the planet; deliberate camera rotation remains.
-- The existing spaceship arrival/travel gate is retained. The loadout entry checks that the Pioneer is docked at the selected planet.
-
-Checks performed:
-- Complete inline game JavaScript parsed successfully in the JavaScript engine.
-- `server.js` parsed successfully.
-- Isolated logic checks verified zoom clamping, opening at the camera threshold, blocking loadout while the ship is in transit, and restoring the normal camera after Exit.
-- Confirmed no normal planet UI Explore button remains.
-- Render deployment for commit `66df11805711584ad5c9baa351ccd1af960d6056` reached status `live`; Render logs show the Node server started and Render reported the service live.
-- Full real-device browser interaction testing was not available from the development environment. Do not claim that iPad/Xbox end-to-end testing was performed.
-
-### Next stage: Stage 36 — Loadout Interface
-
-Implement the reverse camera transition from normal planetary view to the complete solar-system view:
-- Zooming far out from the planet view should smoothly reveal the star, all planets, orbital paths, planetary positions, spaceships, and the selected planet information.
-- No separate Solar System button should be required for this transition.
-- Maintain a stable camera orientation and correct planet selection.
-- Frame the full solar system when zoomed out and avoid leaving the camera looking into empty space.
-- Do not let zoom bypass the active first-person exploration return-point restrictions.
-- Preserve spaceship travel state and do not confuse selecting a planet with arriving there.
-
-Do not begin Stage 36 until the user says `CONTINUE`.
+Next stage after Stage 36 release: Stage 37 — Weapons and Research Point Unlocks.
 
 ## Remaining stage roadmap
 
@@ -144,4 +146,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch. Confirm Stage 34's merged commit and current Render deployment before making changes. Do not redo Stage 34. The next task is Stage 35. Wait for the user's exact `CONTINUE` before coding Stage 35, and apply the stage-completion rules above.
+Start by reading this handoff file and inspecting the current `main` branch. Confirm Stage 36's merge and current Render deployment before making changes. Do not redo Stages 34–36. The next task is Stage 37 — Weapons and Research Point Unlocks. Wait for the user's exact `CONTINUE` before coding Stage 37, and apply the stage-completion rules above.
