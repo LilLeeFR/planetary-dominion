@@ -62,7 +62,7 @@ vm.createContext(context);
 vm.runInContext([
   extractFunction(html,"deploymentProjectColonyPoint"),
   extractFunction(html,"deploymentLocationCatalog")
-].join("\n"),context);
+].join(String.fromCharCode(10)),context);
 const locations=vm.runInContext("deploymentLocationCatalog()",context);
 const ids=new Set(locations.map(x=>x.id));
 function assert(ok,msg){if(!ok)throw new Error(msg)}
@@ -92,6 +92,7 @@ assert(confirm.indexOf("deploymentLocationCatalog()")<confirm.indexOf("enterFirs
 assert(html.includes("if(pendingDeploymentTarget){FP.x="),"Confirmed destination must be passed to the first-person spawn handoff.");
 assert(html.includes("deploymentApproved:!!(o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint)"),"POI approval must be persisted with discovered map records.");
 
+// Exercise the real Deploy, Back, and Confirm handlers with isolated UI/game state.
 vm.runInContext(`
 let deploymentMapOpen=false,deploymentMapSelectedId="city-center-0",pendingDeploymentTarget=null,explorationLoadoutOpen=true,equipmentPauseActive=true;
 let view="pl",trans=false,FP={active:false},PT={grass:{}},deploymentCalls=0,renderCalls=0,capturedTarget=null;
