@@ -2421,17 +2421,25 @@ function fpGlobeRadius(p){
  const saved=Number(FP.explore?.surfaceRadius);
  return Number.isFinite(saved)&&saved>100?saved:Math.max(650,(Number(p?.r)||10)*90);
 }
-function fpGlobeCoordinates(x,z,p){
- const R=fpGlobeRadius(p),half=Math.PI*.5;
- let lat=z/R,lon=x/R;
- // Crossing either pole reflects latitude and turns longitude by half a world.
- // The same physical point is therefore represented on the opposite meridian.
- let guard=0;
- while((lat>half||lat< -half)&&guard++<8){
+function fpWrapLongitudeRadians(lon){
+ const tau=Math.PI*2;
+ return ((lon+Math.PI)%tau+tau)%tau-Math.PI;
+}
+function fpNormalizeSphericalCoordinates(x,z,radius){
+ const half=Math.PI*.5;let lat=z/radius,lon=x/radius,guard=0;
+ while((lat>half||lat< -half)&&guard++<64){
   if(lat>half){lat=Math.PI-lat;lon+=Math.PI}
   else if(lat< -half){lat=-Math.PI-lat;lon+=Math.PI}
  }
- return {R,lat,lon};
+ if(guard>=64)throw new Error("Spherical latitude exceeded safe normalization bounds");
+ return {R:radius,lat,lon:fpWrapLongitudeRadians(lon)};
+}
+function fpSphericalDirection(x,z,radius){
+ const c=fpNormalizeSphericalCoordinates(x,z,radius),cl=Math.cos(c.lat);
+ return [cl*Math.cos(c.lon),cl*Math.sin(c.lon),-Math.sin(c.lat)];
+}
+function fpGlobeCoordinates(x,z,p){
+ return fpNormalizeSphericalCoordinates(x,z,fpGlobeRadius(p));
 }
 function fpGlobeDirection(x,z,p){
  const c=fpGlobeCoordinates(x,z,p),u=FP.basis.up,e=FP.basis.east,n=FP.basis.north;
@@ -2463,11 +2471,65 @@ function fpSurfaceDistance(x1,z1,x2,z2,p=curP){
  const a=fpGlobeDirection(x1,z1,p),b=fpGlobeDirection(x2,z2,p);
  return Math.acos(Math.max(-1,Math.min(1,a.dot(b))))*fpGlobeRadius(p);
 }
+function fpPoleTransformState(x,z,yaw,vx,vz,radius,direction){
+ const shift=Math.PI*radius;
+ return {x:x+shift,z:direction>0?shift-z:-shift-z,yaw,vx,vz:-vz};
+}
+function fpTransformPoleRecord(record,direction,shift){
+ if(!record||!Number.isFinite(record.x)||!Number.isFinite(record.z))return;
+ record.x+=shift;record.z=direction>0?shift-record.z:-shift-record.z;
+}
 function fpNormalizePole(){
  if(!curP)return;
- const R=fpGlobeRadius(curP),half=Math.PI*R*.5;
- if(FP.z>half){FP.z=Math.PI*R-FP.z;FP.x+=Math.PI*R;FP.yaw+=Math.PI;if(FP.vehicleYaw!=null)FP.vehicleYaw+=Math.PI;FP.vx=-FP.vx;FP.vz=-FP.vz}
- else if(FP.z< -half){FP.z=-Math.PI*R-FP.z;FP.x+=Math.PI*R;FP.yaw+=Math.PI;if(FP.vehicleYaw!=null)FP.vehicleYaw+=Math.PI;FP.vx=-FP.vx;FP.vz=-FP.vz}
+ const R=fpGlobeRadius(curP),half=Math.PI*R*.5,shift=Math.PI*R;
+ let crossings=0,direction=0;
+ while((FP.z>half||FP.z< -half)&&crossings++<8){
+  direction=FP.z>half?1:-1;
+  const next=fpPoleTransformState(FP.x,FP.z,FP.yaw,FP.vx,FP.vz,R,direction);
+  FP.x=next.x;FP.z=next.z;FP.yaw=next.yaw;FP.vx=next.vx;FP.vz=next.vz;
+  for(const o of FP.objects||[]){
+   fpTransformPoleRecord(o,direction,shift);
+   if(o.creature){
+    const c=o.creature;
+    for(const k of ["x","z","homeX","homeZ","targetX","targetZ"]){if(Number.isFinite(c[k])){if(k==="x"||k.endsWith("X"))c[k]+=shift;else c[k]=direction>0?shift-c[k]:-shift-c[k]}}
+   }
+   if(o.corpse){fpTransformPoleRecord(o.corpse,direction,shift)}
+   if(o.vehicle)fpTransformPoleRecord(o.vehicle,direction,shift);
+
+  }
+  for(const record of FP.explore?.discoveredLocations||[])fpTransformPoleRecord(record,direction,shift);
+  for(const record of FP.explore?.remains||[])fpTransformPoleRecord(record,direction,shift);
+  if(FP.explore?.vehicle)fpTransformPoleRecord(FP.explore.vehicle,direction,shift);
+  if(FP.explore&&Number.isFinite(FP.explore.x)&&Number.isFinite(FP.explore.z))fpTransformPoleRecord(FP.explore,direction,shift);
+ }
+}
+function fpSphericalChunkSeed(p,cx,cz){
+ return ((Number(p?.seed)||1)^Math.imul(cx+8192,73856093)^Math.imul(cz+8192,19349663))>>>0;
+}
+function fpChunkStateEnsure(explore,key,seed,now=Date.now()){
+ if(!explore||typeof explore!=="object")throw new Error("A planet exploration record is required");
+ explore.chunkStates=explore.chunkStates&&typeof explore.chunkStates==="object"?explore.chunkStates:{};
+ let state=explore.chunkStates[key];
+ if(!state||typeof state!=="object")state=explore.chunkStates[key]={version:1,seed:seed>>>0,visits:0,firstVisitedAt:now,lastVisitedAt:now,landmarks:[]};
+ state.version=1;state.seed=seed>>>0;state.visits=Math.max(0,Number(state.visits)||0)+1;state.lastVisitedAt=now;
+ state.landmarks=Array.isArray(state.landmarks)?state.landmarks:[];
+ return state;
+}
+function fpChunkStateRemember(state,landmark){
+ if(!state||!landmark||!landmark.id)return false;
+ state.landmarks=Array.isArray(state.landmarks)?state.landmarks:[];
+ const prior=state.landmarks.find(x=>x.id===landmark.id);
+ if(prior){Object.assign(prior,landmark);return false}
+ state.landmarks.push({...landmark});return true;
+}
+function fpChunkStateLimit(explore,limit=4096){
+ if(!explore?.chunkStates)return 0;
+ const entries=Object.entries(explore.chunkStates);
+ if(entries.length<=limit)return 0;
+ entries.sort((a,b)=>(Number(a[1]?.lastVisitedAt)||0)-(Number(b[1]?.lastVisitedAt)||0));
+ const remove=entries.length-limit;
+ for(let i=0;i<remove;i++)delete explore.chunkStates[entries[i][0]];
+ return remove;
 }
 function fpGlobeYawQuaternion(x,z,yaw,p=curP){
  const f=fpGlobeFrame(x,z,p),q=new T.Quaternion().setFromUnitVectors(AX.clone().set(0,1,0),f.up);
@@ -2552,7 +2614,7 @@ fpBuildTerrainChunk=function(p,cx,cz){
  for(let iz=0;iz<N;iz++)for(let ix=0;ix<N;ix++){const a=iz*(N+1)+ix,b=a+1,d=a+N+1,e=d+1;indices.push(a,d,b,b,d,e)}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
  const ground=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));ground.receiveShadow=true;group.add(ground);
- const seed=(p.seed^Math.imul(cx+8192,73856093)^Math.imul(cz+8192,19349663))>>>0,rr=rng(seed),count=FP_TOUCH_TERRAIN?9:16;
+ const seed=fpSphericalChunkSeed(p,cx,cz),rr=rng(seed),count=FP_TOUCH_TERRAIN?9:16;
  for(let i=0;i<count;i++){
   const x=x0+4+rr()*(size-8),z=z0+4+rr()*(size-8),h=fpHeight(x,z,p);if(h<FP.waterY+.2)continue;
   const vegetation=['forest','grass','agri'].includes(p.type);
@@ -2770,6 +2832,64 @@ fpDrawMap=function(){
  if(fpFullMap.classList.contains('open'))fpMapDrawFull();
 };
 
+// STAGE 44 — spherical chunk-state persistence and safe pole traversal.
+function fpChunkStateKey(p,cx,cz){return String(p?.id??"planet")+":"+cx+","+cz}
+function fpDeduplicateChunkLandmarks(chunks,objects){
+ const seen=new Set(),duplicates=[];
+ for(const group of chunks?.values?.()||[])group.traverse(node=>{
+  const ref=node.userData?.poiRef;if(!ref?.id)return;
+  if(seen.has(ref.id))duplicates.push({node,ref});else seen.add(ref.id);
+ });
+ for(const item of duplicates){
+  const {node,ref}=item,index=objects.indexOf(ref);if(index>=0)objects.splice(index,1);
+  if(node.parent)node.parent.remove(node);
+  node.traverse(child=>{if(child.geometry)child.geometry.dispose();if(child.material){if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material.dispose()}});
+ }
+ return duplicates.length;
+}
+function fpChunkStateSync(){
+ if(!FP.explore||!FP.chunks||!curP)return;
+ const claimed=new Set(FP.explore.claimedPOIs||[]),known=new Set(FP.explore.discoveredWaystones||[]);
+ for(const [chartKey,group] of FP.chunks){
+  const parts=chartKey.split(",").map(Number);if(parts.length!==2||!parts.every(Number.isFinite))continue;
+  const state=FP.explore.chunkStates?.[fpChunkStateKey(curP,parts[0],parts[1])];if(!state)continue;
+  group.traverse(o=>{
+   const ref=o.userData?.poiRef;if(!ref?.id)return;
+   const direction=fpGlobeDirection(ref.x,ref.z,curP);
+   const landmark={id:ref.id,type:ref.type,chartX:ref.x,chartZ:ref.z,direction:[direction.x,direction.y,direction.z],
+    yaw:Number(ref._pdSurfaceYaw)||Number(o.rotation?.y)||0,
+    claimed:claimed.has(ref.id)||known.has(ref.id)||!!ref.data?.claimed};
+   fpChunkStateRemember(state,landmark);
+  });
+ }
+ fpChunkStateLimit(FP.explore,4096);
+}
+const fpEnsureChunksStage43=fpEnsureChunks;
+fpEnsureChunks=function(p,force=false){
+ const before=new Set(FP.chunks?FP.chunks.keys():[]);
+ fpEnsureChunksStage43(p,force);
+ if(!FP.explore||!FP.chunks)return;
+ fpDeduplicateChunkLandmarks(FP.chunks,FP.objects);
+ let changed=false;
+ for(const [key,group] of FP.chunks){
+  if(before.has(key))continue;
+  const parts=key.split(",").map(Number);if(parts.length!==2||!parts.every(Number.isFinite))continue;
+  const stateKey=fpChunkStateKey(p,parts[0],parts[1]);
+  const state=fpChunkStateEnsure(FP.explore,stateKey,fpSphericalChunkSeed(p,parts[0],parts[1]));
+  state.chunkX=parts[0];state.chunkZ=parts[1];state.biome=p.type;state.planetId=String(p.id);
+  changed=true;
+ }
+ fpChunkStateSync();
+ if(changed)fpSavePosition(true);
+};
+const fpSavePositionStage44=fpSavePosition;
+fpSavePosition=function(saveNow=true){
+ fpChunkStateSync();
+ if(FP.explore){FP.explore.surfaceVersion=2;FP.explore.chunkStateVersion=1}
+ fpSavePositionStage44(saveNow);
+ const record=S?.exploration?.[curP?.id];
+ if(record&&FP.explore){record.surfaceVersion=2;record.chunkStateVersion=1;FP.explore=record}
+};
 // ---- main loop
 let last=performance.now(),acc=0,autoSaveAcc=0,simAcc=0,backgroundAcc=0,planetEnvAcc=0,perfWindow=performance.now(),perfFrames=0,adaptiveScale=cfg.hq?Math.min(devicePixelRatio||1,renderPixelCap()):1;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
