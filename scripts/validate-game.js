@@ -44,7 +44,7 @@ if (!html.includes("dir.addScaledVector(right") || !html.includes("w.recoilMulti
 }
 
 const vehicleIds = ["rover", "buggy", "armored", "hover"];
-const vehicleCostsMatch = html.match(/const VEHICLE_RESEARCH_COSTS\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+const vehicleCostsMatch = html.match(/const VEHICLE_RESEARCH_COSTS\s*=\s*(\{[\s\S]*?\});/);
 if (!vehicleCostsMatch) throw new Error("Vehicle Garage research prices are missing");
 const vehicleCosts = vm.runInNewContext("(" + vehicleCostsMatch[1] + ")");
 for (const id of vehicleIds) {
@@ -60,4 +60,4 @@ for (const required of ["S.vehicleGarage.unlocked", "Number(prior.version||0)<1"
 if (!html.includes("pendingVehiclePurchase={id,cost}") || !html.includes("loadoutCompleteVehiclePurchase(true)")) {
   throw new Error("Vehicle purchase confirmation flow is incomplete");
 }
-console.log("Validated " + inlineScripts.length + " inline script(s), " + weapons.length + " weapons, " + mods.length + " unique modifications, compatibility for every weapon, and integrated combat effects.");
+console.log("Validated " + inlineScripts.length + " inline script(s), " + weapons.length + " weapons, " + mods.length + " modifications, four priced vehicles, Garage purchase/save migration, and selected-vehicle deployment safeguards.");
