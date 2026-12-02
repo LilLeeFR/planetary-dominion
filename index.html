@@ -1749,7 +1749,8 @@ function fpBioSampleEligibility(c){
  if(!c||!c.record||!c.id)return {ok:false,reason:'No valid biological remains are selected'};
  const saved=FP.explore?.remains?.find(r=>String(r.id)===String(c.id));
  if(!saved)return {ok:false,reason:'These remains are no longer available'};
- if(Number(saved.expiresAt)<=Date.now())return {ok:false,reason:'These remains have degraded beyond recovery'};
+ if(!Number.isFinite(Number(saved.expiresAt))||Number(saved.expiresAt)<=Date.now())return {ok:false,reason:'These remains have degraded beyond recovery'};
+ if(String(saved.species)!==String(c.species)||String(saved.creatureId)!==String(c.record.creatureId))return {ok:false,reason:'The selected remains do not match this specimen record'};
  if(c.sampled||saved.sampled||c.record.sampled)return {ok:false,reason:'This specimen has already been sampled'};
  if(!(FP.explore?.scannedCreatures||[]).includes(c.record.creatureId))return {ok:false,reason:'Sample unavailable · scan this exact animal before collecting its biological sample'};
  if(fpBioRecords().some(r=>r.species===c.species))return {ok:false,reason:'This species has already been biologically researched'};
