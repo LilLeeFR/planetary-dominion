@@ -15,5 +15,7 @@ jobs:
         run: node scripts/validate-game.js
       - name: Validate vehicle Garage purchases, selection, and legacy saves
         run: node scripts/test-vehicle-garage.js
-      - name: Validate deployment map filtering and confirmation\n        run: node scripts/test-deployment-map.js\n      - name: Validate backend JavaScript
+      - name: Validate deployment map filtering and confirmation
+        run: node scripts/test-deployment-map.js
+      - name: Validate backend JavaScript
         run: node --check server.js
