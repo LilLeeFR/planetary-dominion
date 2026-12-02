@@ -1744,8 +1744,8 @@ function fpMapRecordLocation(o){
  const arr=FP.explore.discoveredLocations=Array.isArray(FP.explore.discoveredLocations)?FP.explore.discoveredLocations:[];
  const id=String(o.id||((type==='creature'?'fauna-'+(o.creature?.species||'unknown'):type)+'-'+Math.round(o.x/3)+'-'+Math.round(o.z/3)));
  let name=type==='waystone'?'Planetary Waystone':type==='ship'?'Landed Pioneer':type==='poi'?(o.data?.name||'Point of Interest'):type==='building'?(B[o.data?.t]?.n||o.data?.t||'Building'):type==='deposit'?((o.data?.resource||'Resource')+' deposit'):type==='vehicle'?(o.data?.name||'Planetary vehicle'):type==='creature'?(fpSpeciesDef(o.creature?.species)?.name||'Wildlife sighting'):type==='corpse'?'Biological remains':'Discovered location';
- const existing=arr.find(x=>x.id===id);if(existing){existing.x=o.x;existing.z=o.z;existing.name=name;existing.type=type;existing.deploymentApproved=!!(o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint);return}
- arr.push({id,type,name,x:Number(o.x)||0,z:Number(o.z)||0,deploymentApproved:!!(o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint),discoveredAt:Date.now()});if(arr.length>700)arr.splice(0,arr.length-700);
+ const existing=arr.find(x=>x.id===id);if(existing){existing.x=o.x;existing.z=o.z;existing.name=name;existing.type=type;if(type==='poi'){existing.poiKind=o.data?.poiKind||'supply_cache';existing.description=o.data?.description||'';existing.biome=o.data?.biome||curP?.type||'';existing.claimed=!!o.data?.claimed}existing.deploymentApproved=!!(o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint);return}
+ arr.push({id,type,name,x:Number(o.x)||0,z:Number(o.z)||0,...(type==='poi'?{poiKind:o.data?.poiKind||'supply_cache',description:o.data?.description||'',biome:o.data?.biome||curP?.type||'',claimed:!!o.data?.claimed}:{}),deploymentApproved:!!(o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint),discoveredAt:Date.now()});if(arr.length>700)arr.splice(0,arr.length-700);
 }
 function fpMapMarkerColor(type){return type==='building'||type==='deposit'?'#e8c77c':type==='poi'?'#55e1df':type==='waystone'?'#a78bfa':type==='ship'||type==='vehicle'?'#6deaff':type==='creature'||type==='corpse'?'#e8a5d6':'#8bd3a5'}
 function fpMapDrawFull(){
@@ -1800,10 +1800,10 @@ function fpReturnHoldUpdate(dt){
 }
 function exitFirstPerson(confirmedPointId=null,holdComplete=false){if(!FP.active)return false;const returnPoint=fpNearestReturnPoint();if(!holdComplete||!returnPoint||returnPoint.object.id!==confirmedPointId||!fpReturnHold.active||fpReturnHold.targetId!==confirmedPointId||fpReturnHold.elapsed<FP_RETURN_HOLD_SECONDS){say("Returning is locked. Reach a valid return point and hold INTERACT for 1.5 seconds.");return false}fpReturnHoldStop();fpFullMap.classList.remove("open");if(FP.vehicle)return say("Exit the vehicle before returning to orbit");fpSavePosition();say("Returning from "+(returnPoint.object.data?.name||B[returnPoint.object.data?.t]?.n||"waystone")+"…");FP.active=false;FP.run=false;FP.jump=false;if(FP_WEATHER.group){fpGrp.remove(FP_WEATHER.group);FP_WEATHER.geometry?.dispose();FP_WEATHER.material?.dispose();FP_WEATHER.group=null;FP_WEATHER.points=null;FP_WEATHER.geometry=null;FP_WEATHER.material=null;FP_WEATHER.lastType=""}if(FPW.model){camPl.remove(FPW.model);FPW.model.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});FPW.model=null;FPW.muzzle=null}if(FPW.tracer){plScene.remove(FPW.tracer);FPW.tracer.geometry.dispose();FPW.tracer.material.dispose();FPW.tracer=null}FP.moveX=FP.moveY=FP.touchX=FP.touchY=0;FP.drag=false;fpControls.style.display="none";fpMapWrap.style.display="none";fpScanner.style.display="none";FP.scan.active=false;fpGrp.visible=false;plGrp.visible=true;atmGrp.visible=true;plScene.fog=null;plScene.background=null;planetSun.intensity=1.1;planetAmbient.intensity=.7;camPl.fov=45;camPl.updateProjectionMatrix();camPl.position.set(0,0,curP.r*2.2);camPl.rotation.set(0,0,0);pd=pdg=curP.r*3.4;view="pl";ui();hud()}
 function fpInteract(){if(!FP.active)return;let nearest=null,dist=5.25;for(const o of FP.objects){const d=fpSurfaceDistance(o.x,o.z,FP.x,FP.z,curP);if(d<dist){dist=d;nearest=o}}if(!nearest)return say("Nothing nearby to interact with");if(nearest.type==="vehicle"){fpEnterVehicle(nearest.vehicle);return}else if(nearest.type==="ship"){say("Pioneer landing access confirmed. Hold INTERACT to return.");return}else if(nearest.type==="waystone"){FP.explore.discoveredWaystones=Array.isArray(FP.explore.discoveredWaystones)?FP.explore.discoveredWaystones:[];if(!FP.explore.discoveredWaystones.includes(nearest.id)){FP.explore.discoveredWaystones.push(nearest.id);nearest.data.discovered=true;if(nearest.mesh?.userData)nearest.mesh.userData.discovered=true;fpSavePosition();fpDrawMap();say("Waystone activated. Hold INTERACT here to return to orbit.")}return}else if(nearest.type==="building"){const b=nearest.data;if(nearest.returnPoint&&b?.owner!=="enemy"){fpMapRecordLocation(nearest);say("Access granted · "+(B[b.t]?.n||b.t)+". Hold INTERACT to return.");return}else{say((B[b.t]?.n||b.t)+" — structure inspected. This facility is not an approved return point.")}}else if(nearest.type==="creature"){const sp=fpDiscoverCreature(nearest.creature);if(sp)say(sp.name+" · "+sp.role+" · "+sp.desc)}else if(nearest.type==="corpse"){fpCollectBiologicalSample(nearest.corpse);return}else if(nearest.type==="poi"){
- const d=nearest.data;if(d.claimed||nearest.mesh?.userData?.claimed)return say("This derelict cache has already been searched");
+ const d=nearest.data;if(d.claimed||nearest.mesh?.userData?.claimed)return say((d.name||'This point of interest')+' has already been searched');
  FP.explore=FP.explore||{discovered:[]};FP.explore.claimedPOIs=Array.isArray(FP.explore.claimedPOIs)?FP.explore.claimedPOIs:[];
- const rewards=[['brick',4],['copper',2],['iron',3],['alloy',1],['veg',3]],pick=(curP.seed+nearest.id.split('').reduce((a,c)=>a+c.charCodeAt(0),0))%rewards.length,[resource,amount]=rewards[pick];
- S.inv[resource]=(Number(S.inv[resource])||0)+amount;FP.explore.claimedPOIs.push(nearest.id);d.claimed=true;if(nearest.mesh){nearest.mesh.userData.claimed=true;nearest.mesh.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(0x101719)})}fpMapRecordLocation(nearest);fpSavePosition();save();hud();say("Cache searched: +"+amount+" "+resource+". This cache is permanently marked as looted.");
+ const rewards=d.poiKind==='research_outpost'?[['alloy',2],['copper',3],['veg',3]]:d.poiKind==='crashed_ship'?[['alloy',3],['iron',4],['copper',2]]:d.poiKind==='geological'?[['brick',5],['copper',3],['iron',2]]:d.poiKind==='ancient_ruins'||d.poiKind==='alien_monument'?[['alloy',2],['iron',3],['brick',4]]:[['brick',4],['copper',2],['iron',3],['alloy',1],['veg',3]],pick=(curP.seed+nearest.id.split('').reduce((a,c)=>a+c.charCodeAt(0),0))%rewards.length,[resource,amount]=rewards[pick];
+ S.inv[resource]=(Number(S.inv[resource])||0)+amount;FP.explore.claimedPOIs.push(nearest.id);d.claimed=true;if(nearest.mesh){nearest.mesh.userData.claimed=true;nearest.mesh.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(0x101719)})}fpMapRecordLocation(nearest);fpSavePosition();save();hud();say((d.name||'Site')+' searched: +'+amount+' '+resource+'. Rewards are saved and cannot be claimed twice.');
  }else{const d=nearest.data;say((d.resource||"Resource")+" deposit · remaining "+Math.round(d.remaining??d.quantity??0)+". Surface inspection only.")}}
 // STAGE 14 — scanner only recognizes living animal entities in the player's forward view.
 function fpScannerTarget(){if(!FP.active||FP.vehicle||!FP.creatures.length)return null;const dir=new T.Vector3();camPl.getWorldDirection(dir);let best=null,bestScore=Infinity;for(const c of FP.creatures){if(c.alive===false||!c.mesh||!c.mesh.visible)continue;const aim=new T.Vector3(c.x,fpHeight(c.x,c.z,curP)+(c.role==="flying"?2.1:.85),c.z),to=aim.sub(camPl.position),distance=to.length();const scanRange=34*(1+explorationUpgradeLevel("scanner")*.20);if(distance>scanRange||distance<1.4)continue;const dot=dir.dot(to.normalize());if(dot<.965)continue;const score=distance+(1-dot)*90;if(score<bestScore){bestScore=score;best=c}}return best}
@@ -2734,20 +2734,59 @@ fpBuildTerrainChunk=function(p,cx,cz){
    const rock=new T.Mesh(new T.DodecahedronGeometry(sizeR,1),mat);rock.scale.set(1.25,.72,.92);rock.position.copy(fpGlobePoint(x,z,h+sizeR*.25,p));rock.quaternion.setFromUnitVectors(AX.clone().set(0,1,0),fpGlobeFrame(x,z,p).up);group.add(rock);
   }
  }
- // Stable landmark IDs derive from the spherical location, so revisiting the
- // same physical chunk after crossing the longitude seam does not duplicate it.
- if(rr()<.19){
+ // STAGE 47 — deterministic, biome-aware points of interest.
+ // One stable spherical landmark roll per chunk; IDs are based on the physical globe direction,
+ // so chart seams, pole traversal, and chunk reloads cannot create duplicate sites.
+ if(rr()<.34){
   const px=x0+12+rr()*(size-24),pz=z0+12+rr()*(size-24),ph=fpHeight(px,pz,p);
   if(ph>FP.waterY+.45){
-   const d=fpGlobeDirection(px,pz,p),id='cache-'+p.id+'-'+Math.round(d.x*100000)+'-'+Math.round(d.y*100000)+'-'+Math.round(d.z*100000);
-   const claimed=new Set(FP.explore?.claimedPOIs||[]),cache=new T.Group();
-   const metal=new T.MeshStandardMaterial({color:0x586b78,metalness:.72,roughness:.38}),glow=new T.MeshStandardMaterial({color:0x42cbd0,emissive:0x147f88,emissiveIntensity:.8,metalness:.25,roughness:.3});
-   const hull=new T.Mesh(new T.BoxGeometry(1.35,.72,.9),metal);hull.position.y=.48;cache.add(hull);
-   const lid=new T.Mesh(new T.BoxGeometry(1.42,.16,.96),glow);lid.position.set(0,.91,0);cache.add(lid);
-   const beacon=new T.Mesh(new T.CylinderGeometry(.055,.08,.55,8),glow);beacon.position.set(0,1.25,0);cache.add(beacon);
-   cache.position.copy(fpGlobePoint(px,pz,ph,p));cache.quaternion.copy(fpGlobeYawQuaternion(px,pz,rr()*6.2832,p));cache.userData.poiId=id;cache.traverse(o=>{if(o.isMesh)o.castShadow=true});group.add(cache);
-   const ref={id,x:px,z:pz,r:2.1,type:'poi',data:{name:'Derelict Supply Cache',claimed:claimed.has(id)},mesh:cache};cache.userData.poiRef=ref;FP.objects.push(ref);
-   if(claimed.has(id)){cache.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(0x101719)});cache.userData.claimed=true}
+   const direction=fpGlobeDirection(px,pz,p),id='poi-'+p.id+'-'+Math.round(direction.x*100000)+'-'+Math.round(direction.y*100000)+'-'+Math.round(direction.z*100000);
+   const claimed=new Set(FP.explore?.claimedPOIs||[]),roll=rr(),biome=p.type;
+   const catalogs={
+    forest:[['ancient_ruins','Ancient Canopy Shrine'],['research_outpost','Xenobiology Field Lab'],['supply_cache','Derelict Supply Cache']],
+    grass:[['alien_monument','Ancient Signal Monument'],['research_outpost','Frontier Research Station'],['supply_cache','Sealed Expedition Cache']],
+    agri:[['research_outpost','Agricultural Research Dome'],['ancient_ruins','Buried Archive'],['supply_cache','Abandoned Supply Pod']],
+    desert:[['ancient_ruins','Sunken Sandstone Archive'],['crashed_ship','Crashed Survey Vessel'],['geological','Glass Dune Formation'],['supply_cache','Buried Supply Cache']],
+    frozen:[['research_outpost','Cryogenic Research Station'],['crashed_ship','Frozen Scout Wreck'],['geological','Glacial Crystal Spire'],['supply_cache','Emergency Cache']],
+    volcanic:[['alien_monument','Obsidian Resonance Pillar'],['crashed_ship','Volcanic Landing Wreck'],['geological','Basalt Vent Cathedral'],['supply_cache','Heat-Sealed Cache']],
+    ocean:[['crashed_ship','Abyssal Survey Wreck'],['geological','Tidal Stone Arch'],['research_outpost','Marine Research Platform'],['supply_cache','Pressure-Sealed Cache']],
+    rocky:[['alien_monument','Ancient Relay Monument'],['crashed_ship','Crashed Long-Range Craft'],['geological','Shattered Meteorite Field'],['supply_cache','Derelict Supply Cache']],
+    mineral:[['research_outpost','Mineral Survey Facility'],['ancient_ruins','Subsurface Alien Archive'],['geological','Resonant Crystal Outcrop'],['supply_cache','Mining Emergency Cache']]
+   };
+   const options=catalogs[biome]||[['alien_monument','Ancient Alien Monument'],['research_outpost','Abandoned Research Outpost'],['crashed_ship','Crashed Survey Ship'],['geological','Strange Geological Formation'],['supply_cache','Derelict Supply Cache']];
+   const selected=options[Math.min(options.length-1,Math.floor(roll*options.length))],[kind,name]=selected;
+   const site=new T.Group(),metal=new T.MeshStandardMaterial({color:kind==='crashed_ship'?0x687783:0x344b5c,metalness:.72,roughness:.38}),stone=new T.MeshStandardMaterial({color:biome==='frozen'?0x9bbdca:biome==='volcanic'?0x55403b:0x786d60,roughness:.88}),glow=new T.MeshStandardMaterial({color:kind==='research_outpost'?0x62e5d0:kind==='supply_cache'?0xf2c66d:0x62c9ff,emissive:kind==='research_outpost'?0x126c5c:kind==='supply_cache'?0x765016:0x124f78,emissiveIntensity:1.05,metalness:.35,roughness:.28});
+   const addMesh=(geometry,material,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;site.add(m);return m};
+   if(kind==='alien_monument'||kind==='ancient_ruins'){
+    addMesh(new T.CylinderGeometry(1.7,2.05,.42,kind==='alien_monument'?9:7),stone,0,.21,0);
+    for(let i=0;i<4;i++){const a=i*Math.PI/2,lean=kind==='ancient_ruins'?.18:0;const pillar=addMesh(new T.BoxGeometry(.48,kind==='ancient_ruins'?2.1:3.2,.52),stone,Math.cos(a)*1.05,1.8,Math.sin(a)*1.05);pillar.rotation.z=lean*(i%2?1:-1)}
+    addMesh(new T.OctahedronGeometry(.62,1),glow,0,3.25,0,.8,1.35,.8);
+    if(kind==='ancient_ruins')addMesh(new T.TorusGeometry(1.25,.12,8,24),glow,0,1.15,0,1,1,.35);
+   }else if(kind==='research_outpost'){
+    addMesh(new T.CylinderGeometry(1.25,1.5,.35,10),metal,0,.18,0);
+    addMesh(new T.CylinderGeometry(.95,1.12,1.45,10),metal,0,1.02,0,1,1,.85);
+    addMesh(new T.SphereGeometry(.72,12,8),glow,0,1.95,0,1,.62,1);
+    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;addMesh(new T.BoxGeometry(.12,.85,.12),glow,Math.cos(a)*1.55,.65,Math.sin(a)*1.55)}
+    addMesh(new T.BoxGeometry(2.8,.12,.7),metal,0,1.25,0);
+   }else if(kind==='crashed_ship'){
+    const fuselage=addMesh(new T.CapsuleGeometry(.48,2.8,4,8),metal,0,.72,0,1,.75,1);fuselage.rotation.z=.28;
+    const wing=addMesh(new T.BoxGeometry(3.8,.16,1.15),metal,-.25,.62,.05);wing.rotation.z=-.18;
+    addMesh(new T.SphereGeometry(.34,10,8),glow,.1,1.05,-1.15,1,.75,1);
+    for(let i=0;i<3;i++)addMesh(new T.ConeGeometry(.18,.65,6),stone,(i-1)*.7,.22,.95,1,1,1);
+   }else if(kind==='geological'){
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5,h=1.4+(i%3)*.55,crystal=addMesh(new T.OctahedronGeometry(.58,1),i%2?stone:glow,Math.cos(a)*.9,h*.5,Math.sin(a)*.9,.65,h, .65);crystal.rotation.z=(i-2)*.13}
+    addMesh(new T.CylinderGeometry(1.65,1.9,.25,9),stone,0,.12,0);
+   }else{
+    addMesh(new T.BoxGeometry(1.55,.78,1.1),metal,0,.48,0);
+    addMesh(new T.BoxGeometry(1.62,.16,1.16),glow,0,.94,0);
+    addMesh(new T.CylinderGeometry(.06,.09,.62,8),glow,0,1.28,0);
+    addMesh(new T.SphereGeometry(.16,8,6),glow,0,1.65,0);
+   }
+   site.position.copy(fpGlobePoint(px,pz,ph,p));site.quaternion.copy(fpGlobeYawQuaternion(px,pz,rr()*6.2832,p));site.userData.poiId=id;site.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});group.add(site);
+   const descriptions={alien_monument:'An ancient alien structure with a dormant signal core.',ancient_ruins:'Weathered ruins containing traces of a vanished civilization.',research_outpost:'An abandoned field facility with research equipment and sealed stores.',crashed_ship:'A wrecked spacecraft with recoverable expedition supplies.',geological:'An unusual natural formation worth documenting.',supply_cache:'A sealed container left behind by an earlier expedition.'};
+   const ref={id,x:px,z:pz,r:kind==='crashed_ship'?3.4:2.8,type:'poi',data:{name,description:descriptions[kind],poiKind:kind,biome,claimed:claimed.has(id)},mesh:site};
+   site.userData.poiRef=ref;FP.objects.push(ref);
+   if(claimed.has(id)){site.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(0x101719)});site.userData.claimed=true}
   }
  }
  if(rr()<.115){

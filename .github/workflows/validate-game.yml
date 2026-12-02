@@ -29,5 +29,7 @@ jobs:
         run: node scripts/test-wildlife-ecosystem.js
       - name: Validate vehicle physics, suspension, damage, and persistence
         run: node scripts/test-vehicle-physics.js
+      - name: Validate points of interest, discovery, and persistent rewards
+        run: node scripts/test-points-of-interest.js
       - name: Validate backend JavaScript
         run: node --check server.js
