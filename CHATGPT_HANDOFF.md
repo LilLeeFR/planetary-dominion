@@ -13,6 +13,10 @@ This file is included so another ChatGPT conversation can continue the existing 
 - Stage 34 preservation-polish commit: `0ce9ba9d19aacce5be7a327d3daef73d80ccb783`
 - Stage 34 pull request: https://github.com/LilLeeFR/planetary-dominion/pull/2
 - Stage 34 preservation-polish pull request: https://github.com/LilLeeFR/planetary-dominion/pull/3
+- Stage 38 feature merge commit: `4cd22d95c74618ab57471d26ef95bb0f3f741973`
+- Stage 38 hardening merge commit: `c02ea2f36011b77c06859dbba13ae7b3b78cce76`
+- Stage 38 hardening pull request: https://github.com/LilLeeFR/planetary-dominion/pull/8
+- Stage 38 Render deployment: `dep-dc883ksipgvc73aakup0` — `live`.
 
 ## Important development rules
 
@@ -101,7 +105,11 @@ Validation:
 
 ### Stage 37 — Weapons and Research Point Unlocks
 
-Implemented on branch `stage-37-weapon-research-unlocks`; all code-level and isolated behavior tests passed. Pull request and Render release remain.
+Merged into `main` and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/6
+- Merge commit: `55c749557f7eb61898224d24b7961cbaa2e4f757`
+- Render deployment: `dep-dc87mcmtlv9c7384pjkg` — `live`.
 
 Implemented:
 - Kept the existing 13-weapon catalog and the existing two free starter weapons (Pulse Carbine and Pulse Sidearm).
@@ -120,12 +128,42 @@ Validation:
 - Isolated tests verified all 13 unique weapon vector previews, affordability states, technology gating, explicit confirmation, exact point deduction, correct slot equip, duplicate protection, cancel/no-charge, insufficient balance, balance recheck at confirmation, and legacy-save migration.
 - Physical browser, iPad Safari, and Xbox controller testing are not available in this environment.
 
-Next stage: Stage 38 — Weapon Modifications.
+### Stage 38 — Weapon Modifications
+
+Merged into `main`, hardened, and confirmed Live on Render.
+
+- Feature pull request: https://github.com/LilLeeFR/planetary-dominion/pull/7
+- Feature merge commit: `4cd22d95c74618ab57471d26ef95bb0f3f741973`
+- Hardening pull request: https://github.com/LilLeeFR/planetary-dominion/pull/8
+- Hardening merge commit: `c02ea2f36011b77c06859dbba13ae7b3b78cce76`
+- Render deployment: `dep-dc883ksipgvc73aakup0` — `live`.
+- Current game URL: https://planetary-dominion.onrender.com
+
+Implemented:
+- Expanded the existing workbench with 12 attachment options across optics/scopes, barrels, muzzle devices, energy magazines, cooling, grips, and stocks.
+- Each weapon only displays compatible modifications. The existing 13-weapon catalog remains intact, and every weapon has multiple compatible options.
+- Preserved the existing attachment array format and legacy identifiers (`stabilizer`, `capacitor`, and `cooling`) so prior saves and purchases remain valid.
+- Added purchase and removal confirmation. Purchase confirmation rechecks compatibility, duplicate ownership, and the current Military Research Point balance before deducting the exact cost. Removal is confirmed and does not refund points.
+- Modifications are stored separately for each weapon in the existing `S.armory.attachments` save data.
+- Effects are connected to live first-person combat: accuracy/spread, recoil, damage, fire rate, projectile range, heat per shot, energy capacity, and cooling.
+- Added physical attachment geometry to the first-person weapon model.
+- Fixed the modification workbench's primary/sidearm selector so changing the selected weapon also rebuilds the held first-person model and refreshes the HUD. Switching weapons clears any stale pending modification confirmation.
+- No new currency was added; all purchases use existing Military Research Points.
+
+Validation:
+- Game inline JavaScript and backend `server.js` parse successfully.
+- Isolated checks verified all 13 weapons, all 12 unique modification definitions, positive costs, per-weapon compatibility, all required attachment categories, and all eight gameplay effect types.
+- Isolated behavior checks covered purchase confirmation, cancellation without charge, exact point deduction, duplicate protection, removal without refund, balance recheck at confirmation, incompatible-mod rejection, legacy attachment preservation, and per-weapon saved configurations.
+- First-person weapon-switch checks verified the selected slot, held model rebuild, HUD refresh, and clearing of stale pending confirmation.
+- Fixed the escaped inline-script matcher in `scripts/validate-game.js` and expanded its catalog/integration checks.
+- GitHub Actions workflow `.github/workflows/validate-game.yml` passed both the game/catalog validation job and backend syntax check.
+- Render build succeeded; app logs confirmed `Planetary Dominion listening on 10000`, and deployment status is `live`.
+- Physical browser visual testing and physical iPad Safari/Xbox controller testing were not available in this environment.
 
 ## Remaining stage roadmap
 
 - **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
-- **Stage 38 — Weapon Modifications:** compatible scopes, optics, barrels, muzzles, magazines, grips, stocks, recoil/accuracy/reload improvements; saved configurations and actual gameplay effects.
+- **Stage 38 — Weapon Modifications:** COMPLETE. Compatible attachments, saved per-weapon configurations, purchase/removal confirmations, existing-currency charging, and live combat-stat/model effects.
 - **Stage 39 — Vehicle Garage:** separate garage, detailed vehicle cards, Research Point unlocks, selection persistence, and correct vehicle spawn. Preserve the six-wheel rover, four-wheel buggy, armored vehicle, and hover vehicle identities.
 - **Stage 40 — Deployment Map:** full-screen map opened by Deploy, discovered locations only, valid deployment points, labels/info, confirmation, and return to loadout.
 - **Stage 41 — Complete Deployment:** deploy only after confirming a location; restore world state, selected weapons/mods, selected vehicle, and player position; first-time deployment begins at a recognizable City Center.
@@ -170,4 +208,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch. Confirm Stage 36's merge and current Render deployment before making changes. Do not redo Stages 34–36. The next task is Stage 37 — Weapons and Research Point Unlocks. Wait for the user's exact `CONTINUE` before coding Stage 37, and apply the stage-completion rules above.
+Start by reading this handoff file and inspecting the current `main` branch. Confirm the latest Render deployment before making changes. Do not redo Stages 34–38. The next task is Stage 39 — Vehicle Garage: implement the separate vehicle garage, detailed vehicle cards, Military Research Point unlocks, selection persistence, and correct vehicle spawning while preserving the six-wheel rover, four-wheel buggy, armored vehicle, and hover vehicle identities. Wait for the user's exact `CONTINUE` before coding Stage 39, and apply the stage-completion rules above.
