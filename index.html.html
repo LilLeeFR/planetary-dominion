@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Planetary Dominion — Stage 10 Input Audit</title>
+<html lang="en"><head><meta charset="utf-8"><title>Planetary Dominion — Planet Selection & Persistent Saves</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -13,6 +13,9 @@ canvas{display:block;position:fixed;inset:0}
 #bar button small{display:block;opacity:.7;font-size:10px}
 #pan{position:fixed;left:8px;right:8px;top:56px;max-width:420px;max-height:55%;overflow:auto;display:none;background:#0a1a2af0;border:1px solid #3a7ca566;border-radius:12px;padding:6px 14px;font-size:13px;touch-action:pan-y}
 #pan button{background:#2a7fb8;color:#fff;border:0;border-radius:8px;padding:6px 10px;margin:2px}#pan h3{margin:8px 0}
+#pan.start-select{left:auto;right:12px;top:50%;transform:translateY(-50%);width:min(390px,44vw);max-width:390px;max-height:72vh;background:rgba(4,16,31,.97);border:1px solid #b8eaff99;box-shadow:0 0 28px #65c7ff44;z-index:5}
+#pan.start-select button{display:inline-block;margin-top:8px;padding:10px 14px}
+@media(max-width:650px){#pan.start-select{left:7px;right:7px;top:auto;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:none;width:auto;max-width:none;max-height:38vh;font-size:12px}}
 #msg{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#0a1a2aee;border:1px solid #9fe0ff55;border-radius:10px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90%;z-index:7}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #labels div{position:absolute;transform:translate(-50%,14px);font-size:11px;color:#cfe8ff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
@@ -260,6 +263,12 @@ const TECH={
  tactical:{n:"Tactical Doctrine",tree:"military",cost:75,fx:"Unlocks the Military Academy (P)",unlock:"academy",ok:1},
  defense:{n:"Planetary Defense Grid",tree:"military",cost:140,fx:"Unlocks the Ministry of Defence (P)",req:"tactical",unlock:"ministry",ok:1},
  strategic:{n:"Strategic Systems",tree:"military",cost:240,fx:"Unlocks the Secret Weapon Laboratory (P)",req:"defense",unlock:"secretLab",ok:1},
+ propulsion:{n:"Ion Propulsion",tree:"shared",cost:140,fx:"Pioneer travel time reduced by 30%",req:"automation",ok:1},
+ advancedWeapons:{n:"Advanced Ship Weapons",tree:"military",cost:100,fx:"Upgrades the Pioneer weapon rating to Level 2",req:"tactical",ok:1},
+ defenseSystems:{n:"Orbital Defense Systems",tree:"military",cost:180,fx:"Unlocks Defense Rating 1 for your civilization",req:"advancedWeapons",ok:1},
+ advancedConstruction:{n:"Advanced Construction",tree:"shared",cost:180,fx:"Buildings produce 15% faster and cost 15% fewer materials",req:"advanced",ok:1},
+ terraforming:{n:"Planetary Terraforming",tree:"science",cost:160,fx:"Reduces colonization supply and fuel requirements",req:"bioinformatics",ok:1},
+ deepSpaceColonization:{n:"Deep-Space Colonization",tree:"science",cost:260,fx:"Further reduces colonization costs for difficult worlds",req:"terraforming",ok:1},
  off:{n:"Offshore Wind Park",tree:"unknown",cost:0,fx:"Tier 3 requirement documented; full unlock conditions UNKNOWN",ok:0},
  dys:{n:"Dyson Swarm",tree:"unknown",cost:0,fx:"Developer update confirms technology; prerequisites UNKNOWN",ok:0},
  warp:{n:"Warp Gate",tree:"unknown",cost:0,fx:"Developer update confirms technology; prerequisites UNKNOWN",ok:0}
@@ -307,6 +316,7 @@ addB("center",new T.Vector3(0,0,h.r))}
 function say(t){const m=document.getElementById("msg");m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,2600)}
 function show(h){pan.innerHTML=h+'<p><button onclick="pan.style.display=\'none\'">Close</button></p>';pan.style.display="block"}
 function ui(){bar.innerHTML="";const add=(h,f,on)=>{const e=document.createElement("button");e.className=on?"on":"";e.innerHTML=h;e.onclick=f;bar.append(e)};
+if(S&&S.startingSelection){add("Choose a home planet<small>select a world, then colonize</small>",()=>say("Tap any solid planet to inspect it"));add("Planets<small>list</small>",plist);add("Back to Menu",()=>openMenu());return}
 if(view=="sys"){if(S&&S.tutorial&&S.tutorial.active)add("Tutorial Guide<small>lesson "+(S.tutorial.step+1)+"/10</small>",tutorialPanel);add("Menu<small>Esc</small>",openMenu);add("Planets<small>list</small>",plist);add("Center<small>Space</small>",centerSel);
 add("Travel<small>to selected</small>",()=>selP>=0?travel(selP):say("Select a planet first"));
 add("Orbit motion<small>"+(cfg.motion?"On":"Off")+"</small>",()=>{cfg.motion=!cfg.motion;saveCfg();ui()});add("Stats<small>N</small>",span);add("Data<small>V / P / UNKNOWN</small>",dpan);add("Spaceship<small>cargo & fuel</small>",shipPanel);add("Trade Routes<small>Stage 7</small>",tradePanel);add("Factions<small>Diplomacy</small>",factionPanel);add("Victory<small>Stage 8</small>",victoryPanel);add("Multiplayer<small>Stage 9</small>",mpPanel);return}
@@ -325,7 +335,7 @@ function rpan(){
  const role=S.orient,science=role==="Developers";
  let h="<h3>Civilization Research</h3><p>Specialization: <b>"+(role||"Not selected")+"</b></p><p>Science points: "+(S.sci||0).toFixed(1)+" · Military points: "+(S.mil||0).toFixed(1)+"</p>";
  if(!role)h+="<p>Upgrade a full Worker residence to choose Developers or Mechanics before generating specialized research.</p>";
- const groups=[["Shared technologies","shared"],["Science — Developers","science"],["Military — Mechanics","military"],["Reference technologies with unknown prerequisites","unknown"]];
+ const groups=[["Shared technologies · Industry and Spaceflight","shared"],["Science — Colonization and Planetary Development","science"],["Military — Weapons and Defense","military"],["Reference technologies with unknown prerequisites","unknown"]];
  for(const [label,tree] of groups){
   h+="<h3>"+label+"</h3>";
   for(const k in TECH){const t=TECH[k];if(t.tree!==tree)continue;
@@ -352,7 +362,7 @@ if(P.gas)h+="<p><b>Atmospheric world</b> · "+e.atmosphere+"<br>Atmospheric temp
 else h+="<p>Terrain: "+pcnt(s.water)+" "+liq+", "+pcnt(s.alt)+" uplands, "+pcnt(s.base)+" lowland</p><p><b>Climate:</b> "+e.climate+" · "+e.temperature+"°C (min "+e.minTemp+"° / max "+e.maxTemp+"°)<br><b>Atmosphere:</b> "+e.atmosphere+" · Pressure "+e.pressure+" · Oxygen "+e.oxygen+"%<br><b>Water:</b> "+Math.round(e.water*100)+"% · <b>Soil fertility:</b> "+Math.round(e.soil*100)+"%<br><b>Radiation:</b> "+e.radiation+"/100 · <b>Weather:</b> "+(e.weather?.type||"Clear")+"</p><p><b>Biomes:</b> "+e.biomes.join(", ")+"<br><b>Geology:</b> "+e.geology.join(", ")+"</p><p><b>Habitability:</b> "+e.habitability+"/100 — "+e.habitabilityLabel+"<br><b>Estimated farm efficiency:</b> "+Math.round(e.farmFactor*100)+"% of baseline</p>";
 h+="<p>Resources: "+P.res.join(", ")+" <i>("+(P.ev=="V"?"from guide":"provisional distribution")+")</i></p><p>Visible deposits: "+((p.deposits||[]).length)+" · Remaining reserve totals: "+(p.deposits||[]).reduce((n,d)=>n+(d.remaining??d.quantity??0),0).toLocaleString()+" units. Tap a deposit to inspect it.</p>";
 h+="<p><button onclick='travel("+id+")'>"+(p.owner?"Open colony":"View planet")+"</button> <button onclick='selectPlanet("+id+",true)'>Center</button></p>";
-if(!p.owner)h+="<p><b>Colonization requirements:</b> Pioneer ship in orbit, 20 bricks, 5 vegetables, and 10 fuel. Gas giants are not surface-colonizable.</p>";
+if(!p.owner){const bc=S&&S.done&&S.done.deepSpaceColonization?10:S&&S.done&&S.done.terraforming?15:20,vc=S&&S.done&&S.done.deepSpaceColonization?3:S&&S.done&&S.done.terraforming?4:5,fc=S&&S.done&&S.done.deepSpaceColonization?6:S&&S.done&&S.done.terraforming?8:10;h+="<p><b>Colonization requirements:</b> Pioneer at destination, "+bc+" bricks, "+vc+" vegetables, and "+fc+" fuel. Gas giants are not surface-colonizable.</p>";}
 else if(p.owner==="player")h+="<p><b>Your colony is established.</b> Open Colony to inspect its local inventory.</p>";else h+="<p>This planet is controlled by "+factionName(p.owner)+". Use Factions to review relations and diplomacy.</p>";
 show(h)}
 function info(b){selB=b;const d=B[b.t];let h="<h3>"+d.n+"</h3><p>Status: "+(b.st||"Operational")+"</p><p>Surface position: "+b.x.toFixed(2)+", "+b.y.toFixed(2)+", "+b.z.toFixed(2)+"</p><p>Construction cost: "+cost(d.c)+" <i>(P where undocumented)</i></p>";
@@ -413,6 +423,7 @@ window.up=o=>{
 };
 // ---- STAGE 3/4 colony and spaceship systems (kept in the master HTML)
 function ensureStage3(){
+ if(S.startingSelection)return;
  S.ship=S.ship||{name:"Pioneer",location:world.home,fuel:100,maxFuel:100,cargo:{brick:30,veg:10,clay:0},capacity:100};
  S.ship.cargo=S.ship.cargo||{brick:30,veg:10,clay:0};
  S.colonies=S.colonies||{};S.routes=Array.isArray(S.routes)?S.routes:[];S.routeId=S.routeId||1;
@@ -495,15 +506,19 @@ function shipTravel(pid,routeLeg){
  const distance=Math.abs(world.planets[sh.location].orbit-world.planets[pid].orbit)+12;
  const fuel=Math.max(5,Math.ceil(distance/12));
  if(sh.fuel<fuel){say("Insufficient fuel: this journey needs "+fuel+" fuel");return false}
- sh.fuel-=fuel;sh.transit={from:sh.location,to:pid,elapsed:0,duration:Math.max(5,Math.min(24,distance*.22)),fuel};
+ const speed=S.done.propulsion?0.7:1;
+ sh.fuel-=fuel;sh.transit={from:sh.location,to:pid,elapsed:0,duration:Math.max(5,Math.min(24,distance*.22*speed)),fuel};
  say("Pioneer departure confirmed · travelling to "+world.planets[pid].name);save();return false;
 }
 
 function shipPanel(){
- ensureStage3();const sh=S.ship;if(sh.transit)return say("Cannot load cargo while the ship is in transit");const used=Object.values(sh.cargo).reduce((a,b)=>a+(Number(b)||0),0);
+ ensureStage3();const sh=S.ship;const used=Object.values(sh.cargo).reduce((a,b)=>a+(Number(b)||0),0);
  const cargo=Object.entries(sh.cargo).map(([k,v])=>k+": "+Math.floor(v)).join(" · ");
- const tr=sh.transit?"In transit to "+world.planets[sh.transit.to].name+" ("+Math.floor(sh.transit.elapsed/sh.transit.duration*100)+"%)":"Docked at "+world.planets[sh.location].name;
- show("<h3>"+sh.name+" — Pioneer</h3><p>"+tr+"</p><p>Fuel: "+sh.fuel.toFixed(0)+" / "+sh.maxFuel+"</p><p>Cargo: "+used.toFixed(0)+" / "+sh.capacity+" — "+cargo+"</p><p>Travel is now time-based. The ship must complete its journey before it can dock or enter a colony.</p><button onclick='loadShipCargo()'>Load basic cargo</button> <button onclick='unloadShipCargo()'>Unload cargo</button> <button onclick='tradePanel()'>Trade routes</button>");
+ const remaining=sh.transit?Math.max(0,sh.transit.duration-sh.transit.elapsed):0;
+ const tr=sh.transit?"In transit to "+world.planets[sh.transit.to].name+" · ARRIVAL IN "+remaining.toFixed(1)+" seconds ("+Math.floor(sh.transit.elapsed/sh.transit.duration*100)+"%)":"Docked at "+world.planets[sh.location].name;
+ const weapons=S.done.advancedWeapons?2:1,defense=S.done.defenseSystems?1:0;
+ const controls=sh.transit?"<p>Cargo controls are unavailable until the ship docks.</p>":"<button onclick='loadShipCargo()'>Load basic cargo</button> <button onclick='unloadShipCargo()'>Unload cargo</button> ";
+ show("<h3>"+sh.name+" — Pioneer</h3><p>"+tr+"</p><p>Fuel: "+sh.fuel.toFixed(0)+" / "+sh.maxFuel+"</p><p>Cargo: "+used.toFixed(0)+" / "+sh.capacity+" — "+cargo+"</p><p>Technology: Engine "+(S.done.propulsion?"Ion":"Standard")+" · Weapon rating "+weapons+" · Defense rating "+defense+"</p><p>Travel uses real time. The ship follows its visible route and docks when the countdown reaches zero.</p>"+controls+"<button onclick='tradePanel()'>Trade routes</button>");
 }
 
 window.loadShipCargo=function(){
@@ -572,9 +587,12 @@ function colonize(pid){
  if(p.owner)return say("This world is already controlled by "+(p.owner==="player"?"your civilization":factionName(p.owner)));
  if(PT[p.type].gas)return say("Gas giants cannot be surface-colonized in this prototype");
  if(sh.location!==pid)return say("Travel the Pioneer to this planet first");
- if(sh.fuel<10)return say("The colony landing requires 10 fuel");
- if((sh.cargo.brick||0)<20||(sh.cargo.veg||0)<5)return say("Colony ship needs 20 bricks and 5 vegetables in cargo");
- sh.cargo.brick-=20;sh.cargo.veg-=5;sh.fuel-=10;
+ const brickCost=S.done.deepSpaceColonization?10:S.done.terraforming?15:20;
+ const vegCost=S.done.deepSpaceColonization?3:S.done.terraforming?4:5;
+ const fuelCost=S.done.deepSpaceColonization?6:S.done.terraforming?8:10;
+ if(sh.fuel<fuelCost)return say("The colony landing requires "+fuelCost+" fuel");
+ if((sh.cargo.brick||0)<brickCost||(sh.cargo.veg||0)<vegCost)return say("Colony ship needs "+brickCost+" bricks and "+vegCost+" vegetables in cargo");
+ sh.cargo.brick-=brickCost;sh.cargo.veg-=vegCost;sh.fuel-=fuelCost;
  p.owner="player";
  S.colonies[pid]={inv:{clay:0,brick:20,veg:5},blds:[],created:Date.now(),sci:0,mil:0,done:{},cur:null,id:1};
  activateColony(pid);seedColony(pid);
@@ -784,7 +802,7 @@ function mpLoop(){if(!MP.role||!world||!S||MP.syncing)return;const now=performan
 
 // ---- ONLINE ACCOUNTS / CLOUD SAVES / FRIENDS / PARTY SERVICE
 // Deploy this HTML with server.js; API is same-origin. Login token lives only for this tab session.
-const ONLINE={token:'',user:null,ws:null,party:null,saveTimer:null,ready:false};
+const ONLINE={token:'',user:null,ws:null,party:null,saveTimer:null,ready:false,cloudSaves:{},pendingSaves:{}};
 async function api(path,method='GET',body){
  let r;
  try{r=await fetch('/api'+path,{method,headers:{'Content-Type':'application/json',...(ONLINE.token?{Authorization:'Bearer '+ONLINE.token}:{})},...(body?{body:JSON.stringify(body)}:{})})}
@@ -817,13 +835,26 @@ async function accountLogin(username,password){try{onlineStatus('Signing in…')
 function partyWatch(){if(ONLINE.ws&&ONLINE.ws.readyState===1&&ONLINE.party)ONLINE.ws.send(JSON.stringify({type:'party-watch',code:ONLINE.party.code}))}
 async function loadCloudSaves(){
  const d=await api('/saves'),localMap={autosave:'planetz3',legacy:'planetz2',slot1:'planetz3_slot_1',slot2:'planetz3_slot_2',slot3:'planetz3_slot_3'};let cloud=d.saves||{},changed=false;
- for(const [slot,key] of Object.entries(localMap)){if(!cloud[slot]){const raw=localStorage.getItem(key);if(raw){try{await api('/saves','PUT',{slot,data:JSON.parse(raw)});changed=true}catch(e){console.warn('Could not migrate local save',slot,e)}}}}
- if(changed){const fresh=await api('/saves');cloud=fresh.saves||{}}
- for(const [slot,key] of Object.entries(localMap)){const item=cloud[slot];if(item&&item.data)localStorage.setItem(key,JSON.stringify(item.data));else if(ONLINE.token)localStorage.removeItem(key)}
+ ONLINE.cloudSaves=cloud;
+ for(const [slot,key] of Object.entries(localMap)){
+  if(!cloud[slot]){let raw=await readBrowserSave(key);if(raw){try{await api('/saves','PUT',{slot,data:JSON.parse(raw)});changed=true}catch(e){console.warn('Could not migrate local save',slot,e)}}}
+ }
+ if(changed){const fresh=await api('/saves');cloud=fresh.saves||{};ONLINE.cloudSaves=cloud}
+ for(const [slot,key] of Object.entries(localMap)){
+  const item=cloud[slot];if(item&&item.data){const raw=JSON.stringify(item.data);writeBrowserSave(key,raw)}
+ }
 }
-function onlineReady(){ONLINE.ready=true;authSocketConnect();menuPage('main');say('Welcome back, '+ONLINE.user.username)}
-function queueCloudSave(slot,data){if(!ONLINE.ready||!ONLINE.token)return;clearTimeout(ONLINE.saveTimer);ONLINE.saveTimer=setTimeout(async()=>{try{await api('/saves','PUT',{slot,data:JSON.parse(data)})}catch(e){say('Cloud save failed: '+e.message)}},1200)}
-async function accountLogout(){const wasOnline=!!ONLINE.token;if(wasOnline){try{await api('/logout','POST',{})}catch(e){}}ONLINE.token='';ONLINE.user=null;ONLINE.ready=false;ONLINE.party=null;if(ONLINE.ws)ONLINE.ws.close();ONLINE.ws=null;world=null;S=null;labels.style.display='none';topEl.innerHTML='';bar.innerHTML='';pan.style.display='none';authPage()}
+function onlineReady(){ONLINE.ready=true;authSocketConnect();menuPage('main');say('Welcome back, '+ONLINE.user.username+'. Your cloud account and saves are connected.')}
+async function flushCloudSaves(attempt=0){
+ if(!ONLINE.token||!ONLINE.ready)return;let failed=false;
+ for(const [slot,raw] of Object.entries(ONLINE.pendingSaves)){
+  try{await api('/saves','PUT',{slot,data:JSON.parse(raw)});delete ONLINE.pendingSaves[slot];ONLINE.cloudSaves[slot]={data:JSON.parse(raw),updatedAt:new Date().toISOString()}}
+  catch(e){failed=true}
+ }
+ if(failed){if(attempt<6){clearTimeout(ONLINE.saveTimer);ONLINE.saveTimer=setTimeout(()=>flushCloudSaves(attempt+1),Math.min(30000,1500*Math.pow(2,attempt)))}else say('Cloud save is waiting for the server. Your local backup is kept and will retry.')}
+}
+function queueCloudSave(slot,data){if(!ONLINE.ready||!ONLINE.token)return;ONLINE.pendingSaves[slot]=data;clearTimeout(ONLINE.saveTimer);ONLINE.saveTimer=setTimeout(()=>flushCloudSaves(0),700)}
+async function accountLogout(){const wasOnline=!!ONLINE.token;if(wasOnline){try{await api('/logout','POST',{})}catch(e){}}ONLINE.token='';ONLINE.user=null;ONLINE.ready=false;ONLINE.party=null;ONLINE.cloudSaves={};ONLINE.pendingSaves={};if(ONLINE.ws)ONLINE.ws.close();ONLINE.ws=null;world=null;S=null;labels.style.display='none';topEl.innerHTML='';bar.innerHTML='';pan.style.display='none';authPage()}
 function authSocketConnect(){if(!ONLINE.token||!window.WebSocket)return;try{const proto=location.protocol==='https:'?'wss:':'ws:';ONLINE.ws=new WebSocket(proto+'//'+location.host+'/ws?token='+encodeURIComponent(ONLINE.token));ONLINE.ws.onopen=partyWatch;ONLINE.ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='party-chat')say(m.from+': '+m.text);if(m.type==='party-presence'&&ONLINE.party&&m.party.code===ONLINE.party.code){ONLINE.party=m.party;if(pan.style.display==='block')mpPanel()}if(m.type==='signal')mpHandlePartySignal(m).catch(e=>say('Party connection failed: '+e.message))}}catch(e){console.warn('Online presence unavailable',e)}}
 async function friendsPage(box){const d=await api('/friends');const h=document.createElement('h3');h.textContent='Friends';box.append(h);const add=document.createElement('input');add.placeholder='Exact username to add';add.maxLength=24;box.append(add);const send=document.createElement('button');send.textContent='Send Friend Request';send.onclick=async()=>{try{await api('/friends/request','POST',{username:add.value});onlineStatus('Friend request sent');friendsPageRefresh()}catch(e){onlineStatus(e.message)}};box.append(send);const list=document.createElement('div');list.className='onlineCard';list.innerHTML='<b>Your friends</b>';(d.friends||[]).forEach(f=>{const p=document.createElement('p');p.textContent=f.username;list.append(p)});if(!d.friends.length)list.append(document.createTextNode('No friends added yet.'));box.append(list);const req=document.createElement('div');req.className='onlineCard';req.innerHTML='<b>Incoming requests</b>';(d.incoming||[]).forEach(f=>{const row=document.createElement('p');row.textContent=f.from+' ';const b=document.createElement('button');b.textContent='Accept';b.onclick=async()=>{try{await api('/friends/accept','POST',{username:f.from});friendsPageRefresh()}catch(e){onlineStatus(e.message)}};row.append(b);req.append(row)});if(!d.incoming.length)req.append(document.createTextNode('No incoming requests.'));box.append(req);const back=document.createElement('button');back.textContent='Back';back.onclick=()=>menuPage('main');box.append(back)}
 async function friendsPageRefresh(){menuPage('friends')}
@@ -916,11 +947,41 @@ function closeMenu(){menuOpen=false;menu.style.display="none"}
 // ---- save / load
 function makeSaveData(){persistActiveColony();return{v:8,seed:world.seed,legacy:world.legacy,planetState:world.planets.map(p=>({id:p.id,owner:p.owner,env:p.env,deposits:p.deposits,stats:p.stats})),S,savedAt:Date.now(),mpSession:MP.role?{session:MP.session,role:MP.role,name:MP.name}:null}}
 function serializeSave(){return JSON.stringify(makeSaveData(),(k,v)=>k==="g"?undefined:v)}
-function save(){if(!world)return;try{const raw=serializeSave();localStorage.setItem("planetz3",raw);queueCloudSave("autosave",raw);save.lastOk=true}catch(e){save.lastOk=false;if(!save.warned){save.warned=true;say("Autosave failed — device storage may be full")}}}
-function saveToSlot(n){if(!world)return say("Start or load a game before saving");try{const raw=serializeSave();localStorage.setItem(slotKey(n),raw);queueCloudSave("slot"+n,raw);say("Saved to slot "+n)}catch(e){say("Could not save slot — device storage may be full")}}
-function startNew(seed,mode="standard"){world=genSystem(seed);const tutorial=mode==="tutorial";S={inv:{clay:0,brick:tutorial?120:40,veg:tutorial?60:20,copper:tutorial?30:0,iron:tutorial?20:0,oil:0,nickel:0,uranium:0,coal:0,alloy:tutorial?10:0},sci:tutorial?80:0,mil:tutorial?40:0,orient:null,done:{},cur:null,blds:[],id:1,population:{developers:0,mechanics:0},gameMode:mode==="solo"?"solo":"standard",tutorial:tutorial?{active:true,completed:false,step:0}:null};ensureStage3();initializeFactions(true);S.activeColony=world.home;S.homeState=null;startWorld();if(tutorial){say("Guided tutorial started. Complete each lesson at your own pace.");tutorialPanel()}else say(S.gameMode==="solo"?"Solo Mode started: AI civilizations control every other colonizable planet":"Select a planet. Double-click or double-tap to travel there")}
-function continueGame(sourceKey){let d=null,imp=false;
-try{const s=localStorage.getItem(sourceKey||"planetz3");if(s)d=JSON.parse(s);else if(!sourceKey){for(let n=1;n<=3&&!d;n++){const slot=localStorage.getItem(slotKey(n));if(slot)d=JSON.parse(slot)}if(!d){const o=localStorage.getItem("planetz2");if(o){d={v:3,seed:"legacy",legacy:true,S:JSON.parse(o)};imp=true}}}}catch(e){d=null}
+function idbSave(key,value){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error("IndexedDB unavailable"));const req=indexedDB.open("planetdominion-backup",1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("saves"))req.result.createObjectStore("saves")};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction("saves","readwrite");tx.objectStore("saves").put(value,key);tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}}})}
+function idbLoad(key){return new Promise((resolve)=>{if(!window.indexedDB)return resolve(null);const req=indexedDB.open("planetdominion-backup",1);req.onerror=()=>resolve(null);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("saves"))req.result.createObjectStore("saves")};req.onsuccess=()=>{const db=req.result,tx=db.transaction("saves","readonly"),get=tx.objectStore("saves").get(key);get.onsuccess=()=>{const v=get.result;db.close();resolve(v||null)};get.onerror=()=>{db.close();resolve(null)}}})}
+function writeBrowserSave(key,raw){let localOK=false;try{localStorage.setItem(key,raw);localOK=true}catch(e){}idbSave(key,raw).catch(()=>{});return localOK}
+async function readBrowserSave(key){try{const v=localStorage.getItem(key);if(v)return v}catch(e){}return await idbLoad(key)}
+function save(){if(!world||S&&S.startingSelection)return;try{const raw=serializeSave();const localOK=writeBrowserSave("planetz3",raw);queueCloudSave("autosave",raw);save.lastOk=true;if(!localOK&&!ONLINE.token&&!save.warned){save.warned=true;say("Browser storage is full. Local backup storage was attempted; sign in to protect saves online.")}}catch(e){save.lastOk=false;if(!save.warned){save.warned=true;say("Could not create save data. Sign in to use cloud saves.")}}}
+function saveToSlot(n){if(!world)return say("Start or load a game before saving");try{const raw=serializeSave();const localOK=writeBrowserSave(slotKey(n),raw);queueCloudSave("slot"+n,raw);say(localOK?"Saved to slot "+n:"Slot sent to backup storage / cloud")}catch(e){say("Could not create this save")}}
+function startNew(seed,mode="standard"){
+ world=genSystem(seed);world.planets.forEach(p=>{if(p.owner==="player")p.owner=null});
+ const tutorial=mode==="tutorial";
+ S={inv:{clay:0,brick:tutorial?120:40,veg:tutorial?60:20,copper:tutorial?30:0,iron:tutorial?20:0,oil:0,nickel:0,uranium:0,coal:0,alloy:tutorial?10:0},sci:tutorial?80:0,mil:tutorial?40:0,orient:null,done:{},cur:null,blds:[],id:1,population:{developers:0,mechanics:0},gameMode:mode==="solo"?"solo":"standard",tutorial:tutorial?{active:true,completed:false,step:0}:null,startingSelection:true};
+ S.activeColony=null;S.homeState=null;S.factions=[];
+ startPlanetSelection();
+}
+function startPlanetSelection(){
+ view="sys";curP=null;selB=null;sel="select";clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;buildSys();
+ const n=world.planets.length;SC.dd=SC.dist=Math.min(900,(34+(n-1)*13+4)*1.9);SC.pitch=.75;SC.yaw=.5;SC.follow=-1;SC.t.set(0,0,0);SC.tt.set(0,0,0);
+ labels.style.display="block";selP=-1;SC.ring.visible=false;menuOpen=false;menu.style.display="none";ui();hud();say("Choose your starting planet. Select a world to zoom in and inspect it.");
+}
+function startingPlanetInfo(id){
+ const p=world.planets[id],P=PT[p.type],e=p.env||makePlanetEnvironment(p);
+ let h="<h3>Choose "+p.name+"</h3><p><b>"+P.n+"</b> · Orbit "+(id+1)+" of "+world.planets.length+"</p>";
+ if(P.gas)h+="<p>Atmospheric world · "+e.atmosphere+" · "+e.temperature+"°C. Gas giants cannot be surface-colonized. Choose a solid planet instead.</p>";
+ else h+="<p><b>Habitability:</b> "+e.habitability+"/100 — "+e.habitabilityLabel+"<br><b>Climate:</b> "+e.climate+" · "+e.temperature+"°C<br><b>Atmosphere:</b> "+e.atmosphere+"<br><b>Water:</b> "+Math.round(e.water*100)+"% · <b>Soil:</b> "+Math.round(e.soil*100)+"%<br><b>Radiation:</b> "+e.radiation+"/100<br><b>Biomes:</b> "+e.biomes.join(", ")+"</p><p><b>Resources:</b> "+P.res.join(", ")+"</p><p>Choose this world as your civilization's home planet. Your Pioneer spaceship and starting colony will be created here.</p><button onclick='foundHomeworld("+id+")'>COLONIZE THIS PLANET</button>";
+ pan.classList.add("start-select");show(h);pan.classList.add("start-select");
+}
+window.foundHomeworld=function(pid){
+ if(!S||!S.startingSelection)return;
+ const p=world.planets[pid];if(!p||PT[p.type].gas)return say("Choose a solid planet. Gas giants cannot be surface-colonized.");
+ world.planets.forEach(x=>{if(x.owner==="player")x.owner=null});world.home=pid;p.owner="player";S.startingSelection=false;S.activeColony=pid;S.homeState=null;S.blds=[];S.id=1;S.colonies={};S.routes=[];S.routeId=1;
+ initializeFactions(true);ensureStage3();S.ship.location=pid;S.ship.transit=null;S.ship.fuel=S.ship.maxFuel=100;S.ship.cargo={brick:30,veg:10,clay:0};
+ pan.classList.remove("start-select");startWorld();SC.follow=pid;SC.dd=Math.max(25,p.r*7);say("Homeworld established on "+p.name+". Your Pioneer is ready.");
+ if(S.tutorial){say("Homeworld established. Guided tutorial started.");tutorialPanel()}
+};
+async function continueGame(sourceKey){let d=null,imp=false;
+const key=sourceKey||"planetz3";try{let raw=await readBrowserSave(key);if(ONLINE.token&&ONLINE.cloudSaves){const cloudSlot=!sourceKey?"autosave":key.includes("slot_1")?"slot1":key.includes("slot_2")?"slot2":key.includes("slot_3")?"slot3":null;if(cloudSlot&&ONLINE.cloudSaves[cloudSlot])raw=JSON.stringify(ONLINE.cloudSaves[cloudSlot].data)}if(raw)d=JSON.parse(raw);else if(!sourceKey){for(let n=1;n<=3&&!d;n++){const k=slotKey(n),v=await readBrowserSave(k);if(v)d=JSON.parse(v)}if(!d){const o=await readBrowserSave("planetz2");if(o){d={v:3,seed:"legacy",legacy:true,S:JSON.parse(o)};imp=true}}}}catch(e){d=null}
 if(!d||!d.S||!Array.isArray(d.S.blds)){say("Save could not be read, nothing was changed");return}
 world=genSystem(d.seed,{legacy:d.legacy});
  if(Array.isArray(d.planetState))d.planetState.forEach(ps=>{const p=world.planets[ps.id];if(p){if(ps.owner!==undefined)p.owner=ps.owner;if(ps.env)p.env=ps.env;if(Array.isArray(ps.deposits))p.deposits=ps.deposits;if(ps.stats)p.stats=ps.stats}});
@@ -928,7 +989,7 @@ world=genSystem(d.seed,{legacy:d.legacy});
 if(S.homeState){S.homeState.inv=Object.assign({clay:0,brick:40,veg:20,copper:0,iron:0,oil:0,nickel:0,uranium:0,coal:0,alloy:0},S.homeState.inv||{});S.inv=S.homeState.inv;S.blds=S.homeState.blds;S.sci=S.homeState.sci;S.done=S.homeState.done;S.cur=S.homeState.cur;S.id=S.homeState.id;S.mil=S.homeState.mil||0;}
 S.activeColony=world.home;Object.keys(S.colonies||{}).forEach(k=>ensureColony(Number(k)));migratePlanetDepositLinks();initializeFactions(false);
 startWorld();if(imp)say("Imported your earlier Planet Z save onto the home planet")}
-function startWorld(){view="sys";curP=null;selB=null;sel="select";clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);
+function startWorld(){view="sys";curP=null;selB=null;sel="select";pan.classList.remove("start-select");clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);
 if(!S.blds.length)seedCenter();buildSys();
 const n=world.planets.length;SC.dd=SC.dist=Math.min(900,(34+(n-1)*13+4)*1.9);SC.pitch=.75;SC.yaw=.5;SC.follow=-1;SC.t.set(0,0,0);SC.tt.set(0,0,0);
 labels.style.display="block";selectPlanet(world.home,false);closeMenu();ui();hud();save()}
@@ -943,15 +1004,25 @@ const pts=[];for(let i=0;i<=128;i++){const a=i/128*6.2832;pts.push(new T.Vector3
 p.ol=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x6fb6ff,transparent:true,opacity:.22}));sysGrp.add(p.ol);
 const d=document.createElement("div");d.textContent=p.name;labels.append(d);p.lb=d});
 SC.ring=new T.Mesh(new T.RingGeometry(1,1.12,48),new T.MeshBasicMaterial({color:0x9fe0ff,side:T.DoubleSide,transparent:true,opacity:.9,depthTest:false}));SC.ring.renderOrder=9;SC.ring.visible=false;sysGrp.add(SC.ring);
-placePlanets(0);
+ const emptyRoute=Array.from({length:49},()=>new T.Vector3());
+ SC.routeGlow=new T.Line(new T.BufferGeometry().setFromPoints(emptyRoute),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false}));
+ SC.routeLine=new T.Line(new T.BufferGeometry().setFromPoints(emptyRoute),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1,depthWrite:false}));
+ SC.routeGlow.visible=SC.routeLine.visible=false;SC.routeGlow.renderOrder=8;SC.routeLine.renderOrder=9;sysGrp.add(SC.routeGlow,SC.routeLine);
+ placePlanets(0);
  const ship=new T.Group(),hull=new T.Mesh(new T.ConeGeometry(.45,1.5,6),new T.MeshLambertMaterial({color:0xb9d9ee}));hull.rotation.x=Math.PI/2;ship.add(hull);
  const wing=new T.Mesh(new T.BoxGeometry(1.8,.08,.35),new T.MeshLambertMaterial({color:0x527b9d}));ship.add(wing);sysGrp.add(ship);SC.shipMesh=ship;updateShipMarker();
 }
 function updateShipMarker(){
- if(!SC.shipMesh||!world||!S)return;ensureStage3();const sh=S.ship;
+ if(!SC.shipMesh||!world||!S)return;
+ if(S.startingSelection){SC.shipMesh.visible=false;if(SC.routeLine)SC.routeLine.visible=SC.routeGlow.visible=false;return}
+ ensureStage3();const sh=S.ship;SC.shipMesh.visible=true;
  let pos;
- if(sh.transit){const a=world.planets[sh.transit.from],b=world.planets[sh.transit.to],t=Math.max(0,Math.min(1,sh.transit.elapsed/sh.transit.duration));pos=a.pos.clone().lerp(b.pos,t);pos.y+=Math.sin(t*Math.PI)*Math.max(5,Math.abs(a.orbit-b.orbit)*.12);}
- else{const p=world.planets[sh.location];pos=p.pos.clone().add(new T.Vector3(p.r+3,2,0));}
+ if(sh.transit){
+  const a=world.planets[sh.transit.from],b=world.planets[sh.transit.to],t=Math.max(0,Math.min(1,sh.transit.elapsed/sh.transit.duration)),arc=Math.max(5,Math.abs(a.orbit-b.orbit)*.12);
+  pos=a.pos.clone().lerp(b.pos,t);pos.y+=Math.sin(t*Math.PI)*arc;
+  const pts=[];for(let i=0;i<=48;i++){const u=i/48,v=a.pos.clone().lerp(b.pos,u);v.y+=Math.sin(u*Math.PI)*arc;pts.push(v)}
+  if(SC.routeLine){for(let i=0;i<pts.length;i++){SC.routeLine.geometry.attributes.position.setXYZ(i,pts[i].x,pts[i].y,pts[i].z);SC.routeGlow.geometry.attributes.position.setXYZ(i,pts[i].x,pts[i].y,pts[i].z)}SC.routeLine.geometry.attributes.position.needsUpdate=true;SC.routeGlow.geometry.attributes.position.needsUpdate=true;SC.routeLine.geometry.computeBoundingSphere();SC.routeGlow.geometry.computeBoundingSphere();SC.routeLine.visible=SC.routeGlow.visible=true}
+ }else{const p=world.planets[sh.location];pos=p.pos.clone().add(new T.Vector3(p.r+3,2,0));if(SC.routeLine){SC.routeLine.visible=false;SC.routeGlow.visible=false}}
  SC.shipMesh.position.copy(pos);const target=sh.transit?world.planets[sh.transit.to].pos:world.planets[sh.location].pos;SC.shipMesh.lookAt(target);
 }
 
@@ -972,7 +1043,11 @@ world.planets.forEach(p=>{_v.copy(p.pos).project(camSys);if(_v.z>1)return;const 
 rp=p.sm.scale.x*p.r/(2*Math.tan(.3927)*camSys.position.distanceTo(p.pos))*h,lim=Math.max(20,rp+8);if(d<lim&&d<bd){bd=d;best=p.id}});return best}
 function selectPlanet(id,center){selP=id;if(SC.ring)SC.ring.visible=id>=0;
 world.planets.forEach(p=>{p.ol.material.opacity=p.id==id?.75:.22;p.ol.material.color.set(p.id==id?0x9fe0ff:0x6fb6ff)});
-if(id>=0){planetInfo(id);if(center)SC.follow=id}else pan.style.display="none";hud()}
+if(id>=0){
+ if(S&&S.startingSelection){const p=world.planets[id];SC.follow=id;SC.dd=Math.max(22,p.r*7);startingPlanetInfo(id)}
+ else{pan.classList.remove("start-select");planetInfo(id);if(center)SC.follow=id}
+}else{pan.style.display="none";pan.classList.remove("start-select")}
+ hud()}
 function sysKeys(dt){let f=0,r=0;if(keys.w||keys.arrowup)f++;if(keys.s||keys.arrowdown)f--;if(keys.d||keys.arrowright)r++;if(keys.a||keys.arrowleft)r--;
 if(f||r){const s=SC.dist*.9*dt,sy=Math.sin(SC.yaw),cy=Math.cos(SC.yaw);SC.tt.x+=(-sy*f+cy*r)*s;SC.tt.z+=(-cy*f-sy*r)*s;SC.follow=-1;clampT()}
 if(keys.q)SC.yaw-=1.4*dt;if(keys.e)SC.yaw+=1.4*dt}
@@ -1013,8 +1088,9 @@ if(d.resource&&!(curP.deposits||[]).some(dep=>dep.resource===d.resource&&Number(
 if(sel==="alloy"&&!S.done.advanced)return say("Research Advanced Materials before constructing an Alloy Foundry");
 if(S.blds.some(b=>Math.hypot(b.x-v.x,b.y-v.y,b.z-v.z)<.9))return say("Too close to another building");
 if(d.u&&S.blds.some(b=>b.t==sel))return say("Only one allowed");
-for(const x in d.c)if((S.inv[x]||0)<d.c[x])return say("Need "+cost(d.c));
-for(const x in d.c)S.inv[x]-=d.c[x];const made=addB(sel,v);made.paidCost=JSON.parse(JSON.stringify(d.c||{}));
+const buildCost={};for(const x in d.c)buildCost[x]=S.done.advancedConstruction?Math.max(1,Math.ceil(d.c[x]*.85)):d.c[x];
+for(const x in buildCost)if((S.inv[x]||0)<buildCost[x])return say("Need "+cost(buildCost));
+for(const x in buildCost)S.inv[x]-=buildCost[x];const made=addB(sel,v);made.paidCost=JSON.parse(JSON.stringify(buildCost));
  if(d.resource){const dep=(curP.deposits||[]).filter(x=>x.resource===d.resource).sort((a,b)=>new T.Vector3(a.x,a.y,a.z).distanceTo(dir)-new T.Vector3(b.x,b.y,b.z).distanceTo(dir))[0];if(dep)made.depositId=dep.id}
  }
 function planetTap(x,y){ray.setFromCamera(_v2.set(x/innerWidth*2-1,-y/innerHeight*2+1),camPl);
@@ -1047,7 +1123,7 @@ if(!linkedDeposit||Number(linkedDeposit.remaining??linkedDeposit.quantity??0)<=0
 if(eff<=0){b.st="No energy (balance "+bal+")";return}
 if(!b.w){let ok=true;for(const k in r.in)if(inv[k]<r.in[k])ok=false;if(!ok){b.st="Waiting for "+Object.keys(r.in).join(", ");return}
 for(const k in r.in)inv[k]-=r.in[k];b.w=1;b.tm=0}
-b.tm+=dt*eff*(S.done.automation?1.2:1);b.st=eff<1?"Slowed by low energy":"Producing";
+b.tm+=dt*eff*(S.done.automation?1.2:1)*(S.done.advancedConstruction?1.15:1);b.st=eff<1?"Slowed by low energy":"Producing";
 if(b.tm>=r.t){const o=Object.keys(r.out)[0];if(inv[o]>=cap()){b.st="Storage full";b.tm=r.t}else{
  let amount=r.out[o]*specializationBonus({specialization:S.colonies&&S.colonies[S.activeColony]&&S.colonies[S.activeColony].specialization},b);
  if(b.t==="farm")amount*=Math.max(.05,Math.min(1.45,activePlanet.env?.farmFactor||1));
@@ -1063,9 +1139,10 @@ if(S.cur){
  if(t&&pool>=t.cost){if(useMil)S.mil-=t.cost;else S.sci-=t.cost;S.done[S.cur]=1;S.cur=null;say("Research completed: "+t.n);ui()}
 }}
 function hud(){if(!world)return;const i=S.inv,tp=S.blds.reduce((a,b)=>a+(b.t=="res"?b.pop:0),0);let h="";
-if(view=="sys"){const p=selP>=0?world.planets[selP]:null;h=`<span>Stage 10 · ${civilizationRank()}</span><span>Seed ${world.seed}</span><span>Planets ${world.planets.length}</span><span>${p?p.name+" ("+PT[p.type].n+")":"No selection"}</span><span>Home: Brick ${i.brick|0} · Pop ${tp|0} · Energy ${bal}</span>`}
+if(view=="sys"){const p=selP>=0?world.planets[selP]:null,sh=S&&S.ship,eta=sh&&sh.transit?Math.max(0,sh.transit.duration-sh.transit.elapsed):0;h=`<span>Stage 10 · ${civilizationRank()}</span><span>Seed ${world.seed}</span><span>Planets ${world.planets.length}</span><span>${p?p.name+" ("+PT[p.type].n+")":"No selection"}</span><span>Home: Brick ${i.brick|0} · Pop ${tp|0} · Energy ${bal}</span>${sh&&sh.transit?`<span>SHIP ETA: ${eta.toFixed(1)}s → ${world.planets[sh.transit.to].name}</span>`:""}`}
 else if(curP.owner==="player")h=`<span>${curP.name} (${PT[curP.type].n})</span><span>Stage 10 · ${S.orient||"Workers"}</span><span>${(S.factions||[]).length} rival factions</span><span>Clay ${i.clay|0}</span><span>Brick ${i.brick|0}</span><span>Veg ${i.veg|0}</span><span>Pop ${tp|0}</span><span>Energy ${bal}</span><span>Sci ${S.sci|0} · Mil ${S.mil|0}</span><span>Cap ${cap()}</span>`;
 else h=`<span>${curP.name} (${PT[curP.type].n})</span><span>${curP.owner?"Colony established":"Uncolonized"}</span><span>Ship: ${S.ship?world.planets[S.ship.location].name:"Home"}</span><span>Fuel ${S.ship?S.ship.fuel.toFixed(0):100}</span>`;
+if(S&&S.ship&&S.ship.transit&&view!=="sys"){const eta=Math.max(0,S.ship.transit.duration-S.ship.transit.elapsed);h+=`<span>SHIP ETA: ${eta.toFixed(1)}s → ${world.planets[S.ship.transit.to].name}</span>`}
 topEl.innerHTML=h}
 // ---- input: mouse (left drag rotate, right drag pan, wheel zoom), touch (drag, pinch, tap, double-tap), keys
 const keys={},pt=new Map();let moved=0,btnDown=0,lastTap=0,lx=0,ly=0;
@@ -1148,7 +1225,7 @@ if(document.hidden){requestAnimationFrame(loop);return}
 pollController(dt);
 // Adapt resolution only occasionally; simulation and geometry remain unchanged.
 perfFrames++;if(now-perfWindow>4500){const fps=perfFrames*1000/(now-perfWindow);let next=adaptiveScale;if(!cfg.hq)next=1;else if(fps<28)next=Math.max(1,adaptiveScale*.82);else if(fps>52&&cfg.hq)next=Math.min(Math.min(devicePixelRatio||1,renderPixelCap()),adaptiveScale*1.08);if(Math.abs(next-adaptiveScale)>.08){adaptiveScale=next;ren.setPixelRatio(adaptiveScale);ren.setSize(innerWidth,innerHeight)}perfWindow=now;perfFrames=0;}
-if(world&&!menuOpen){
+if(world&&!menuOpen&&!S.startingSelection){
  if(MP.role!=="client"){
   simAcc+=dt;
   if(simAcc>=.08){const step=simAcc;simAcc=0;tick(step);planetEnvAcc+=step;if(planetEnvAcc>=1){planetaryTick(planetEnvAcc);planetEnvAcc=0}stage7Tick(step);tickFactions(step)}
@@ -1164,5 +1241,7 @@ if(world&&view=="sys"){if(live)sysKeys(dt);placePlanets(dt);updateShipMarker();c
 else if(world&&view=="pl"){if(live)plKeys(dt);plUpdate(dt);ren.render(plScene,camPl)}
 else{camSysUpdate(dt);ren.render(sysScene,camSys)}
 requestAnimationFrame(loop)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&world&&!S?.startingSelection)save()});
+addEventListener("pagehide",()=>{if(world&&!S?.startingSelection){save();if(ONLINE.token&&ONLINE.ready){flushCloudSaves(0)}}});
 authPage();requestAnimationFrame(loop);
 </script></body></html>
