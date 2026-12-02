@@ -2421,18 +2421,25 @@ function fpGlobeRadius(p){
  const saved=Number(FP.explore?.surfaceRadius);
  return Number.isFinite(saved)&&saved>100?saved:Math.max(650,(Number(p?.r)||10)*90);
 }
-function fpGlobeCoordinates(x,z,p){
- const R=fpGlobeRadius(p),half=Math.PI*.5;
- let lat=z/R,lon=x/R;
- // Crossing either pole reflects latitude and turns longitude by half a world.
- // The same physical point is therefore represented on the opposite meridian.
- let guard=0;
- while((lat>half||lat< -half)&&guard++<8){
+function fpWrapLongitudeRadians(lon){
+ const tau=Math.PI*2;
+ return ((lon+Math.PI)%tau+tau)%tau-Math.PI;
+}
+function fpNormalizeSphericalCoordinates(x,z,radius){
+ const half=Math.PI*.5;let lat=z/radius,lon=x/radius,guard=0;
+ while((lat>half||lat< -half)&&guard++<64){
   if(lat>half){lat=Math.PI-lat;lon+=Math.PI}
   else if(lat< -half){lat=-Math.PI-lat;lon+=Math.PI}
  }
- lon=((lon+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
- return {R,lat,lon};
+ if(guard>=64)throw new Error("Spherical latitude exceeded safe normalization bounds");
+ return {R:radius,lat,lon:fpWrapLongitudeRadians(lon)};
+}
+function fpSphericalDirection(x,z,radius){
+ const c=fpNormalizeSphericalCoordinates(x,z,radius),cl=Math.cos(c.lat);
+ return [cl*Math.cos(c.lon),cl*Math.sin(c.lon),-Math.sin(c.lat)];
+}
+function fpGlobeCoordinates(x,z,p){
+ return fpNormalizeSphericalCoordinates(x,z,fpGlobeRadius(p));
 }
 function fpGlobeDirection(x,z,p){
  const c=fpGlobeCoordinates(x,z,p),u=FP.basis.up,e=FP.basis.east,n=FP.basis.north;
@@ -2491,8 +2498,8 @@ function fpNormalizePole(){
     for(const k of ["x","z","homeX","homeZ","targetX","targetZ"]){if(Number.isFinite(c[k])){if(k.endsWith("X"))c[k]+=shift;else c[k]=direction>0?shift-c[k]:-shift-c[k]}}
     if(Number.isFinite(c.surfaceYaw))c.surfaceYaw=Math.PI-c.surfaceYaw;
    }
-   if(o.corpse?.record)fpTransformPoleRecord(o.corpse.record,direction,shift);
-   if(o.vehicle)fpTransformPoleRecord(o.vehicle,direction,shift);
+   if(o.corpse){fpTransformPoleRecord(o.corpse,direction,shift)}
+
   }
   for(const record of FP.explore?.discoveredLocations||[])fpTransformPoleRecord(record,direction,shift);
   for(const record of FP.explore?.remains||[])fpTransformPoleRecord(record,direction,shift);
