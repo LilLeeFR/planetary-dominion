@@ -17,5 +17,7 @@ jobs:
         run: node scripts/test-vehicle-garage.js
       - name: Validate deployment map filtering and confirmation
         run: node scripts/test-deployment-map.js
+      - name: Validate complete deployment restoration and saved loadout
+        run: node scripts/test-complete-deployment.js
       - name: Validate backend JavaScript
         run: node --check server.js
