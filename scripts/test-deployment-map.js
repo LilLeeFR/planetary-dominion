@@ -23,7 +23,8 @@ function extractFunction(source, name) {
 
 class Vec3 {
   constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}
-  set(x,y,z){this.x=x;this.y=y;this.z=z;return this}\n  clone(){return new Vec3(this.x,this.y,this.z)}
+  set(x,y,z){this.x=x;this.y=y;this.z=z;return this}
+  clone(){return new Vec3(this.x,this.y,this.z)}
   normalize(){const n=Math.hypot(this.x,this.y,this.z)||1;this.x/=n;this.y/=n;this.z/=n;return this}
   dot(v){return this.x*v.x+this.y*v.y+this.z*v.z}
   sub(v){this.x-=v.x;this.y-=v.y;this.z-=v.z;return this}
