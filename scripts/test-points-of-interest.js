@@ -2,7 +2,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const assert=require("node:assert/strict");
 const html=fs.readFileSync("index.html","utf8");
-const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(Boolean);
+const scripts=html.split("<script").slice(1).map(part=>part.slice(part.indexOf(">")+1).split("</script>")[0]).filter(code=>code.trim());
 assert.ok(scripts.length,"game inline scripts exist");
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:"index.html inline script "+(i+1)});
 const categories=["alien_monument","ancient_ruins","research_outpost","crashed_ship","geological","supply_cache"];
