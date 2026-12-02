@@ -2839,6 +2839,21 @@ fpDrawMap=function(){
 
 // STAGE 44 — spherical chunk-state persistence and safe pole traversal.
 function fpChunkStateKey(p,cx,cz){return String(p?.id??"planet")+":"+cx+","+cz}
+function fpDeduplicateChunkLandmarks(chunks,objects){
+ const seen=new Set();let removed=0;
+ for(const group of chunks?.values?.()||[]){
+  group.traverse(node=>{
+   const ref=node.userData?.poiRef;if(!ref?.id)return;
+   if(seen.has(ref.id)){
+    const index=objects.indexOf(ref);if(index>=0)objects.splice(index,1);
+    if(node.parent)node.parent.remove(node);
+    node.traverse(child=>{if(child.geometry)child.geometry.dispose();if(child.material){if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material.dispose()}});
+    removed++;
+   }else seen.add(ref.id);
+  });
+ }
+ return removed;
+}
 function fpChunkStateSync(){
  if(!FP.explore||!FP.chunks||!curP)return;
  const claimed=new Set(FP.explore.claimedPOIs||[]),known=new Set(FP.explore.discoveredWaystones||[]);
@@ -2861,12 +2876,14 @@ fpEnsureChunks=function(p,force=false){
  const before=new Set(FP.chunks?FP.chunks.keys():[]);
  fpEnsureChunksStage43(p,force);
  if(!FP.explore||!FP.chunks)return;
+ fpDeduplicateChunkLandmarks(FP.chunks,FP.objects);
  let changed=false;
  for(const [key,group] of FP.chunks){
   if(before.has(key))continue;
   const parts=key.split(",").map(Number);if(parts.length!==2||!parts.every(Number.isFinite))continue;
   const stateKey=fpChunkStateKey(p,parts[0],parts[1]);
-  fpChunkStateEnsure(FP.explore,stateKey,fpSphericalChunkSeed(p,parts[0],parts[1]));
+  const state=fpChunkStateEnsure(FP.explore,stateKey,fpSphericalChunkSeed(p,parts[0],parts[1]));
+  state.chunkX=parts[0];state.chunkZ=parts[1];state.biome=p.type;state.planetId=String(p.id);
   changed=true;
  }
  fpChunkStateSync();
