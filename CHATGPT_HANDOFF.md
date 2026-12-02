@@ -304,21 +304,38 @@ Validation:
 - Regression coverage checks all POI families, biome catalogs, spherical placement, map metadata, fog/discovery integration, claimed reward persistence, bounded global discovery, and chunk deduplication.
 - Physical browser visual testing and real iPad Safari/Xbox hardware testing were not available; do not claim those tests were performed.
 
+### Stage 48 — Biological Research Completion and Persistence
+
+Merged into `main`, validated by GitHub Actions, and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/26
+- Feature branch: `stage-48-biological-research-validation`
+- Handoff package branch: `stage-48-handoff-package`
+- Main squash merge commit: `01b4747cbf54cb46ef024a12a74a3d04d169bc76`
+- GitHub Actions PR validation run: `46996313207` (run #88) — `success`; every job step passed, including the new biological research suite and all previous regression suites.
+- Render deployment: `dep-dc8ankou01pc73eebkgg` — `live`.
+
+Implemented:
+- Preserved the existing animal-only scanner, individual creature scanning, wildlife remains, physical sample interaction, permanent research gallery, and saved biological missions.
+- Added version 2 normalization for existing `S.bioResearch` records, retaining valid legacy species records and safely bounding stored research point values.
+- Consolidated sample missions to one mission per species across the discovered ecosystems, instead of creating repeat sample payouts for the same species on multiple planets.
+- Replaced repeated per-planet gallery rewards with one global exobiology gallery milestone.
+- Migrated already-claimed legacy sample and gallery mission rewards to the consolidated mission IDs so previous rewards are not paid a second time.
+- Strengthened physical sample eligibility: exploration must be active; the saved remains must still exist and be unexpired; saved remains and selected corpse must match by species and individual creature ID; that exact individual must have been scanned; and the remains/species must not already have been sampled/researched.
+- Sample collection marks the live corpse and persistent remains record as sampled, adds the permanent species research record, awards the existing Biological Research Points (25 for standard species, 50 for rare species), saves the exploration state, and updates one-time mission rewards.
+- Added `scripts/test-biological-research.js` and wired it into `.github/workflows/validate-game.yml`. The test covers legacy reward migration, unique sample missions, global gallery progress, one-time mission payouts, animal-only scanner targeting, exact-individual scan gating, corpse identity/expiry validation, saved sampled state, and duplicate research protection.
+
+Validation:
+- GitHub Actions run #88 passed all steps: game/catalog validation, Garage, deployment map, deployment restoration, physical exit restrictions, movement controls, spherical terrain/chunks, wildlife persistence, vehicle physics/persistence, POI persistence, biological research, and backend JavaScript syntax.
+- The complete biological research regression test passed.
+- Render build succeeded, the server started successfully (`Planetary Dominion listening on 10000`), and deployment `dep-dc8ankou01pc73eebkgg` reached `live`.
+- No account, authentication, multiplayer, backend schema, or destructive save migration changes were made.
+- Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available; do not claim those tests were performed.
+
 ## Remaining stage roadmap
 
-- **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
-- **Stage 38 — Weapon Modifications:** compatible scopes, optics, barrels, muzzles, magazines, grips, stocks, recoil/accuracy/reload improvements; saved configurations and actual gameplay effects.
-- **Stage 39 — Vehicle Garage:** separate garage, detailed vehicle cards, Research Point unlocks, selection persistence, and correct vehicle spawn. Preserve the six-wheel rover, four-wheel buggy, armored vehicle, and hover vehicle identities.
-- **Stage 40 — Deployment Map:** full-screen map opened by Deploy, discovered locations only, valid deployment points, labels/info, confirmation, and return to loadout.
-- **Stage 41 — Complete Deployment:** deploy only after confirming a location; restore world state, selected weapons/mods, selected vehicle, and player position; first-time deployment begins at a recognizable City Center.
-- **Stage 42 — Exit Restrictions:** after deployment, no instant exit or zoom escape. The player must physically reach and interact with a valid discovered return point (landed ship, owned mine/habitat/approved building, or discovered waystone), hold the interaction, then save and return to planetary view.
-- **Stage 43 — Movement and Control Repair:** polished first-person walking/running/jumping/look, gravity, collision, slopes, animations, sounds, touch controls, keyboard/mouse, and Xbox controls.
-- **Stage 44 — Terrain and Chunk Persistence:** finite continuous spherical worlds, longitude wrap, poles, deterministic chunks, varied planet-specific biomes, chunk loading/unloading, and persistence of important world data.
-- **Stage 45 — Wildlife and Ecosystem Persistence:** COMPLETE. Species-specific anatomy and animation, predator/prey food webs, player reactions, bounded per-planet individual state, and wildlife unload/reload persistence integrated with spherical chunks.
-- **Stage 46 — Vehicle Physics and Persistence:** COMPLETE. Rate-limited acceleration/braking, speed-sensitive steering, terrain traction, globe-aware collision damage and repair, wheel suspension/rotation or hover lift, touch/keyboard/controller driving, headlights, sound feedback, cargo and versioned parked-state persistence.
-- **Stage 47 — Points of Interest:** COMPLETE. Biome-aware alien monuments, ancient ruins, research outposts, crashed ships, geological formations, and searchable caches; persistent spherical discovery metadata; deterministic one-time rewards; chunk-safe landmark identity and deduplication.
-- **Stage 48 — Biological Research:** animal-only scanner, scan discovery, defeat/approach/collect physical biological sample, research completion and Research Point rewards, permanent species gallery, and anti-repeat reward safeguards.
-- **Stage 49 — Solar System and Travel:** fully integrated solar-system display, physical spaceship routes, meaningful travel time, arrival state, correct landing, and no zoom bypass.
+- **Stages 37–48 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, and biological research are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
+- **Stage 49 — Solar System and Travel (NEXT):** audit and complete the integrated solar-system display, physical spaceship routes, meaningful travel time, destination/arrival state, correct landing, and strict prevention of zoom or selection bypasses. Selecting a planet must never count as arrival.
 - **Stage 50 — AI Civilization Completion:** solo-only AI resource gathering, colonies, research, expansion, fleets, defense, diplomacy, warfare, battles, invasions, blockades, planet capture, AI-vs-AI, treaties, and military progression. Never introduce AI warfare to multiplayer.
 - **Stage 51 — Final Integration:** integrate and audit all systems, repair regressions, verify saves/migrations, responsive UI, controls, rendering, performance, and deployment.
 
@@ -352,4 +369,8 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–47 are merged; Stage 47's main squash merge is `b8bb13d2c35bc856a6ef1ad641f35c8ff6e897e2`. The next stage is Stage 48 — Biological Research. Before starting it, verify the current main commit, latest GitHub Actions checks, and Render deployment. Wait for the user's exact `CONTINUE` before coding Stage 48, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. The current main merge commit is `01b4747cbf54cb46ef024a12a74a3d04d169bc76`. Stages 34–48 are merged; Stage 48's pull request is https://github.com/LilLeeFR/planetary-dominion/pull/26 and its Render deployment `dep-dc8ankou01pc73eebkgg` is confirmed Live. The complete Stage 48 repository snapshot and this guide are on `stage-48-handoff-package`.
+
+The next stage is **Stage 49 — Solar System and Travel**. Before coding, inspect the actual current implementation of solar-system rendering, planet selection, Pioneer ship position, travel routes/timing, arrival state, camera transitions, and exploration deployment gates. Preserve the existing game and saves. Do not treat planet selection as arrival. Do not allow zoom to bypass travel. Build tests for route state, travel time, arrival validation, correct landing, and integration with the existing preparation/deployment flow. Keep AI warfare solo-only.
+
+Wait for the user's exact `CONTINUE` before starting Stage 49, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
