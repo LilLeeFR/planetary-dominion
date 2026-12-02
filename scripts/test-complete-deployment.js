@@ -130,7 +130,7 @@ assert(confirmContext.handoff.yaw===1.2&&confirmContext.handoff.pitch===-.18,"Ex
 assert(html.includes('if(FP?.active&&typeof fpSavePosition==="function")fpSavePosition(false);'),"Every save/autosave must snapshot the live exploration position before serialization.");
 assert(html.includes("restoreDeploymentEquipment();buildWeaponModel();"),"First-person entry must restore saved weapons, mods, active slot, and selected Garage vehicle before building the weapon model.");
 assert(html.includes("fpSpawnCreatures(p);fpRestoreRemains(p);fpRestoreVehicle();"),"Deployment must rebuild saved wildlife, remains, and parked vehicles.");
-assert(html.includes("S.armory.activeSlot=S.armory.activeSlot==="sidearm"?"sidearm":"primary""),"Legacy armory saves must migrate safely to a valid active weapon slot.");
+assert(html.includes('S.armory.activeSlot=S.armory.activeSlot==="sidearm"?"sidearm":"primary"'),"Legacy armory saves must migrate safely to a valid active weapon slot.");
 assert(html.includes("FP.pitch=Number(pendingDeploymentTarget.pitch)||0"),"Deployment must restore saved camera pitch.");
 
 console.log("Stage 41 complete-deployment tests passed: saved-position default, first-time City Center default, explicit destination override, saved orientation, weapon/mod/active-slot restoration, selected Garage vehicle, live position autosave, discoveries, survival, biological records, and parked vehicle state.");
