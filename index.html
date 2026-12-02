@@ -392,7 +392,7 @@ const TECH={
  plasmaWeapons:{n:"Plasma Weapon Platforms",tree:"armory",cost:160,fx:"Unlocks plasma rifles, pistols and energy shotguns",req:"personalArmory",ok:1},
  precisionWeapons:{n:"Precision Energy Systems",tree:"armory",cost:240,fx:"Unlocks precision rifles and sidearms",req:"plasmaWeapons",ok:1},
  heavyEnergyWeapons:{n:"Heavy Energy Capacitors",tree:"armory",cost:360,fx:"Unlocks heavy energy machine guns and specialized rifles",req:"precisionWeapons",rare:1,ok:1},
- // Stage 17: research-gated physical planetary vehicles.
+ // Legacy vehicle technology IDs are retained only to migrate existing saves; new unlocks happen in the Stage 39 Garage.
  vehicle_rover:{n:"Six-Wheel Exploration Rover",tree:"vehicles",cost:120,fx:"Unlocks a durable six-wheel rover with high rough-terrain capability",ok:1},
  vehicle_buggy:{n:"Rapid Exploration Buggy",tree:"vehicles",cost:170,fx:"Unlocks a fast, responsive four-wheel exploration buggy",req:"vehicle_rover",ok:1},
  vehicle_armored:{n:"Armored Planetary Transport",tree:"vehicles",cost:240,fx:"Unlocks a slow, heavily protected six-wheel exploration vehicle",req:"vehicle_buggy",ok:1},
@@ -484,7 +484,7 @@ function rpan(){
  const role=S.orient;
  let h="<h3>Technology Research Tree</h3><p>Specialization: <b>"+(role||"Not selected")+"</b> · Science: "+(S.sci||0).toFixed(1)+" · Military: "+(S.mil||0).toFixed(1)+"</p>";
  if(!role)h+="<p>Upgrade a full Worker residence to choose Developers or Mechanics. Shared technologies are available after specialization; science and military branches require their matching path.</p>";
- const groups=[["Spaceship Engines & Speed","engines","science"],["Spaceship Weapons","shipweapons","military"],["PERSONAL ARMORY · Planetary Weapons","armory","military"],["PLANETARY VEHICLES","vehicles",S.orient==="Mechanics"?"military":"science"],["Buildings & Construction","buildings","science"],["Colonization","science","science"],["Resource Production","production","science"],["Defenses","defense","military"],["Advanced Civilization","civilization","science"],["Industry & Core Systems","shared","science"],["Science Specialization","science","science"],["Military Specialization","military","military"],["Unverified Reference Technologies","unknown","science"]];
+ const groups=[["Spaceship Engines & Speed","engines","science"],["Spaceship Weapons","shipweapons","military"],["PERSONAL ARMORY · Planetary Weapons","armory","military"],["Buildings & Construction","buildings","science"],["Colonization","science","science"],["Resource Production","production","science"],["Defenses","defense","military"],["Advanced Civilization","civilization","science"],["Industry & Core Systems","shared","science"],["Science Specialization","science","science"],["Military Specialization","military","military"],["Unverified Reference Technologies","unknown","science"]];
  for(const [label,tree,pool] of groups){
   h+="<h3>"+label+"</h3>";
   for(const k in TECH){const t=TECH[k];if(t.tree!==tree)continue;
