@@ -341,7 +341,7 @@ const TECH={
  warp:{n:"Warp Gate",tree:"unknown",cost:0,fx:"Developer update confirms technology; prerequisites UNKNOWN",ok:0}
 };
 // ---- STATE
-let world=null,S=null,view="sys",menuOpen=true,trans=false,selP=-1,curP=null,sel="select",selB=null,bal=0,eff=1,sat=0,pd=32,pdg=32,explorationLoadoutOpen=false;
+let world=null,S=null,view="sys",menuOpen=true,trans=false,selP=-1,curP=null,sel="select",selB=null,bal=0,eff=1,sat=0,pd=32,pdg=32,explorationLoadoutOpen=false,solarZoomTransition=null;
 const pc={q:null},SC={t:new T.Vector3(),tt:new T.Vector3(),yaw:.5,pitch:.75,dist:300,dd:300,follow:-1,back:300,star:null,ring:null};
 const bar=document.getElementById("bar"),topEl=document.getElementById("top"),pan=document.getElementById("pan"),menu=document.getElementById("menu"),fade=document.getElementById("fade"),labels=document.getElementById("labels");
 const cost=c=>Object.entries(c).map(([k,v])=>v+" "+k).join(", ")||"free";
@@ -1317,7 +1317,7 @@ p.sm.position.copy(p.pos);if(cfg.spin)p.sm.rotation.y+=p.spin*dt;p.ol.visible=cf
 p.sm.scale.setScalar(1)});
 SC.star.scale.setScalar(Math.max(1,SC.dist*.012/8))}
 function solarFrameDistance(){if(!world||!world.planets.length)return 120;let extent=0;for(const p of world.planets)extent=Math.max(extent,p.orbit+p.r);const vfov=camSys.fov*Math.PI/180,aspect=Math.max(.35,camSys.aspect||innerWidth/innerHeight),hfov=2*Math.atan(Math.tan(vfov/2)*aspect),lim=Math.max(.08,Math.min(vfov,hfov)/2);return Math.max(90,extent/Math.sin(lim)*1.12)}
-function frameSolarSystem(resetOrientation=false){if(!world)return;SC.follow=-1;SC.tt.set(0,0,0);if(resetOrientation){SC.pitch=.75;SC.yaw=.5}SC.dd=solarFrameDistance();SC.dd=Math.min(1600,Math.max(90,SC.dd))}
+function frameSolarSystem(resetOrientation=false){if(!world)return;SC.follow=-1;SC.tt.set(0,0,0);if(resetOrientation){SC.pitch=.75;SC.yaw=.5}SC.dd=Math.max(90,solarFrameDistance())}
 function camSysUpdate(dt){const k=1-Math.exp(-dt*5.5);if(SC.follow>=0&&world&&world.planets[SC.follow])SC.tt.copy(world.planets[SC.follow].pos);
 const minDist=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12,maxDist=Math.max(1600,solarFrameDistance()*1.5);SC.dd=Math.max(minDist,Math.min(maxDist,SC.dd));
 SC.t.lerp(SC.tt,k);SC.dist+=(SC.dd-SC.dist)*k;const cp=Math.cos(SC.pitch);
@@ -1354,6 +1354,8 @@ function travel(pid){
  setTimeout(()=>{fade.style.opacity=1},1500);
  setTimeout(()=>{enterPlanet(pid);fade.style.opacity=0},1900);setTimeout(()=>{trans=false},2300)
 }
+function beginSolarSystemZoomOut(){if(view!=="pl"||!curP||trans||menuOpen||FP.active||explorationLoadoutOpen||pan.style.display==="block")return false;const planet=curP,pid=planet.id;persistActiveColony();activateColony(world.home);const direction=new T.Vector3(0,0,1).applyQuaternion(plGrp.quaternion).normalize();planet.sm.quaternion.copy(plGrp.quaternion);SC.yaw=Math.atan2(direction.x,direction.z);SC.pitch=Math.asin(Math.max(-.999,Math.min(.999,direction.y)));SC.follow=-1;SC.t.copy(planet.pos);SC.tt.set(0,0,0);SC.dist=Math.max(planet.r*2.35,camPl.position.z);SC.dd=Math.max(90,solarFrameDistance());SC.back=SC.dd;selP=pid;if(SC.ring)SC.ring.visible=true;view="sys";curP=null;selB=null;pan.style.display="none";pan.classList.remove("start-select");labels.style.display="block";plGrp.visible=false;atmGrp.visible=false;clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);solarZoomTransition={planetId:pid,elapsed:0,duration:2.1};trans=true;ui();hud();return true}
+function updateSolarZoomTransition(dt){if(!solarZoomTransition)return;solarZoomTransition.elapsed+=dt;if(solarZoomTransition.elapsed<solarZoomTransition.duration)return;const pid=solarZoomTransition.planetId;solarZoomTransition=null;trans=false;selectPlanet(pid,false);SC.follow=-1;SC.tt.set(0,0,0);SC.dd=Math.max(90,solarFrameDistance());hud()}
 function leavePlanet(){if(view==="fp"){exitFirstPerson();return}if(trans||view!="pl")return;persistActiveColony();activateColony(world.home);trans=true;fade.style.opacity=1;
 setTimeout(()=>{const pid=curP.id;clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);view="sys";curP=null;selB=null;pan.style.display="none";
 SC.follow=pid;SC.dist=Math.max(4,world.planets[pid].r*.12*5.5);SC.dd=Math.max(120,SC.back||300);labels.style.display="block";selectPlanet(pid,false);ui();hud();fade.style.opacity=0},400);
@@ -1373,7 +1375,7 @@ function plKeys(dt){const s=dt*1.1*pd/(curP.r*3.4);if(keys.w||keys.arrowup)rotPl
 if(keys.q){pc.q=null;plGrp.quaternion.premultiply(_q.setFromAxisAngle(AZ,s))}if(keys.e){pc.q=null;plGrp.quaternion.premultiply(_q.setFromAxisAngle(AZ,-s))}}
 function plUpdate(dt){const k=1-Math.exp(-dt*7);if(pc.q){plGrp.quaternion.slerp(pc.q,1-Math.exp(-dt*6));if(plGrp.quaternion.angleTo(pc.q)<.002)pc.q=null}
 
-camPl.position.z+=(pdg-camPl.position.z)*k;if(view==="pl"&&curP&&!explorationLoadoutOpen&&camPl.position.z<=curP.r*1.28)openExplorationLoadout()}
+camPl.position.z+=(pdg-camPl.position.z)*k;if(view==="pl"&&curP&&!explorationLoadoutOpen&&camPl.position.z<=curP.r*1.28)openExplorationLoadout();else if(view==="pl"&&curP&&!trans&&!menuOpen&&!explorationLoadoutOpen&&pan.style.display!=="block"&&pdg>=curP.r*5.35&&camPl.position.z>=curP.r*5.15)beginSolarSystemZoomOut()}
 const ray=new T.Raycaster();
 function place(p){if(curP.owner!=="player")return say("Establish a colony before building here");
 const dir=p.clone().normalize(),v=dir.clone().multiplyScalar(terrainRadius(curP,p)),k=kindAt(curP,dir.x*curP.r,dir.y*curP.r,dir.z*curP.r),d=B[sel],liq=curP.type=="volcanic"?"lava":"water";
@@ -1987,7 +1989,7 @@ function saveInputPrefs(){try{localStorage.setItem(INPUT_PREF_KEY,JSON.stringify
 function setInputPref(key,value){if(!(key in INPUT_PREF_DEFAULTS))return;const v=Number(value);if(!Number.isFinite(v))return;INPUT_PREFS[key]=Math.max(key==="deadzone"?.08:.45,Math.min(key==="deadzone"?.32:2.0,v));saveInputPrefs();}
 function resetInputPrefs(){INPUT_PREFS={...INPUT_PREF_DEFAULTS};saveInputPrefs();controlsPanel("touch")}
 
-function zoom(f){if(view=="fp"||explorationLoadoutOpen||pan.style.display==="block")return;if(view=="sys"){const min=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12;SC.dd=Math.min(Math.max(1600,solarFrameDistance()*1.5),Math.max(min,SC.dd*f))}else if(view==="pl"&&curP){pdg=Math.min(curP.r*6,Math.max(curP.r*1.24,pdg*f))}}
+function zoom(f){if(view=="fp"||trans||solarZoomTransition||explorationLoadoutOpen||pan.style.display==="block")return;if(view=="sys"){const min=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12;SC.dd=Math.min(Math.max(1600,solarFrameDistance()*1.5),Math.max(min,SC.dd*f))}else if(view==="pl"&&curP){pdg=Math.min(curP.r*6,Math.max(curP.r*1.24,pdg*f))}}
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("pointerdown",e=>{if(view==="fp"&&e.pointerType==="mouse"&&e.button===0)firePlanetWeapon();pt.set(e.pointerId,[e.clientX,e.clientY]);moved=0;btnDown=e.button;try{cv.setPointerCapture(e.pointerId)}catch(err){}if(view==="fp"&&e.pointerType==="mouse"&&cv.requestPointerLock&&!touchGPU){try{cv.requestPointerLock()}catch(err){}}});
 cv.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId)||!world||trans||menuOpen)return;const o=pt.get(e.pointerId);
@@ -2473,7 +2475,7 @@ if(world&&!menuOpen&&!S.startingSelection){
  if(autoSaveAcc>=15){autoSaveAcc=0;save()}
 }
 const live=world&&!menuOpen&&!trans&&!equipmentSimulationPaused();
-if(world&&view=="sys"){if(live)sysKeys(dt);placePlanets(dt);updateShipMarker();camSysUpdate(dt);updatePlanetLOD();ringUpdate();labelsUpdate();ren.render(sysScene,camSys)}
+if(world&&view=="sys"){if(live)sysKeys(dt);placePlanets(dt);updateShipMarker();camSysUpdate(dt);updateSolarZoomTransition(dt);updatePlanetLOD();ringUpdate();labelsUpdate();ren.render(sysScene,camSys)}
 else if(world&&view=="pl"){if(live)plKeys(dt);plUpdate(dt);ren.render(plScene,camPl)}else if(world&&view==="fp"){if(live)fpUpdate(dt);ren.render(plScene,camPl)}
 else{camSysUpdate(dt);ren.render(sysScene,camSys)}
 requestAnimationFrame(loop)}
