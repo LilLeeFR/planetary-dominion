@@ -346,7 +346,7 @@ app.post('/api/party/create', auth, async (req, res, next) => {
   } catch (error) {
     try { await client.query('ROLLBACK'); } catch (_) { /* ignore */ }
     next(error);
-  } finally { client.release(); }
+  } finally { if (client) client.release(); }
 });
 app.post('/api/party/join', auth, async (req, res, next) => {
   let client;
@@ -376,7 +376,7 @@ app.post('/api/party/join', auth, async (req, res, next) => {
   } catch (error) {
     try { await client.query('ROLLBACK'); } catch (_) { /* ignore */ }
     next(error);
-  } finally { client.release(); }
+  } finally { if (client) client.release(); }
 });
 app.get('/api/party/:code', auth, async (req, res, next) => {
   try {
@@ -407,7 +407,7 @@ app.post('/api/party/leave', auth, async (req, res, next) => {
   } catch (error) {
     try { await client.query('ROLLBACK'); } catch (_) { /* ignore */ }
     next(error);
-  } finally { client.release(); }
+  } finally { if (client) client.release(); }
 });
 
 server.on('upgrade', async (req, socket, head) => {
