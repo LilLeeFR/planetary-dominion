@@ -231,6 +231,30 @@ No account, multiplayer, backend, or server schema changes were made. Existing c
 
 Physical browser, iPad Safari, and Xbox hardware testing were not available in this environment. Do not claim those tests were performed.
 
+### Stage 45 — Wildlife and Ecosystem Persistence
+
+Merged into `main` and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/19
+- Feature branch: `stage-45-wildlife-ecosystem-persistence`
+- Main squash merge commit: `fd6168d0d2aa63ddba98165e2fc27f28f0dd8799`
+- Render deployment: `dep-dc89fkivcj2c73bnatjg` — `live`.
+- GitHub Actions pull-request validation run: `46982483325` — `success`; all existing checks and the new wildlife regression test passed.
+
+Implemented:
+- Replaced the shared generic animal model with role- and species-specific silhouettes: varied body proportions, head shapes, limb counts, wings, armor/shells, horns, antennae, tails, and mineral/bioluminescent crests.
+- Added state-driven body, head, tail, limb, and wing animations for roaming, feeding, resting, hunting, fleeing, and watching.
+- Extended predator targeting to include small and flying prey as well as herbivores. Existing player-proximity flee/watch reactions remain active.
+- Persisted individual animal position, home and target positions, behavior state/timer, movement phase/seed, speed, yaw, hunger, and energy in the existing per-planet ecosystem record.
+- Added bounded, versioned wildlife state (maximum 256 individual records per planet).
+- Integrated animals with the spherical terrain chunk lifecycle. Animals outside loaded chunks are snapshotted and removed from the active scene; revisiting a loaded chunk restores their previous state without duplicates.
+- Defeated animal records are removed so they cannot reappear from stale snapshots; species with zero population are not restored.
+- Preserved existing species IDs, biome catalogs, discoveries, biological scans, remains, samples, and old ecosystem saves. No backend schema or multiplayer changes were made.
+
+Automated Stage 45 regression coverage checks game-script parsing, legacy/default state normalization, state bounds, duplicate/cap behavior, chunk-coordinate boundaries, streamed unload/reload hooks, animation integration, and predator prey roles. The complete pre-existing validation suite also passed.
+
+Physical browser visual testing and real iPad Safari/Xbox hardware testing were not available. Do not claim those tests were performed.
+
 ## Remaining stage roadmap
 
 - **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
@@ -241,7 +265,7 @@ Physical browser, iPad Safari, and Xbox hardware testing were not available in t
 - **Stage 42 — Exit Restrictions:** after deployment, no instant exit or zoom escape. The player must physically reach and interact with a valid discovered return point (landed ship, owned mine/habitat/approved building, or discovered waystone), hold the interaction, then save and return to planetary view.
 - **Stage 43 — Movement and Control Repair:** polished first-person walking/running/jumping/look, gravity, collision, slopes, animations, sounds, touch controls, keyboard/mouse, and Xbox controls.
 - **Stage 44 — Terrain and Chunk Persistence:** finite continuous spherical worlds, longitude wrap, poles, deterministic chunks, varied planet-specific biomes, chunk loading/unloading, and persistence of important world data.
-- **Stage 45 — Wildlife and Ecosystem Persistence:** distinct species and animations, food chains, predator/prey behavior, wildlife persistence through chunk unload, and believable reactions.
+- **Stage 45 — Wildlife and Ecosystem Persistence:** COMPLETE. Species-specific anatomy and animation, predator/prey food webs, player reactions, bounded per-planet individual state, and wildlife unload/reload persistence integrated with spherical chunks.
 - **Stage 46 — Vehicle Physics and Persistence:** real steering, acceleration, braking, suspension, wheel rotation or hover behavior, collision, entry/exit, sounds, headlights, damage, cargo, and parked-state persistence without duplicates.
 - **Stage 47 — Points of Interest:** distinct waystones and varied POIs (alien monuments, research facilities, crashed ships, geological landmarks, outposts, etc.), discovery fog, external container searches, and saved rewards.
 - **Stage 48 — Biological Research:** animal-only scanner, scan discovery, defeat/approach/collect physical biological sample, research completion and Research Point rewards, permanent species gallery, and anti-repeat reward safeguards.
@@ -279,4 +303,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–44 are merged; Stage 44's main merge is `39031a224ae5353340151d5bed96e65df73cf8ef` and its Render deployment was confirmed Live. The next stage is Stage 45 — Wildlife and Ecosystem Persistence. Before starting it, verify the current main commit and Render status. Wait for the user's exact `CONTINUE` before coding Stage 45, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–45 are merged; Stage 45's main squash merge is `fd6168d0d2aa63ddba98165e2fc27f28f0dd8799` and Render deployment `dep-dc89fkivcj2c73bnatjg` was confirmed Live. The next stage is Stage 46 — Vehicle Physics and Persistence. Before starting it, verify the current main commit and Render status. Wait for the user's exact `CONTINUE` before coding Stage 46, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
