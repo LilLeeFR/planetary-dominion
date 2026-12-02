@@ -58,6 +58,7 @@ for (const required of ["S.vehicleGarage.unlocked", "Number(prior.version||0)<1"
   if (!html.includes(required)) throw new Error("Missing Garage save, migration, purchase, or spawn safeguard: " + required);
 }
 if (html.includes('["PLANETARY VEHICLES","vehicles"')) throw new Error("Legacy vehicle technology purchases must not remain visible alongside Garage prices");
+if (html.includes(String.fromCharCode(92) + "n.ld-vehicle-visual")) throw new Error("Vehicle Garage stylesheet contains an escaped newline instead of a CSS line break");
 if (!html.includes("pendingVehiclePurchase={id,cost}") || !html.includes("loadoutCompleteVehiclePurchase(true)")) {
   throw new Error("Vehicle purchase confirmation flow is incomplete");
 }
