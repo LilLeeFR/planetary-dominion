@@ -1854,7 +1854,7 @@ const EXPLORATION_UPGRADES={
 // Stage 20: equipment-panel pause is strictly local to Solo Play Against AI.
 let equipmentPauseActive=false;
 function equipmentSimulationPaused(){return !!(equipmentPauseActive&&S?.gameMode==="solo"&&!MP.role)}
-function closeInfoPanel(){pan.style.display="none";pan.classList.remove("start-select");if(explorationLoadoutOpen&&view==="pl"&&curP)pdg=curP.r*3.4;explorationLoadoutOpen=false;equipmentPauseActive=false;FP.scan&&(FP.scan.active=false);}
+function closeInfoPanel(){pan.style.display="none";if(explorationLoadoutOpen){pan.classList.remove("start-select");if(view==="pl"&&curP)pdg=curP.r*3.4;}explorationLoadoutOpen=false;equipmentPauseActive=false;FP.scan&&(FP.scan.active=false);}
 function ensureExplorationUpgrades(){if(!S)return;S.explorationUpgrades=S.explorationUpgrades||{};for(const id of Object.keys(EXPLORATION_UPGRADES))S.explorationUpgrades[id]=Math.max(0,Math.min(EXPLORATION_UPGRADES[id].max,Number(S.explorationUpgrades[id]||0)))}
 function explorationUpgradeLevel(id){ensureExplorationUpgrades();return Number(S?.explorationUpgrades?.[id]||0)}
 function explorationUpgradeCost(id){const d=EXPLORATION_UPGRADES[id];return d?d.base*(explorationUpgradeLevel(id)+1):Infinity}
@@ -1987,7 +1987,7 @@ function saveInputPrefs(){try{localStorage.setItem(INPUT_PREF_KEY,JSON.stringify
 function setInputPref(key,value){if(!(key in INPUT_PREF_DEFAULTS))return;const v=Number(value);if(!Number.isFinite(v))return;INPUT_PREFS[key]=Math.max(key==="deadzone"?.08:.45,Math.min(key==="deadzone"?.32:2.0,v));saveInputPrefs();}
 function resetInputPrefs(){INPUT_PREFS={...INPUT_PREF_DEFAULTS};saveInputPrefs();controlsPanel("touch")}
 
-function zoom(f){if(view=="fp"||explorationLoadoutOpen)return;if(view=="sys"){const min=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12;SC.dd=Math.min(Math.max(1600,solarFrameDistance()*1.5),Math.max(min,SC.dd*f))}else if(view==="pl"&&curP){pdg=Math.min(curP.r*6,Math.max(curP.r*1.24,pdg*f))}}
+function zoom(f){if(view=="fp"||explorationLoadoutOpen||pan.style.display==="block")return;if(view=="sys"){const min=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12;SC.dd=Math.min(Math.max(1600,solarFrameDistance()*1.5),Math.max(min,SC.dd*f))}else if(view==="pl"&&curP){pdg=Math.min(curP.r*6,Math.max(curP.r*1.24,pdg*f))}}
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("pointerdown",e=>{if(view==="fp"&&e.pointerType==="mouse"&&e.button===0)firePlanetWeapon();pt.set(e.pointerId,[e.clientX,e.clientY]);moved=0;btnDown=e.button;try{cv.setPointerCapture(e.pointerId)}catch(err){}if(view==="fp"&&e.pointerType==="mouse"&&cv.requestPointerLock&&!touchGPU){try{cv.requestPointerLock()}catch(err){}}});
 cv.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId)||!world||trans||menuOpen)return;const o=pt.get(e.pointerId);
