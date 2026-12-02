@@ -2096,7 +2096,7 @@ function deploymentLocationCatalog(){
  if(S.ship&&S.ship.location===p.id&&!S.ship.transit)add({id:"pioneer-return-"+p.id,type:"ship",name:"Landed Pioneer",description:"Your landed spaceship. A reliable, established deployment and return point.",x:0,z:9,spawnX:0,spawnZ:17.5,icon:"✦"});
  for(const m of records){if(!m||!m.id)continue;
   if(m.type==="waystone"&&knownWaystones.has(m.id))add({id:m.id,type:"waystone",name:m.name||"Planetary Waystone",description:"A waystone you have already discovered and activated on this planet.",x:m.x,z:m.z,spawnX:Number(m.x)+8.2,spawnZ:Number(m.z)+7.6,icon:"◇"});
-  if(m.type==="poi"&&(m.deploymentApproved===true||m.deploymentPoint===true))add({id:m.id,type:"poi",name:m.name||"Discovered landing site",description:"An approved point of interest recorded in your planetary survey.",x:m.x,z:m.z,spawnX:Number(m.x)+3.2,spawnZ:Number(m.z)+2.6,icon:"◎"});
+  if(m.type==="poi"&&(m.deploymentApproved===true||m.deploymentPoint===true))add({id:m.id,type:"poi",name:m.name||"Discovered landing site",description:"An approved point of interest recorded in your planetary survey.",x:m.x,z:m.z,spawnX:Number(m.x)+8.2,spawnZ:Number(m.z)+7.6,icon:"◎"});
  }
  return locations;
 }
