@@ -2076,7 +2076,7 @@ function fpVehiclePhysicsUpdate(v,dt,forward,steer){
  const hoverBob=def.hover?Math.sin(FP.clock*3.2+v.odometer*.04)*.1:0;
  v.mesh.position.set(FP.x,ground+(def.hover?1.72:1.12)+hoverBob,FP.z);
  v.mesh.rotation.set(def.hover?Math.sin(FP.clock*1.8)*.025:fpVehicleClamp((rearAvg-frontAvg)*.11,-.18,.18),FP.vehicleYaw,fpVehicleClamp((rightAvg-leftAvg)*.12,-.16,.16));
- if(!def.hover&&Math.abs(v.speed)>.2)v.record.odometer=(Number(v.record.odometer)||0)+moved;
+ if(Math.abs(v.speed)>.2)v.record.odometer=(Number(v.record.odometer)||0)+moved;
  v.x=FP.x;v.z=FP.z;v.yaw=FP.vehicleYaw;v.odometer=Number(v.record.odometer)||0;
  v.record.x=FP.x;v.record.z=FP.z;v.record.yaw=FP.vehicleYaw;v.record.speed=v.speed;
  v.engineTemperature=fpVehicleClamp((Number(v.engineTemperature)||20)+dt*(Math.abs(throttle)*.9+(braking ? .12 : 0)-.28),15,115);
