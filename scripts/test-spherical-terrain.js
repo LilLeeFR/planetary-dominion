@@ -35,7 +35,7 @@ function extractFunction(source, name) {
 const names = [
   "fpWrapLongitudeRadians", "fpNormalizeSphericalCoordinates",
   "fpSphericalDirection", "fpPoleTransformState", "fpSphericalChunkSeed",
-  "fpChunkStateEnsure", "fpChunkStateRemember", "fpChunkStateLimit"
+  "fpChunkStateEnsure", "fpChunkStateRemember", "fpChunkStateLimit", "fpDeduplicateChunkLandmarks"
 ];
 const code = names.map(name => extractFunction(html, name)).join("\n");
 const context = vm.createContext({ Math, Date, Error });
@@ -72,6 +72,28 @@ const seed2 = context.fpSphericalChunkSeed({ seed: 42 }, -7, 13);
 const seed3 = context.fpSphericalChunkSeed({ seed: 42 }, -7, 14);
 assert(seed1 === seed2 && seed1 !== seed3, "Chunk decoration seeds must be deterministic and spatially distinct");
 
+const removedNodes = [];
+function fakeLandmark(id) {
+  const ref = { id };
+  const node = {
+    userData: { poiRef: ref },
+    geometry: { dispose() {} },
+    material: { dispose() {} },
+    parent: { remove(child) { removedNodes.push(child); } },
+    traverse(callback) { callback(this); }
+  };
+  return { ref, node };
+}
+const firstLandmark = fakeLandmark("shared-waystone");
+const duplicateLandmark = fakeLandmark("shared-waystone");
+const fakeChunks = new Map([
+  ["0,0", { traverse(callback) { callback(firstLandmark.node); } }],
+  ["1,0", { traverse(callback) { callback(duplicateLandmark.node); } }]
+]);
+const activeObjects = [firstLandmark.ref, duplicateLandmark.ref];
+assert(context.fpDeduplicateChunkLandmarks(fakeChunks, activeObjects) === 1, "Overlapping spherical chunks must remove duplicate active landmarks");
+assert(activeObjects.length === 1 && activeObjects[0] === firstLandmark.ref && removedNodes[0] === duplicateLandmark.node, "Landmark deduplication must retain one canonical active object and dispose its duplicate");
+
 const explore = {};
 let state = context.fpChunkStateEnsure(explore, "planet:-2,4", seed1, 100);
 assert(state.visits === 1 && state.seed === seed1 && state.version === 1, "First chunk visit must create a versioned persistent record");
@@ -88,6 +110,7 @@ assert(explore.chunkStates["planet:-2,4"] && explore.chunkStates["planet:1,0"], 
 
 assert(/fpBuildTerrainChunk=function\(p,cx,cz\)[\s\S]*?fpSphericalChunkSeed\(p,cx,cz\)/.test(html), "Spherical terrain chunks must use stable seeded decoration");
 assert(/fpEnsureChunksStage43=fpEnsureChunks/.test(html) && /fpChunkStateSync\(\)/.test(html), "Chunk load/unload lifecycle must synchronize persistent chunk state");
+assert(/fpDeduplicateChunkLandmarks\(FP\.chunks,FP\.objects\)/.test(html), "Overlapping spherical chunk windows must not duplicate active landmarks");
 assert(/surfaceVersion=2/.test(html) && /chunkStateVersion=1/.test(html), "Spherical terrain persistence version must be written without discarding legacy save fields");
 assert(/fpGlobeCoordinates\(x,z,p\)[\s\S]*?fpNormalizeSphericalCoordinates\(x,z,fpGlobeRadius\(p\)\)/.test(html), "Live globe projection must use the tested coordinate normalization");
 
