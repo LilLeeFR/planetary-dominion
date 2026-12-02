@@ -69,6 +69,8 @@ assert.equal(Object.values(legacy.cargo).reduce((a, b) => a + b, 0), 42, "legacy
 assert.equal(legacy.lights, true, "legacy vehicles receive headlights enabled by default");
 assert.equal(legacy.odometer, 0);
 assert.equal(legacy.disabled, false);
+assert.equal(legacy.damage, 50, "legacy damage is derived from remaining integrity");
+assert.equal(legacy.engineTemperature, 20, "legacy vehicle receives a safe engine temperature default");
 
 const wreck = { type: "buggy", health: 0, maxHealth: 95, cargo: { iron: 9 } };
 context.fpVehicleNormalizeRecord(wreck);
