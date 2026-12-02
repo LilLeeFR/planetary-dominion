@@ -2840,19 +2840,17 @@ fpDrawMap=function(){
 // STAGE 44 — spherical chunk-state persistence and safe pole traversal.
 function fpChunkStateKey(p,cx,cz){return String(p?.id??"planet")+":"+cx+","+cz}
 function fpDeduplicateChunkLandmarks(chunks,objects){
- const seen=new Set();let removed=0;
- for(const group of chunks?.values?.()||[]){
-  group.traverse(node=>{
-   const ref=node.userData?.poiRef;if(!ref?.id)return;
-   if(seen.has(ref.id)){
-    const index=objects.indexOf(ref);if(index>=0)objects.splice(index,1);
-    if(node.parent)node.parent.remove(node);
-    node.traverse(child=>{if(child.geometry)child.geometry.dispose();if(child.material){if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material.dispose()}});
-    removed++;
-   }else seen.add(ref.id);
-  });
+ const seen=new Set(),duplicates=[];
+ for(const group of chunks?.values?.()||[])group.traverse(node=>{
+  const ref=node.userData?.poiRef;if(!ref?.id)return;
+  if(seen.has(ref.id))duplicates.push({node,ref});else seen.add(ref.id);
+ });
+ for(const item of duplicates){
+  const {node,ref}=item,index=objects.indexOf(ref);if(index>=0)objects.splice(index,1);
+  if(node.parent)node.parent.remove(node);
+  node.traverse(child=>{if(child.geometry)child.geometry.dispose();if(child.material){if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material.dispose()}});
  }
- return removed;
+ return duplicates.length;
 }
 function fpChunkStateSync(){
  if(!FP.explore||!FP.chunks||!curP)return;
