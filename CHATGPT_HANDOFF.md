@@ -312,6 +312,8 @@ Merged into `main`, validated by GitHub Actions, and confirmed Live on Render.
 - Feature branch: `stage-48-biological-research-validation`
 - Handoff package branch: `stage-48-handoff-package`
 - Main squash merge commit: `01b4747cbf54cb46ef024a12a74a3d04d169bc76`
+- Handoff guide pull request: https://github.com/LilLeeFR/planetary-dominion/pull/27
+- Handoff guide merge commit: `0fec9fde19cb2fdee5acca687d0705a41a885c9e`
 - GitHub Actions PR validation run: `46996313207` (run #88) — `success`; every job step passed, including the new biological research suite and all previous regression suites.
 - Render deployment: `dep-dc8ankou01pc73eebkgg` — `live`.
 
@@ -369,7 +371,7 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. The current main merge commit is `01b4747cbf54cb46ef024a12a74a3d04d169bc76`. Stages 34–48 are merged; Stage 48's pull request is https://github.com/LilLeeFR/planetary-dominion/pull/26 and its Render deployment `dep-dc8ankou01pc73eebkgg` is confirmed Live. The complete Stage 48 repository snapshot and this guide are on `stage-48-handoff-package`.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. The current main HEAD is `0fec9fde19cb2fdee5acca687d0705a41a885c9e`; the Stage 48 gameplay merge commit is `01b4747cbf54cb46ef024a12a74a3d04d169bc76` and the handoff guide merge commit is `0fec9fde19cb2fdee5acca687d0705a41a885c9e`. Stages 34–48 are merged; Stage 48's pull request is https://github.com/LilLeeFR/planetary-dominion/pull/26 and its Render deployment `dep-dc8ankou01pc73eebkgg` is confirmed Live. The complete Stage 48 repository snapshot and this guide are on `stage-48-handoff-package`.
 
 The next stage is **Stage 49 — Solar System and Travel**. Before coding, inspect the actual current implementation of solar-system rendering, planet selection, Pioneer ship position, travel routes/timing, arrival state, camera transitions, and exploration deployment gates. Preserve the existing game and saves. Do not treat planet selection as arrival. Do not allow zoom to bypass travel. Build tests for route state, travel time, arrival validation, correct landing, and integration with the existing preparation/deployment flow. Keep AI warfare solo-only.
 
