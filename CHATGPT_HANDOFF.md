@@ -9,8 +9,8 @@ This file is included so another ChatGPT conversation can continue the existing 
 - Render game: https://planetary-dominion.onrender.com
 - Render dashboard: https://dashboard.render.com/web/srv-dc7mj3navr4c73d96000
 - Render deploys automatically from GitHub `main` on new commits.
-- Stage 34 merge commit: `66df11805711584ad5c9baa351ccd1af960d6056`
-- Stage 34 pull request: https://github.com/LilLeeFR/planetary-dominion/pull/2
+- Stage 34 main merge commit: `66df11805711584ad5c9baa351ccd1af960d6056`\n- Stage 34 preservation-polish commit: `0ce9ba9d19aacce5be7a327d3daef73d80ccb783`
+- Stage 34 pull request: https://github.com/LilLeeFR/planetary-dominion/pull/2\n- Stage 34 preservation-polish pull request: https://github.com/LilLeeFR/planetary-dominion/pull/3
 
 ## Important development rules
 
