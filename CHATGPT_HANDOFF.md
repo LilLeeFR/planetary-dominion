@@ -120,7 +120,84 @@ Validation:
 - Isolated tests verified all 13 unique weapon vector previews, affordability states, technology gating, explicit confirmation, exact point deduction, correct slot equip, duplicate protection, cancel/no-charge, insufficient balance, balance recheck at confirmation, and legacy-save migration.
 - Physical browser, iPad Safari, and Xbox controller testing are not available in this environment.
 
-Next stage: Stage 38 — Weapon Modifications.
+Stage 38 was subsequently completed and merged; see the Stage 38 status below.
+
+### Stage 38 — Weapon Modifications
+
+Merged into `main` and deployed to Render at the time of release.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/7
+- Feature branch: `stage-38-weapon-modifications-v2`
+- Merge commit: `4cd22d95c74618ab57471d26ef95bb0f3f741973`
+- Render deployment at release: `dep-dc880hetlv9c7385ddd0`
+- Follow-up validation/hardening PR: https://github.com/LilLeeFR/planetary-dominion/pull/8 (merge `c02ea2f36011b77c06859dbba13ae7b3b78cce76`).
+
+Implemented 12 compatible attachments across the 13-weapon catalog, per-weapon saved configurations, confirmation and exact one-time Research Point charging, duplicate/balance protections, real weapon stat/projectile/recoil/thermal effects, and visible first-person attachment geometry. Existing legacy attachment IDs and save compatibility were retained.
+
+The historical Stage 38 handoff package is available on `stage-38-handoff-package`; it is a snapshot of Stage 38, not the current main branch.
+
+### Stage 39 — Vehicle Garage
+
+Merged into `main` and deployed to Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/9
+- Merge commit: `9026398bbe48a37c0cd318f1efa749df8c62992c`
+- Render deployment at release: `dep-dc889a60tbcc73f6jr10`
+- Follow-up Garage stylesheet fixes: commits `657b208862ecf6c575e3c478b782602e7b0a8db2` and `b1565bcfb218893b2dd221229b0076c316407ebd`.
+
+Implemented four distinct vehicles, individual permanent Research Point unlocks, purchase confirmation/cancellation, balance revalidation, duplicate protection, saved ownership and selection, legacy vehicle migration, and deployment of the selected owned vehicle through the existing field-vehicle system.
+
+### Stage 40 — Full-Screen Deployment Map
+
+Merged into `main` and deployed to Render.
+
+- Main pull request: https://github.com/LilLeeFR/planetary-dominion/pull/10
+- Main merge commit: `9ef2a828e0b889ee0fb20596aa1294e5f3312b3a`
+- Safe-spawn hotfix PR: https://github.com/LilLeeFR/planetary-dominion/pull/11
+- Hotfix merge commit: `691d6083217703b0c3ad25eca362f4b39c02a826`
+- Render deployments at release: `dep-dc88e34ipgvc73ab8rn0` and `dep-dc88evkipgvc73abajcg`.
+
+Implemented a full-screen destination selector, discovered/approved destination filtering, destination details, safe spawn offsets, cancellation/back behavior, explicit confirmation and revalidation, plus mouse/touch/controller navigation. Hidden waystones and unapproved POIs are filtered.
+
+### Stage 41 — Complete Exploration Deployment
+
+Merged into `main` and deployed to Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/13
+- Merge commit: `244fdfe4ac9465346431f4f6e1da1687bd182939`
+- Render deployment at release: `dep-dc88obutlv9c7386qo10`.
+
+Returning players restore their saved exploration position and camera orientation by default; first deployment prefers the owned City Center. Active weapon slot, selected weapons, modifications, selected owned Garage vehicle, discoveries, claimed POIs, biological progress, survival state, and parked vehicle record are persisted. Existing v13 save structure and legacy defaults are preserved.
+
+### Stage 42 — Physical Exploration Exit Restrictions
+
+Merged into `main` and currently deployed to Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/14
+- Merge commit: `51f2a64e1d065b5a12da1d817031180a25de1a62`
+- Current Render deployment: `dep-dc88srou01pc73ebcrpg` — `live`.
+
+Players must physically reach a valid landed Pioneer, discovered/activated waystone, or eligible owned facility and hold the interaction for 1.5 seconds. Release, movement away, target changes, focus loss, and controller disconnect cancel the hold. Remote return via Escape, Tab, controller B, menu, or toolbar is blocked. Exploration state is saved before returning.
+
+### Stage 43 — First-Person Movement and Control Repair
+
+Implementation is on feature branch `stage-43-movement-controls`, pull request #15; not yet merged at the time this guide revision was prepared.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/15
+- Current reviewed feature head: `4ad0dde6d574dad22f02013f582dce58da0b62a8`.
+
+Changes:
+- Improved on-foot acceleration and deceleration for walking and sprinting.
+- Added multi-pass collision resolution against buildings, waystones, the landed Pioneer, and parked vehicles, with velocity sliding along collision normals.
+- Replaced the old near-zero-vertical-velocity jump condition (which could allow a jump near the apex) with a buffered grounded/coyote-time jump gate.
+- Added subtle movement camera bob and step/landing audio cues.
+- Prevented movement keys from scrolling the browser during first-person play.
+- Ensured touch sprint releases on pointer loss and controller disconnect clears held sprint/scan inputs.
+- Added `scripts/test-movement-controls.js` and wired it into GitHub Actions.
+
+GitHub Actions run `46976519219` passed all existing project checks and the new movement regression step on the prior PR head `f26c081e83dc7b711bde549c1456206540fed424`. The final tiny follow-up removed the obsolete legacy jump flag assignment; a fresh run for the latest head should be checked before merge.
+
+Physical browser, iPad Safari, and Xbox controller hardware testing remain unavailable in this environment. Do not claim those tests were performed.
 
 ## Remaining stage roadmap
 
@@ -170,4 +247,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch. Confirm Stage 36's merge and current Render deployment before making changes. Do not redo Stages 34–36. The next task is Stage 37 — Weapons and Research Point Unlocks. Wait for the user's exact `CONTINUE` before coding Stage 37, and apply the stage-completion rules above.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–42 are already merged. Finish and verify Stage 43 PR #15 before calling it complete; do not assume the PR is merged just because the feature branch exists. After Stage 43 is merged and Render is confirmed Live, update the stage status, create and verify a complete project ZIP plus continuation guide, then stop and wait for the user's exact `CONTINUE`. The next stage after Stage 43 is Stage 44 — Spherical Terrain and Chunk Persistence.
