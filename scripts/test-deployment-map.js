@@ -101,7 +101,7 @@ const say=()=>{},renderDeploymentMap=()=>{renderCalls++},enterFirstPerson=()=>{d
   extractFunction(html,"deployExplorationFromLoadout"),
   extractFunction(html,"closeDeploymentMap"),
   extractFunction(html,"confirmDeploymentLocation")
-].join("\\n"),context);
+].join("\n"),context);
 vm.runInContext("deployExplorationFromLoadout()",context);
 assert(vm.runInContext("deploymentMapOpen",context),"Deploy click must open the full-screen map.");
 assert(vm.runInContext("deploymentCalls===0",context),"Opening the map must not start first-person exploration.");
