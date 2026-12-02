@@ -22,7 +22,13 @@ This file is included so another ChatGPT conversation can continue the existing 
 - Stage 39 CSS formatting hotfix commit: `657b208862ecf6c575e3c478b782602e7b0a8db2`.
 - Stage 39 validation hardening commit: `b1565bcfb218893b2dd221229b0076c316407ebd`.
 - Stage 39 GitHub Actions validation: run #14 — all steps passed.
-- Stage 39 Render deployment: `dep-dc889irm3g5s73bqls50` — `live` (latest main commit `b1565bcfb218893b2dd221229b0076c316407ebd`).
+- Stage 39 Render deployment: `dep-dc889irm3g5s73bqls50` — `live` (historical Stage 39 deployment).
+- Stage 40 deployment-map PR #10: https://github.com/LilLeeFR/planetary-dominion/pull/10
+- Stage 40 merge commit: `9ef2a828e0b889ee0fb20596aa1294e5f3312b3a`.
+- Stage 40 spawn-safety hotfix PR #11: https://github.com/LilLeeFR/planetary-dominion/pull/11
+- Stage 40 spawn-safety merge commit: `691d6083217703b0c3ad25eca362f4b39c02a826`.
+- Stage 40 GitHub Actions run #25: all steps passed on latest `main`.
+- Stage 40 Render deployment: `dep-dc88evkipgvc73abajcg` — `live` (latest main commit `691d6083217703b0c3ad25eca362f4b39c02a826`).
 
 ## Important development rules
 
@@ -220,6 +226,7 @@ Implemented:
 Validation:
 - Run #21 passed game JavaScript/catalog validation, vehicle Garage purchase/save migration tests, deployment-map filtering/confirmation tests, and backend syntax validation.
 - Run #23 passed the same checks plus safe spawn-distance and deployment lifecycle tests.
+- Run #25 passed on the latest `main` commit after merge, confirming the complete repository validation workflow.
 - Render build completed and deployment `dep-dc88evkipgvc73abajcg` is confirmed `live` for the latest main commit.
 - Physical browser visual testing and physical iPad Safari/Xbox controller testing were not available in this environment; do not claim those were performed.
 
