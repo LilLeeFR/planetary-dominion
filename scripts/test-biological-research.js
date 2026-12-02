@@ -24,7 +24,7 @@ const context=vm.createContext({
  fpSavePosition(){},fpUpdateBioMissions(){},save(){},hud(){},say(){},uiTone(){},cfg:{audio:false},
  PT:{grass:{n:"Grassland"}},curP:{id:1,name:"Test Planet",type:"grass"}
 });
-const names=["fpBioResearchRecordNormalize","fpBioRecords","fpBioMissionStore","fpBioUniqueDiscoveredSpecies","fpBioMigrateLegacyMissionClaims","fpBioMissionCatalog","fpBioMissionStatus","fpBioSampleEligibility","fpCollectBiologicalSample"];
+const names=["fpBioResearchRecordNormalize","fpBioRecords","fpBioMissionStore","fpBioUniqueDiscoveredSpecies","fpBioMigrateLegacyMissionClaims","fpBioMissionCatalog","fpBioMissionStatus","fpBioSampleEligibility","fpCollectBiologicalSample","fpUpdateBioMissions"];
 vm.runInContext(names.map(extractFunction).join("\n"),context);
 context.S={
  bioResearch:[],bioResearchPoints:0,
@@ -59,7 +59,10 @@ const corpse={id:"corpse-1",species:"grazer",sampled:false,record:{...remains}};
 assert.equal(context.fpBioSampleEligibility(corpse).ok,true,"only scanned, live, unsampled remains are eligible");
 context.fpCollectBiologicalSample(corpse);
 assert.equal(context.S.bioResearch.length,1);
-assert.equal(context.S.bioResearchPoints,25,"common biological sample awards its one-time research points");
+assert.equal(context.S.bioResearchPoints,102,"sample and eligible legacy mission rewards are credited exactly once");
+const pointsAfterMissionCompletion=context.S.bioResearchPoints;
+context.fpUpdateBioMissions();
+assert.equal(context.S.bioResearchPoints,pointsAfterMissionCompletion,"reopening/updating missions cannot pay claimed rewards twice");
 assert.equal(context.S.bioResearch[0].planetId,1);
 assert.equal(context.FP.explore.remains[0].sampled,true,"sampled state persists to the saved remains record");
 assert.equal(context.fpBioSampleEligibility(corpse).ok,false,"the same remains cannot be sampled twice");
