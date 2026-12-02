@@ -1659,33 +1659,79 @@ function fpCreatureModel(sp){const g=new T.Group(),m=new T.MeshLambertMaterial({
 function fpSpawnCreatures(p){FP.creatures=[];FP.ecosystem=fpEcosystem(p);const q=rng((p.seed^0x7A11A)>>>0);for(const entry of FP.ecosystem.species){const sp=fpSpeciesDef(entry.id);if(!sp||entry.population<=0)continue;const count=sp.role==='rare'?1:Math.min(sp.role==='small'?3:2,Math.max(1,Math.ceil(entry.population/12)));for(let i=0;i<count;i++){let x,z,h,tries=0;do{x=(q()-.5)*118;z=(q()-.5)*118;h=fpHeight(x,z,p);tries++}while((h<FP.waterY+.3||Math.hypot(x,z)<9)&&tries<40);const model=fpCreatureModel(sp),g=model.g;g.position.set(x,h,z);fpGrp.add(g);const c={id:sp.id+'-'+i,species:sp.id,role:sp.role,x,z,targetX:x+(q()-.5)*18,targetZ:z+(q()-.5)*18,state:'roaming',stateTime:2+q()*8,mesh:g,legs:model.legs,wings:model.wings,phase:q()*6.28,seed:q()*1000,speed:sp.speed,homeX:x,homeZ:z};FP.creatures.push(c);c.object={x,z,r:2.4,type:'creature',creature:c,mesh:g};FP.objects.push(c.object)}}}
 function fpDiscoverCreature(c){const e=FP.ecosystem?.species.find(x=>x.id===c.species),sp=fpSpeciesDef(c.species);if(!e||!sp)return null;const first=!e.discovered;e.discovered=true;e.firstSeen=e.firstSeen||Date.now();e.sightings=(e.sightings||0)+1;if(first){say('New species discovered: '+sp.name);const obj=FP.objects.find(o=>o.type==='creature'&&o.creature===c);if(obj)fpMapRecordLocation(obj);fpSavePosition();save()}fpUpdateBioMissions();return sp}
 function fpBioEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function fpBioRecords(){S.bioResearch=Array.isArray(S.bioResearch)?S.bioResearch:[];S.bioResearchPoints=Math.max(0,Number(S.bioResearchPoints)||0);return S.bioResearch}
+const FP_BIO_RESEARCH_VERSION=2;
+function fpBioResearchRecordNormalize(record){
+ if(!record||typeof record!=="object"||!record.species)return null;
+ const species=String(record.species).trim();if(!species||!fpSpeciesDef(species))return null;
+ const points=Math.max(0,Math.min(10000,Math.round(Number(record.researchPoints)||0)));
+ const collected=Number(record.sampleCollectedAt)||Date.now();
+ return {...record,species,researchPoints:points,sampleCollectedAt:collected};
+}
+function fpBioRecords(){
+ if(!S)return [];
+ const raw=Array.isArray(S.bioResearch)?S.bioResearch:[],seen=new Set(),records=[];
+ for(const item of raw){const record=fpBioResearchRecordNormalize(item);if(!record||seen.has(record.species))continue;seen.add(record.species);records.push(record)}
+ S.bioResearch=records;S.bioResearchVersion=FP_BIO_RESEARCH_VERSION;
+ S.bioResearchPoints=Math.max(0,Math.min(100000000,Number(S.bioResearchPoints)||0));
+ return S.bioResearch;
+}
 function fpBioMissionStore(){S.bioMissions=S.bioMissions&&typeof S.bioMissions==='object'?S.bioMissions:{};return S.bioMissions}
+function fpBioUniqueDiscoveredSpecies(){
+ const found=new Map(),planets=new Map((world?.planets||[]).map(p=>[String(p.id),p]));
+ for(const [planetId,eco] of Object.entries(S?.ecosystems||{})){
+  for(const entry of eco?.species||[]){
+   if(!entry?.discovered||found.has(entry.id))continue;
+   const sp=fpSpeciesDef(entry.id),planet=planets.get(String(planetId));
+   if(sp)found.set(sp.id,{sp,planetId,planetName:planet?.name||'Unknown planet',firstSeen:entry.firstSeen||null,sightings:entry.sightings||0});
+  }
+ }
+ for(const record of fpBioRecords()){
+  if(found.has(record.species))continue;
+  const sp=fpSpeciesDef(record.species);if(sp)found.set(sp.id,{sp,planetId:record.planetId,planetName:record.planetName||'Unknown planet',firstSeen:record.discoveryTime||null,sightings:0});
+ }
+ return found;
+}
+function fpBioMigrateLegacyMissionClaims(store,speciesIds){
+ for(const species of speciesIds){
+  const current='sample-'+species;
+  if(store[current]?.claimed)continue;
+  const legacy=Object.keys(store).filter(id=>id!==current&&id.startsWith('sample-')&&id.endsWith('-'+species));
+  const claimed=legacy.find(id=>store[id]?.claimed);
+  if(claimed)store[current]={...store[claimed],claimed:true,migratedFrom:claimed};
+ }
+ const galleryId='gallery-global-v2';
+ if(!store[galleryId]?.claimed){
+  const legacyGallery=Object.keys(store).find(id=>id.startsWith('gallery-')&&id!==galleryId&&store[id]?.claimed);
+  if(legacyGallery)store[galleryId]={...store[legacyGallery],claimed:true,migratedFrom:legacyGallery};
+ }
+}
 function fpBioMissionCatalog(){
- const missions=[],records=fpBioRecords(),done=new Set(records.map(r=>r.species));
+ const missions=[],store=fpBioMissionStore(),discoveredGlobal=fpBioUniqueDiscoveredSpecies(),records=fpBioRecords();
+ fpBioMigrateLegacyMissionClaims(store,[...discoveredGlobal.keys()]);
  for(const p of (world?.planets||[])){
   const eco=S.ecosystems?.[p.id];if(!eco||!Array.isArray(eco.species))continue;
-  const saved=S.exploration?.[p.id]||{},scanned=new Set(saved.scannedSpecies||[]),discovered=eco.species.filter(e=>e.discovered);
-  const undiscovered=eco.species.filter(e=>!e.discovered);
-  if(eco.species.length)missions.push({id:'discover-'+p.id,type:'discover',planetId:p.id,planetName:p.name,title:'Discover unknown wildlife',description:'Explore this planet and approach a previously undocumented animal species.',target:1,reward:15,progress:discovered.length?1:0,complete:discovered.length>0});
-  for(const e of discovered){const sp=fpSpeciesDef(e.id);if(!sp)continue;
-   missions.push({id:'scan-'+p.id+'-'+e.id,type:'scan',planetId:p.id,planetName:p.name,species:e.id,title:'Scan '+sp.name,description:'Use the field scanner on a living '+sp.name+'.',target:1,reward:12,progress:0,complete:false});
-   missions.push({id:'sample-'+p.id+'-'+e.id,type:'sample',planetId:p.id,planetName:p.name,species:e.id,title:'Collect a '+sp.name+' sample',description:'Scan an individual, defeat it, then collect a biological sample from its remains.',target:1,reward:20,progress:0,complete:false});
+  const discovered=eco.species.filter(e=>e.discovered&&fpSpeciesDef(e.id));
+  if(eco.species.length)missions.push({id:'discover-'+p.id,type:'discover',planetId:p.id,planetName:p.name,title:'Discover unknown wildlife',description:'Explore this planet and approach a previously undocumented animal species.',target:1,reward:15});
+  for(const e of discovered){
+   const sp=fpSpeciesDef(e.id);
+   missions.push({id:'scan-'+p.id+'-'+e.id,type:'scan',planetId:p.id,planetName:p.name,species:e.id,title:'Scan '+sp.name,description:'Use the field scanner on a living '+sp.name+'.',target:1,reward:12});
   }
   const rare=eco.species.find(e=>fpSpeciesDef(e.id)?.role==='rare');
-  if(rare)missions.push({id:'rare-'+p.id,type:'rare',planetId:p.id,planetName:p.name,title:'Locate rare wildlife',description:'Discover the rare species native to this planet.',target:1,reward:35,progress:0,complete:false});
-  const total=eco.species.length,completed=eco.species.filter(e=>done.has(e.id)).length;
-  if(total)missions.push({id:'gallery-'+p.id,type:'gallery',planetId:p.id,planetName:p.name,title:'Complete the '+p.name+' field gallery',description:'Complete biological research for every species recorded in this planet’s ecosystem.',target:total,reward:60,progress:completed,complete:completed>=total});
+  if(rare)missions.push({id:'rare-'+p.id,type:'rare',planetId:p.id,planetName:p.name,title:'Locate rare wildlife',description:'Discover the rare species native to this planet.',target:1,reward:35});
  }
+ for(const item of discoveredGlobal.values()){
+  missions.push({id:'sample-'+item.sp.id,type:'sample',planetId:item.planetId,planetName:item.planetName,species:item.sp.id,title:'Collect a '+item.sp.name+' sample',description:'Scan this individual animal, defeat it, then physically collect a biological sample from its remains. Species research is permanently recorded once.',target:1,reward:20});
+ }
+ if(discoveredGlobal.size)missions.push({id:'gallery-global-v2',type:'gallery',title:'Complete the exobiology field gallery',description:'Collect a physical biological sample from every discovered species. This permanent gallery milestone can only reward once.',target:discoveredGlobal.size,reward:60});
  return missions;
 }
 function fpBioMissionStatus(m){
- const records=fpBioRecords(),eco=S.ecosystems?.[m.planetId],saved=S.exploration?.[m.planetId]||{};let progress=0;
- if(m.type==='discover')progress=(eco?.species||[]).some(e=>e.discovered)?1:0;
+ const records=fpBioRecords(),saved=S.exploration?.[m.planetId]||{};let progress=0;
+ if(m.type==='discover')progress=(S.ecosystems?.[m.planetId]?.species||[]).some(e=>e.discovered)?1:0;
  else if(m.type==='scan')progress=(saved.scannedSpecies||[]).includes(m.species)?1:0;
  else if(m.type==='sample')progress=records.some(r=>r.species===m.species)?1:0;
- else if(m.type==='rare')progress=(eco?.species||[]).some(e=>fpSpeciesDef(e.id)?.role==='rare'&&e.discovered)?1:0;
- else if(m.type==='gallery')progress=(eco?.species||[]).filter(e=>records.some(r=>r.species===e.id)).length;
+ else if(m.type==='rare')progress=(S.ecosystems?.[m.planetId]?.species||[]).some(e=>fpSpeciesDef(e.id)?.role==='rare'&&e.discovered)?1:0;
+ else if(m.type==='gallery'){const discovered=fpBioUniqueDiscoveredSpecies();progress=[...discovered.keys()].filter(id=>records.some(r=>r.species===id)).length}
  return {progress,complete:progress>=m.target};
 }
 function fpUpdateBioMissions(){
@@ -1693,10 +1739,31 @@ function fpUpdateBioMissions(){
  for(const m of fpBioMissionCatalog()){
   const status=fpBioMissionStatus(m);let saved=store[m.id];
   if(!saved)saved=store[m.id]={claimed:false,completedAt:null};
-  if(status.complete&&!saved.claimed){saved.claimed=true;saved.completedAt=Date.now();S.bioResearchPoints=(Number(S.bioResearchPoints)||0)+m.reward;changed=true;say('Research objective complete: '+m.title+' · +'+m.reward+' biological research points');if(cfg.audio)uiTone(920,.12)}
+  if(status.complete&&!saved.claimed){saved.claimed=true;saved.completedAt=Date.now();saved.progress=status.progress;saved.target=m.target;S.bioResearchPoints=(Number(S.bioResearchPoints)||0)+m.reward;changed=true;say('Research objective complete: '+m.title+' · +'+m.reward+' biological research points');if(cfg.audio)uiTone(920,.12)}
   saved.progress=status.progress;saved.target=m.target;
  }
  if(changed){save();hud()}
+}
+function fpBioSampleEligibility(c){
+ if(!FP?.active)return {ok:false,reason:'Biological samples can only be collected during active planetary exploration'};
+ if(!c||!c.record||!c.id)return {ok:false,reason:'No valid biological remains are selected'};
+ const saved=FP.explore?.remains?.find(r=>String(r.id)===String(c.id));
+ if(!saved)return {ok:false,reason:'These remains are no longer available'};
+ if(Number(saved.expiresAt)<=Date.now())return {ok:false,reason:'These remains have degraded beyond recovery'};
+ if(c.sampled||saved.sampled||c.record.sampled)return {ok:false,reason:'This specimen has already been sampled'};
+ if(!(FP.explore?.scannedCreatures||[]).includes(c.record.creatureId))return {ok:false,reason:'Sample unavailable · scan this exact animal before collecting its biological sample'};
+ if(fpBioRecords().some(r=>r.species===c.species))return {ok:false,reason:'This species has already been biologically researched'};
+ if(!fpSpeciesDef(c.species))return {ok:false,reason:'Unknown remains · no usable species record'};
+ return {ok:true,record:saved};
+}
+function fpCollectBiologicalSample(c){
+ const eligibility=fpBioSampleEligibility(c);if(!eligibility.ok)return say(eligibility.reason);
+ const records=fpBioRecords(),sp=fpSpeciesDef(c.species),points=sp.role==='rare'?50:25;
+ const entry={species:c.species,name:sp.name,planetId:curP.id,planetName:curP.name,biome:PT[curP.type]?.n||curP.type,role:sp.role,description:sp.desc,sampleCollectedAt:Date.now(),researchPoints:points,discoveryTime:FP.ecosystem?.species.find(x=>x.id===c.species)?.firstSeen||null};
+ records.push(entry);S.bioResearchPoints=(Number(S.bioResearchPoints)||0)+points;
+ c.sampled=true;c.record.sampled=true;eligibility.record.sampled=true;
+ FP.explore.remains=FP.explore.remains.map(r=>String(r.id)===String(c.id)?{...r,sampled:true}:r);
+ fpSavePosition();fpUpdateBioMissions();save();hud();say('Biological sample secured: '+sp.name+' · +'+points+' biological research points');if(cfg.audio)uiTone(880,.2)
 }
 function fpSpeciesSilhouette(sp){const color="#"+Number(sp.color).toString(16).padStart(6,"0"),small=sp.role==="small",fly=sp.role==="flying",pred=sp.role==="predator",rare=sp.role==="rare",w=small?19:rare?31:pred?34:29,h=small?12:rare?19:pred?14:17,head=pred?88:80;let extras="";if(fly)extras+='<path d="M48 35 Q30 2 13 13 Q20 35 48 41 M58 35 Q83 1 107 14 Q95 37 59 42" fill="'+color+'" stroke="#d9efff" stroke-opacity=".55" stroke-width="2"/>';if(rare)extras+='<path d="M75 28 L70 10 L83 24 L91 8 L94 29" fill="'+color+'" stroke="#eaf7ff" stroke-width="2"/>';if(pred)extras+='<path d="M91 42 L109 48 L92 52Z" fill="#e9f4fa"/><path d="M95 46 l4 5 m5 -3 l3 4" stroke="#22303a" stroke-width="1.5"/>';if(!small&&!fly)extras+='<path d="M38 26 L30 11 L47 25 M58 24 L70 10 L68 29" fill="'+color+'" stroke="#d9efff" stroke-opacity=".45" stroke-width="2"/>';return '<svg viewBox="0 0 120 72" role="img" aria-label="'+fpBioEsc(sp.name)+' specimen illustration" style="width:86px;height:60px;background:#0a2031;border-radius:7px"><path d="M18 42 Q6 32 11 20 Q18 34 29 36" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round"/>'+extras+'<ellipse cx="55" cy="40" rx="'+w+'" ry="'+h+'" fill="'+color+'" stroke="#d9efff" stroke-opacity=".6" stroke-width="2"/><circle cx="'+head+'" cy="34" r="'+(small?7:10)+'" fill="'+color+'" stroke="#d9efff" stroke-opacity=".5"/><circle cx="'+(head+3)+'" cy="31" r="2.3" fill="#f4fbff"/><path d="M34 51 L29 66 M49 53 L47 66 M69 53 L73 66 M82 49 L91 63" stroke="'+color+'" stroke-width="'+(small?3:5)+'" stroke-linecap="round"/></svg>'}
 function fpBioGallery(){
