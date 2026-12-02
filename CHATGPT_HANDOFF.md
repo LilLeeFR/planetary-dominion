@@ -205,6 +205,32 @@ Preserved existing vehicle driving, weapons and modifications, map/discovery dat
 
 Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available in this environment. Do not claim those tests were performed.
 
+### Stage 44 — Spherical Terrain and Chunk Persistence
+
+Merged into `main` and deployed to Render; deployment is confirmed Live.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/17
+- Feature branch: `stage-44-spherical-terrain`
+- Main squash merge commit: `39031a224ae5353340151d5bed96e65df73cf8ef`
+- Render deployment: `dep-dc8952kipgvc73aci5og` — `live`.
+- GitHub Actions pull-request validation run: `46978509905` — `success`.
+- GitHub Actions main-branch validation run: `46978594904` — `success`.
+
+Implemented:
+- Centralized spherical coordinate normalization with a bounded longitude seam and repeated pole reflections.
+- Corrected pole-crossing chart transforms. Player chart position and tangent velocity, active surface-object positions, wildlife positions/targets/home positions, biological remains, discovered locations, and vehicle records are kept aligned as the chart representation reflects across either pole. Local tangent camera and object orientations are preserved.
+- Retained the existing true spherical terrain projection and deterministic planet-type-specific terrain sampling; chunk decoration now uses an explicit stable per-planet/chart-chunk seed.
+- Added per-planet persistent chunk records with terrain/chunk version, seed, chunk coordinates, biome, visit count/timestamps, and generated landmark IDs, spherical directions, and claim/discovery state.
+- Chunk state is synchronized with the existing exploration save record and survives terrain chunk unload/reload. Existing global discovery, claimed-cache, waystone, wildlife, remains, and parked-vehicle save fields are preserved.
+- Added active landmark de-duplication for overlapping spherical chunk windows, disposing duplicate scene geometry/materials safely.
+- Bounded saved chunk metadata to the 4,096 most recently visited chunk records per planet.
+
+Automated Stage 44 regression coverage checks longitude seam equivalence, north/south pole physical equivalence, repeated pole normalization, tangent velocity/orientation transforms, deterministic chunk seeds, persistent chunk and landmark state, revisit metadata, duplicate landmark removal, and bounded metadata retention. The complete existing validation suite also passed.
+
+No account, multiplayer, backend, or server schema changes were made. Existing chart-coordinate exploration saves remain supported; no destructive save migration was introduced.
+
+Physical browser, iPad Safari, and Xbox hardware testing were not available in this environment. Do not claim those tests were performed.
+
 ## Remaining stage roadmap
 
 - **Stage 37 — Weapons and Research Point Unlocks:** COMPLETE. Individual weapon research prices, affordability, technology gates, confirmation, persistent unlocks, auto-equip, duplicate protection, distinct vector weapon previews, and legacy-save migration. Uses existing Military Research Points only.
@@ -253,4 +279,4 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–43 are merged; Stage 43's current main merge is `c3df369be13a709391602b976feda9dff091ed1b`. The next stage is Stage 44 — Spherical Terrain and Chunk Persistence. Before starting it, verify the current main commit and Render status. Wait for the user's exact `CONTINUE` before coding Stage 44, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Stages 34–44 are merged; Stage 44's main merge is `39031a224ae5353340151d5bed96e65df73cf8ef` and its Render deployment was confirmed Live. The next stage is Stage 45 — Wildlife and Ecosystem Persistence. Before starting it, verify the current main commit and Render status. Wait for the user's exact `CONTINUE` before coding Stage 45, and apply the stage-completion, testing, packaging, and stop-after-each-stage rules above.
