@@ -101,7 +101,11 @@ Validation:
 
 ### Stage 37 — Weapons and Research Point Unlocks
 
-Implemented on branch `stage-37-weapon-research-unlocks`; all code-level and isolated behavior tests passed. Pull request and Render release remain.
+Merged into `main` and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/6
+- Merge commit: `55c749557f7eb61898224d24b7961cbaa2e4f757`
+- Render deployment: `dep-dc87mcmtlv9c7384pjkg` — `live`.
 
 Implemented:
 - Kept the existing 13-weapon catalog and the existing two free starter weapons (Pulse Carbine and Pulse Sidearm).
