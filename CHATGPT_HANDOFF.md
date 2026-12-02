@@ -368,7 +368,7 @@ Merged into `main`, validated by GitHub Actions, and deployed to the existing Re
 - Feature branch: `stage-50-ai-civilizations-warfare`
 - Main squash merge commit: `6f4ac4830c2bc1a25e6c765b020b2e2b4655ad8d`
 - GitHub Actions run #139 (`46998445467`) — `success`; all 17 workflow steps passed, including the Stage 50 AI suite and all previous game regression suites.
-- Render deployment for the Stage 50 gameplay merge: `dep-dc8auk8u01pc73eemc5g` — check current status before the next handoff; the deployment was observed building after merge.
+- Render deployment for the Stage 50 gameplay merge: `dep-dc8auk8u01pc73eemc5g` — `live`, verified after the build completed.
 
 Implemented:
 - Audited and retained the existing faction system: deterministic solo-world faction generation, AI colonies, resource economies, population growth, research, timed Pioneer travel, expansion, cargo shuttles, diplomacy, treaties, fleets, orbital battles, invasions, and victory goals.
@@ -423,7 +423,7 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Always inspect the actual current `main` HEAD before beginning new work. Stages 34–50 are merged. Stage 50 gameplay PR #32 is merged at `6f4ac4830c2bc1a25e6c765b020b2e2b4655ad8d`; GitHub Actions run #139 (`46998445467`) passed all 17 workflow steps. The Stage 50 Render deployment ID is `dep-dc8auk8u01pc73eemc5g`; verify its current status before relying on it. The complete Stage 50 repository snapshot and updated guide are on `stage-50-handoff-package`.
+Start by reading this handoff file and inspecting the current `main` branch, latest GitHub Actions checks, and Render deployment. Always inspect the actual current `main` HEAD before beginning new work. Stages 34–50 are merged. Stage 50 gameplay PR #32 is merged at `6f4ac4830c2bc1a25e6c765b020b2e2b4655ad8d`; GitHub Actions run #139 (`46998445467`) passed all 17 workflow steps. The Stage 50 Render deployment `dep-dc8auk8u01pc73eemc5g` is confirmed `live`. The complete Stage 50 repository snapshot and updated guide are on `stage-50-handoff-package`.
 
 The next stage is **Stage 51 — Final Integration**. Before coding, inspect the actual current `main` HEAD, latest checks, and Render deployment. Audit every existing system together: account/security, cloud/local saves and migrations, multiplayer/friends/parties/signaling, solar system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, AI solo-only warfare, and all input modes. Create end-to-end and regression tests, fix issues rather than papering them over, and verify performance/security boundaries. Do not claim physical browser/iPad/Xbox testing unless performed.
 
