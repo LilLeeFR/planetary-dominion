@@ -70,7 +70,7 @@ async function stopServer(){
   await page.locator('#menu button').filter({hasText:'Tutorial · Play Guided Round'}).click();
   await page.getByRole('button',{name:'Start Guided Tutorial Round'}).click();
   await page.waitForFunction(()=>document.querySelectorAll('#bar button').length>0,null,{timeout:30000});
-  assert.equal(await page.evaluate(()=>TUTORIAL_LESSONS.length),19,'guided tutorial exposes all sixteen lessons');
+  assert.equal(await page.evaluate(()=>TUTORIAL_LESSONS.length),19,'guided tutorial exposes all nineteen lessons');
   await page.locator('#bar button').filter({hasText:'Tutorial Guide'}).click();
   await page.getByText('Guided Tutorial · 1 / 16').waitFor();
   assert.equal(await page.locator('#pan button').filter({hasText:'Objective complete · Next lesson'}).isDisabled(),true,'tutorial cannot mark a lesson complete before its action is detected');
