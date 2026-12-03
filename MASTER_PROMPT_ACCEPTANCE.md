@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 69 main merge commit `d5d1200498e5717a8408e1bb4dd70ba1b26af983`.
+**Audit baseline:** Stage 70 main merge commit `0b23543de981e2d8b0afcc31da9770cd9697764c`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -75,11 +75,22 @@ Status: Merged and deployed.
 - The new first-person browser test exposed unsupported T.CapsuleGeometry calls in the landed Pioneer, avatar torso, and crashed-ship POI model. Replaced all with supported cylinder/sphere composite meshes and added a regression guard so first-person entry no longer fails on the shipped Three.js build.
 - Added scripts/test-player-avatar.js to construct the avatar with a Three.js test double and verify scene registration, movement synchronization, animation, and vehicle/exit visibility.
 - Refreshed index.html.html to match the complete current index.html byte-for-byte; scripts/test-html-delivery.js now enforces this downloadable standalone artifact stays synchronized.
-- Stage 70 is pending CI, merge, and Render deployment. Physical visual review is still required.
+- PR #63 merged as 0b23543de981e2d8b0afcc31da9770cd9697764c. CI run #471 (47143154392) passed game validation and PostgreSQL/browser integration; main run #472 (47143444836) passed both jobs. Render deployment dep-dc8ovkm7bikc73b95o60 confirmed Live.
+- Physical desktop/iPad visual review is still required.
+
+## Stage 71 — Visible planetary building construction activity
+
+- New buildings are now tracked as pending visual construction when created; existing buildings loaded from a save do not replay the effect.
+- Added a cyan holographic scaffold around each newly placed structure, four support pylons, a rotating assembly frame, and a moving construction drone.
+- The building model grows from a small assembly state to its final upgrade-aware scale over 2.4 seconds; the scaffold and drone are removed and their geometry/materials disposed at completion.
+- The visual animation follows the active simulation delta, so it pauses when the simulation is paused and resumes when live. Building production/unlock state remains immediate and unchanged; this is a visual construction sequence, not a new resource timer.
+- Added scripts/test-building-construction.js and CI registration. Pre-CI source/runtime checks verify pending-build tracking, scaffold creation, drone motion, scale interpolation, pause behavior, cleanup, and final scale.
+- Refreshed index.html.html after the code change; the existing HTML delivery test enforces exact parity with index.html.
+- Stage 71 is pending full CI, merge, and Render deployment.
 
 ## Stage and source-of-truth notes
 
-- Stages **34–69** are recorded complete. Stage 70 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
+- Stages **34–70** are recorded complete. Stage 71 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
 - Stages **1–33** are not individually documented in the current handoff. Do not infer their stage-by-stage status; inspect the source and original records if those historical stage numbers matter.
 - A feature listed as implemented above is not a claim of physical-device visual verification.
 - Stage 60 restores the authenticated signaling WebSocket after transient interruption. Stage 61 requests a replacement peer connection from the still-active host after a guest's WebRTC data channel closes. Stage 62 broadcasts multi-tab-aware online/offline party presence. Stage 63 introduced best-effort guest snapshot succession. Stage 67 adds a PostgreSQL-backed, party-row-serialized host claim so only one authenticated WebSocket tab can promote itself for a given party/game session; the claim expires after 12 seconds to permit retry if abandoned. The election still depends on online party presence in the current Render signaling process, does not recover unsynchronized host changes, and cannot elect a host when no eligible member is online. Stage 64 and Stage 67 run isolated PostgreSQL 16 integration coverage in CI; they do not test or alter the production Render database.
