@@ -1067,3 +1067,26 @@ These external checks are not simulated or marked complete by the new automated 
 - Audited all 30 master-prompt requirement sections and confirmed each section has an explicit status.
 - Strengthened `scripts/test-final-acceptance-audit.js` to assert that Requirement 29 explicitly requires complete traceability, disclosure of limitations/blockers, and conditional final sign-off. The same gate checks Requirement 30's exact START CODING restriction and continuity of the existing repository.
 - Final sign-off remains blocked by physical iPad Safari testing, physical Xbox testing, human desktop visual review, real two-device multiplayer recovery, and production account/PostgreSQL/cloud-save round-trip verification. Do not claim full acceptance until these are completed.
+
+
+## Stage 81 — Requirement 30: command authorization and project continuity
+
+**Scope:** Final audit of the master prompt's exact coding-authorization restriction and continuity of the original project.
+
+- Confirmed the exact `START CODING` authorization was supplied before implementation began.
+- Confirmed all work remained in `LilLeeFR/planetary-dominion` on `main`; the existing game, backend, PostgreSQL integration, account/save architecture, Render service, and project history were preserved.
+- Stage 80's final acceptance audit explicitly tests the Requirement 30 authorization and continuity statements.
+- GitHub Actions run #684 (`47180392574`) passed both jobs:
+  - `validate`: all registered regression checks and final acceptance audit passed.
+  - `backend-integration`: PostgreSQL account/save/friend/party/WebSocket tests and desktop/touch-emulated Playwright smoke tests passed.
+- Render deployment `dep-dc8rp168n64s738gq7n0` for commit `2997915b92560ea3824f131b44232ea4e4a0a737` was confirmed Live before the Stage 81 documentation commits. Verify the newest documentation commit's CI and Render status before describing those docs as deployed.
+
+### Final status and remaining external sign-off
+All 30 numbered master-prompt requirements now have traceability entries and explicit statuses. The process restrictions are satisfied, and the project is packaged. Do not describe the entire game as fully accepted until the following have actually been performed:
+- Physical iPad Safari testing and performance profiling.
+- Physical Xbox controller testing across gameplay and menus.
+- Full manual desktop playthrough and human visual review.
+- Real two-device multiplayer disconnect/reconnect and host-recovery testing.
+- Production PostgreSQL, account, and cloud-save round-trip verification.
+
+The current main-branch project ZIP remains available at https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip. Do not reset or replace the existing Render service/database or player saves.
