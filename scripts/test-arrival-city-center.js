@@ -69,6 +69,7 @@ const smallEnd=html.indexOf('\nfunction fpReveal',smallStart);
 const small=html.slice(smallStart,smallEnd);
 assert.ok(small.includes("m.type==='building'&&m.deploymentApproved"),'small map routes to discovered approved buildings and mines');
 assert.ok(small.includes('ctx.setLineDash([5,6])'),'small map draws the nearest-exit dotted route');
+assert.ok(small.includes('for(const m of locs)'),'small map retains discovered pins after their terrain chunks unload');
 assert.ok(small.includes('knownWaystones.has(m.id)'),'small map never routes to an undiscovered waystone');
 assert.ok(small.includes('saved.deploymentApproved=!!(o.returnPoint'),'old discovered map pins are upgraded with current return-point eligibility');
 
