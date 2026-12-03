@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 66 main merge commit `50c7b2490fdb61e5f7e61112cace390c0176ff54`.
+**Audit baseline:** Stage 67 main merge commit `d839c0d532291f595ee6fc55dd16a19e93b2b7d5`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
