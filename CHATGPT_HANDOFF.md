@@ -868,3 +868,36 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 - Relevant existing checks include `scripts/test-integrated-research.js`, `scripts/test-biological-research.js`, `scripts/test-continuous-exploration-entry.js`, `scripts/test-master-prompt-acceptance.js`, `scripts/test-master-prompt-traceability.js`, and `scripts/validate-game.js`; the traceability test enforces all 30 master-prompt sections and explicit status classifications.
 
 **Limitations:** Human visual review of weapon models/projectile impacts and extended technology-balance playtesting remain outstanding. Physical iPad Safari and Xbox controller testing remain unverified. Automated regression tests do not certify real-device input feel or visual polish. No runtime code changed in this audit because the inspected implementation and current regression coverage already represent these requirements; this commit records the audit in the handoff.
+
+
+## Development batch 7 — master-prompt requirements 19–21 audit
+
+**Scope:** Requirement 19 (planetary buildings and mining), Requirement 20 (AI civilizations and empires), Requirement 21 (space and planetary warfare).
+
+### Requirement 19 — Planetary buildings and mining
+- Existing colony building catalog and construction placement remain integrated with the existing planet scene and saved colony state.
+- Resource extraction is tied to a specific finite planetary deposit. Eligibility rejects unsupported resources, non-player-owned planets, gas giants, depleted deposits, duplicate extractors, and insufficient local construction materials.
+- Mine models display their linked deposit, reserve, level, and production rate; mine upgrades increase extraction speed. Production stops when the linked deposit is depleted or missing, and output is capped by the remaining reserve.
+- Legacy building/deposit links are migrated by matching nearby deposits when possible.
+- Newly placed building models use a temporary holographic scaffold, animated drone, and scale-up sequence. The animation pauses when simulation delta is zero and is cleaned up on world changes.
+- **Known limitation retained and disclosed:** the construction sequence is visual; buildings become functional immediately rather than waiting for a resource-consuming construction timer. This is already classified as [LIMIT] in the requirement traceability checklist.
+
+### Requirement 20 — AI civilizations and empires
+- Existing AI systems create three independent factions in Solo Play Against AI, with separate homeworlds, colony data, personality, leaders, economy, research, ships, fleets, diplomacy, expansion, and saved progression.
+- Automated regression covers safe legacy-save repair, finite resource production, paid fleet commissioning, fuel-limited travel, solid-world colonization, diplomacy/rivalry, battle outcomes, invasions, blockades, and cleanup of invalid saved battles.
+- AI faction initialization and simulation are disabled in standard mode and multiplayer; regression explicitly checks multiplayer host isolation.
+
+### Requirement 21 — Space and planetary warfare
+- Existing strategic warfare records fleet snapshots, formations, strategies, battle outcomes, ship losses, retreats, invasions, captures, and blockades.
+- Physical orbital-station and planetary-defense-turret models are driven by saved player/AI levels, animate during live simulation, and pause with the simulation. Visual counts are capped for performance.
+- The 3D tactical replay has distinct ship-class models and formations, visible projectiles/impacts, saved battle outcomes, replay cleanup, and does not pause the strategic simulation.
+- **Known limitation retained and disclosed:** strategic battle resolution remains authoritative; the 3D replay visualizes recorded fleet snapshots and results. It is not direct ship piloting or physics-based tactical combat.
+- All AI warfare remains restricted to Solo Play Against AI.
+
+### Verification performed
+- Inspected the current main source for mine eligibility, deposit linking/migration, finite-reserve extraction, mine upgrades, construction animation, AI initialization/economy/colonization/diplomacy, strategic battle resolution, physical station/turret models, and tactical replay.
+- Reviewed scripts/test-building-construction.js, scripts/test-ai-civilizations.js, scripts/test-warfare-visuals.js, and scripts/test-tactical-space-battles.js.
+- GitHub Actions run #644 (47167945205): the validate job completed successfully, including building-construction, warfare-visual, tactical-battle, AI civilization/warfare, full acceptance, and 30-section traceability checks. The backend-integration job was still running at the time of this audit; do not treat the full workflow as passed until that job completes.
+- Existing deployed baseline before this documentation update: commit 04d250c9b170077c8bd059b315303db8181abff5, Render deployment dep-dc8qq5sipgvc739kvbhg — Live.
+- No gameplay source changes were needed for this batch because the inspected systems already exist. This batch records the audit; it does not claim new gameplay features were added.
+- Human visual review, physical iPad Safari/Xbox testing, and extended balance/playtesting remain outstanding as described in the traceability checklist.
