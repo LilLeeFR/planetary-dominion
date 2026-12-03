@@ -733,22 +733,33 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 - Player and AI station/defense levels drive physical structures. Station orbit and turret tracking pause when the simulation pauses.
 - Physical warfare visuals are limited to Solo Play Against AI; no such structures are added to multiplayer or standard modes. Rendering caps: three stations and four turrets per planet.
 - Added `scripts/test-warfare-visuals.js`, registered it in CI, and expanded Playwright to create and animate real Three.js station/turret models in Solo Play Against AI.
-- Original Stage 73 branch run #578 (`47149017129`) passed. PR #69 was closed because its branch predated Stage 71 City Center. Rebased PR #70 is based directly on current main; PR validation run #588 (`47157036110`) has passed the 39-step validation job and is completing PostgreSQL/browser integration.
+- PR #70 merged as `ec62fbb2cec3ac277681fbace750efa43afb523a`. PR CI run #592 (`47157689551`) and main CI run #601 (`47158882967`) both passed full validation and PostgreSQL/browser integration. Render deployment `dep-dc8q3ve417fc73a42an0` confirmed Live.
 - This stage does not add real-time 3D tactical fleet battles; battles, retreat, blockade, and invasions remain strategic simulations.
+
+
+## Stage 74 — Replayable 3D tactical space battles
+
+- Added a 3D tactical replay for active and recent Solo Play Against AI engagements using the existing Three.js renderer.
+- Five ship classes have distinct hull/wing/bridge/engine/weapon models; line, wedge, and screen formations use separate layouts.
+- Battles display moving energy projectiles, impacts, destruction effects, winner/status, and actual recorded casualties. Retreat records player-side losses.
+- Replay history is retained for ten minutes and bounded to the latest 12 engagements. Closing the viewer disposes its scene and restores the normal HUD; Escape also closes it.
+- The strategic simulation continues while the tactical view renders. Multiplayer and standard modes cannot open the viewer.
+- Added `scripts/test-tactical-space-battles.js` and Playwright coverage in `scripts/test-browser-smoke.js`. Current branch full validation is in progress.
+- The battle outcome remains strategic; the 3D replay is not direct ship piloting or physics-based tactical combat.
 
 ## Instructions for the next ChatGPT conversation
 
-Current verified main release: Stage 71 City Center/exit routing plus Stage 72 biological gallery detail:
-- Main commit: `905f067844acf55a0a2471d3c55f1e3901c03673`
-- Stage 71 PR #67 merged; main CI run #571 (`47148217363`) passed validation and PostgreSQL/browser integration.
-- Render deployment `dep-dc8papm8bjmc73ddgapg` succeeded for current main.
+Current verified main release: Stage 73 visible orbital stations and planetary defense turrets:
+- Main commit: `ec62fbb2cec3ac277681fbace750efa43afb523a`
+- PR #70 merged; PR CI run #592 (`47157689551`) and main CI run #601 (`47158882967`) passed validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8q3ve417fc73a42an0` confirmed Live.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–72 are merged, CI-validated, and deployed. Stage 71 City Center/exit routing is merged, CI-validated, and deployed. Stage 73 is in PR #70 on a branch rebased onto current main; do not call it complete until both PR checks pass, it is merged, and the matching Render deployment is confirmed Live. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–73 are merged, CI-validated, and deployed. Stage 74 tactical space battle replay is being implemented on branch `stage-74-tactical-space-battles`; do not call it complete until the full branch/PR validation and browser integration pass, it is merged, and Render Live is confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the latest verified main baseline; always verify the latest status before making a release claim.
 
