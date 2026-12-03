@@ -1668,7 +1668,7 @@ if(Number.isInteger(d.homePlanet)&&world.planets[d.homePlanet])world.home=d.home
 if(S.homeState){S.homeState.inv=Object.assign({clay:0,brick:40,veg:20,copper:0,iron:0,oil:0,nickel:0,uranium:0,coal:0,alloy:0},S.homeState.inv||{});S.inv=S.homeState.inv;S.blds=S.homeState.blds;S.sci=S.homeState.sci;S.done=S.homeState.done;S.cur=S.homeState.cur;S.id=S.homeState.id;S.mil=S.homeState.mil||0;}
 S.activeColony=world.home;Object.keys(S.colonies||{}).forEach(k=>ensureColony(Number(k)));migratePlanetDepositLinks();initializeFactions(false);
 startWorld();if(imp)say("Imported your earlier Planet Z save onto the home planet")}
-function startWorld(){view="sys";curP=null;selB=null;sel="select";pan.classList.remove("start-select");clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);
+function startWorld(){pendingBuildingAnimations.clear();constructionAnimations.length=0;view="sys";curP=null;selB=null;sel="select";pan.classList.remove("start-select");clearGroup(plGrp);clearGroup(atmGrp);bgroups.length=0;S.blds.forEach(b=>b.g=null);
 if(!S.blds.length)seedCenter();buildSys();
 SC.pitch=.75;SC.yaw=.5;frameSolarSystem(true);
 labels.style.display="block";selectPlanet(world.home,false);closeMenu();ui();hud();save()}
