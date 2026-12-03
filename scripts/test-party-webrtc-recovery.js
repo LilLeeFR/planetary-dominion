@@ -22,8 +22,8 @@ class FakePC{
 }
 const context={MP,MP_PARTY_PCS,ONLINE,Math,console,menuOpen:false,pan:{style:{display:'none'}},say(){},mpConnectedCount(){return 0},mpNewPc(){return new FakePC()},mpSetupChannel(){},mpWaitIce:async()=>{},partySignal(to,signal){sent.push({to,signal})},RTCSessionDescription:class{constructor(v){Object.assign(this,v)}},mpPanel(){},closeMenu(){}};
 (async()=>{
- const run=vm.runInNewContext(implementation,context);
- await run({code:'ABC123',from:'Guest',fromKey:'guest',signal:{kind:'reconnect-request',session:'session-abc',playerId:'player-1'}});
+ vm.runInNewContext(implementation,context);
+ await context.mpHandlePartySignal({code:'ABC123',from:'Guest',fromKey:'guest',signal:{kind:'reconnect-request',session:'session-abc',playerId:'player-1'}});
  assert.equal(created.length,1,'host creates a fresh peer connection');
  assert.equal(sent.length,1,'host sends a new WebRTC offer');
  assert.equal(sent[0].to,'guest','offer is addressed to requesting party member');
@@ -33,13 +33,14 @@ const context={MP,MP_PARTY_PCS,ONLINE,Math,console,menuOpen:false,pan:{style:{di
  const guestMP={role:'disconnected',session:'session-abc',playerId:'player-1',name:'Guest',hostName:'Host',players:[],reconnectAttempts:2,reconnectTimer:null,reconnectPending:true,connected:false};
  const guestSent=[];
  const guestContext={MP:guestMP,MP_PARTY_PCS:new Map(),ONLINE:{party:{code:'ABC123'},user:{username:'Guest'}},Math,console,menuOpen:false,pan:{style:{display:'none'}},say(){},mpConnectedCount(){return 0},mpNewPc(){return new FakePC()},mpSetupChannel(){},mpWaitIce:async()=>{},partySignal(to,signal){guestSent.push({to,signal})},RTCSessionDescription:class{constructor(v){Object.assign(this,v)}},mpPanel(){},closeMenu(){}};
- await vm.runInNewContext(implementation,guestContext)({code:'ABC123',from:'Host',fromKey:'host',signal:{kind:'offer',session:'session-abc',sdp:{type:'offer',sdp:'fake'}}});
+ vm.runInNewContext(implementation,guestContext);
+ await guestContext.mpHandlePartySignal({code:'ABC123',from:'Host',fromKey:'host',signal:{kind:'offer',session:'session-abc',sdp:{type:'offer',sdp:'fake'}}});
  assert.equal(guestMP.role,'client','guest returns to client role');
  assert.equal(guestMP.playerId,'player-1','guest identity is preserved');
  assert.equal(guestMP.reconnectAttempts,2,'retry count is retained until channel opens');
  assert.equal(guestSent[0].signal.kind,'answer','guest returns a WebRTC answer');
  assert.equal(guestSent[0].to,'host','answer returns to original host');
- await run({code:'ABC123',from:'Guest',fromKey:'guest',signal:{kind:'reconnect-request',session:'wrong-session'}});
+ await context.mpHandlePartySignal({code:'ABC123',from:'Guest',fromKey:'guest',signal:{kind:'reconnect-request',session:'wrong-session'}});
  assert.equal(created.length,1,'stale-session reconnect request is rejected');
  console.log('Stage 61 party WebRTC recovery tests passed: host offer response, guest identity/session preservation, and stale-session rejection.');
 })().catch(error=>{console.error(error);process.exitCode=1});
