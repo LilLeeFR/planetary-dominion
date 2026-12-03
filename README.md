@@ -55,8 +55,15 @@ Open `http://localhost:3000`. If no TURN environment variables are set, STUN-onl
 
 ## Current project continuation status
 
-Stages 34–74 are recorded complete. Stage 71 adds a biome-accented City Center and discovered-only map exit routing; Stage 72 adds biological gallery detail and 30-section requirement traceability; Stage 73 adds physical orbital stations and planetary defense turrets; Stage 74 adds replayable 3D tactical space battles. The latest verified main release is Stage 74 at `55e2ffdbe7788571272deb1998febd76452afb5f`; PR #71 and main CI passed validation plus PostgreSQL/browser integration, and Render deployment `dep-dc8q7g4ipgvc739jtdgg` is Live. Real-device and production tests remain outstanding. Before further work, inspect the actual main HEAD, Actions, and Render deployment. The master-prompt acceptance and requirement-traceability documents record implementation status and outstanding physical-device/production verification.
+Requirements 1–27 have implementation and automated coverage recorded in `MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md`; the final manual/hardware/production sign-off blockers remain open. Stage 78 added the final acceptance CI gate. Its latest verified code commit `0f84a8d5020ef440318f67e91ebd297b86a97d7e` passed GitHub Actions run #675 (validation and backend integration) and is confirmed Live on Render as deployment `dep-dc8rbbehg3cs73dr3no0`.
 
-- [Download the full project ZIP](https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip)
-- [Continue from the ChatGPT handoff guide](https://github.com/LilLeeFR/planetary-dominion/blob/main/CHATGPT_HANDOFF.md)
-- [Review the 28-point acceptance matrix and 30-section requirement traceability checklist](https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md)
+The downloadable standalone HTML is `index.html.html`, synchronized byte-for-byte with `index.html`. The startup screen exposes **COPY ALL HTML CODE** and **DOWNLOAD COMPLETE HTML**; the export sanitizes server-injected TURN credentials. CI checks this delivery parity and export behavior.
+
+- [Download the complete current project ZIP](https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip)
+- [Open the live game](https://planetary-dominion.onrender.com)
+- [Read the delivery manifest](DELIVERY_MANIFEST.md)
+- [Continue from the ChatGPT handoff guide](CHATGPT_HANDOFF.md)
+- [Review the 28-topic acceptance matrix](MASTER_PROMPT_ACCEPTANCE.md)
+- [Review all 30 master-prompt requirements](MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md)
+
+Physical iPad Safari and Xbox testing, a human desktop visual playthrough, real two-device multiplayer recovery, and production account/database round trips remain outstanding. The automated CI suite does not substitute for those external acceptance checks.
