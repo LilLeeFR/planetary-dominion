@@ -1032,3 +1032,31 @@ These external checks are not simulated or marked complete by the new automated 
 - GitHub Actions run #672 (`47174616426`) for commit `7612164a35ba137968afbec068ef065ab519fdd4` passed both jobs: the complete `validate` job, including the new final acceptance audit, and `backend-integration`, including PostgreSQL integration and desktop/touch-emulated Playwright browser smoke tests.
 - Render deployment `dep-dc8rakhm348s739s0jig` for that commit is confirmed **Live**.
 - Physical iPad Safari/Xbox, human visual review, real two-device multiplayer, and production account/database tests remain external sign-off blockers; they are not covered by CI.
+
+
+## Stage 79 — Requirement 28: final delivery package
+
+### Delivery artifacts
+- Added `DELIVERY_MANIFEST.md` as the project's delivery index.
+- Refreshed `README.md` with the current Stage 78 verified release, live game, project ZIP, standalone HTML, handoff, acceptance matrix, and traceability links. Removed the stale summary that identified Stage 74 as the latest release.
+- Full current source package ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
+- Live game: https://planetary-dominion.onrender.com
+- Standalone browser file: `index.html.html`. The startup screen also provides **COPY ALL HTML CODE** and **DOWNLOAD COMPLETE HTML** actions. Export sanitizes server-injected TURN configuration; no secrets are included in the repository ZIP.
+
+### Local run instructions
+- Requires Node.js 20+ and PostgreSQL.
+- Set `DATABASE_URL` and `SESSION_SECRET`, run `npm install`, then `npm start`.
+- Open http://localhost:3000.
+- Configure provider-issued TURN values in Render only when needed; never commit credentials.
+
+### Verified release baseline
+- Stage 78 code commit: `0f84a8d5020ef440318f67e91ebd297b86a97d7e`.
+- GitHub Actions run #675: validation and backend-integration both passed, including PostgreSQL integration and desktop/touch-emulated browser smoke tests.
+- Render deployment `dep-dc8rbbehg3cs73dr3no0`: Live.
+- Subsequent Stage 79 commits update documentation/manifest only. Their own CI and Render statuses must be checked before reporting the documentation release as deployed.
+
+### Release caveats
+- The ZIP contains source and project configuration, not production database credentials, player records, or hosted service secrets.
+- Do not replace the existing Render service/database or reset player saves.
+- Physical iPad Safari, physical Xbox, human desktop visual playthrough, real two-device multiplayer recovery, and production account/cloud-save round-trip tests remain open.
+- The multiplayer simulation is peer-to-peer with browser-host authority; backend services provide accounts, persistence, party coordination, and signaling, not a server-authoritative game world.
