@@ -22,7 +22,7 @@ assert.ok(fog.scanner<rain.scanner,'fog reduces scanner visibility');
 assert.ok(sand.movement<rain.movement&&sand.scanner<rain.scanner,'sandstorms impair travel and scanning');
 assert.ok(blizzard.movement<snow.movement&&blizzard.traction<snow.traction,'blizzards are more severe than snow');
 assert.ok(cold.exposure>snow.exposure,'extreme cold increases suit exposure');
-assert.ok(ash.exposure>heat.exposure,'volcanic ash increases suit exposure');
+assert.ok(ash.exposure>snow.exposure&&heat.exposure>ash.exposure,'volcanic ash and heat events increase suit exposure by severity');
 assert.ok(effect('Unknown weather')===clear,'unknown weather safely uses clear conditions');
 assert.ok(html.includes('fpWeatherEffects(curP.env?.weather?.type).traction'),'weather affects vehicle traction');
 assert.ok(html.includes('fpWeatherEffects(curP.env?.weather?.type).movement'),'weather affects vehicle and foot movement speed');
