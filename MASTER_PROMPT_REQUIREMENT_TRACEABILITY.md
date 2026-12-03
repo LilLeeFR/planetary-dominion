@@ -161,7 +161,7 @@ This document expands the high-level acceptance matrix into a numbered checklist
 
 ## 25. Saves and multiplayer reliability
 
-- [PASS] Account, login, save validation/recovery, autosave, legacy migration, cloud-save contracts, parties, friends, presence, reconnect, retry, and coordinated host-claim logic have automated backend/PostgreSQL coverage.
+- [PASS] Account, login, save validation/recovery, autosave, legacy migration, cloud-save contracts, parties, friends, presence, reconnect, retry, coordinated host-claim logic, and WebSocket heartbeat cleanup have automated backend/PostgreSQL/regression coverage. Stage 76 adds periodic ping/pong checks and terminates sockets that fail to respond so stale connections stop appearing online.
 - [LIMIT] Multiplayer host recovery remains best-effort; unsynchronized host state can be lost, and no successor can be elected if all eligible members are offline. It is not a server-authoritative simulation.
 - [BLOCKED] A real two-device host-disconnect/reconnect test and production PostgreSQL/cloud-save round-trip have not been performed.
 
@@ -210,3 +210,12 @@ These blockers do not mean the corresponding code is absent; they mean the requi
 - [PASS] The ship panel exposes Follow traveling Pioneer only while the Pioneer is in transit; the camera target tracks the moving ship marker, zoom/orbit remain available, manual pan/planet selection releases follow, and the toggle stops cleanly.
 - [PASS] Playwright smoke coverage validates live route movement, target tracking, button visibility, and follow reset. PR #72 run #629 (`47162755460`) passed full validation and PostgreSQL/browser integration.
 - [PASS] Standalone index.html.html was synchronized byte-for-byte with the updated index.html and the existing delivery validation passed.
+
+
+## Stage 76 — WebSocket heartbeat and multiplayer connection reliability
+
+- [PASS] Added a server-side 30-second WebSocket heartbeat sweep. Each live connection is marked pending before ping; a pong restores its live state.
+- [PASS] Connections that miss the previous heartbeat response are terminated on the next sweep. Ping failures are also terminated, allowing the existing last-socket-close path to publish offline party presence and preventing stale sockets from being treated as online host-election candidates.
+- [PASS] Heartbeat timer is unreferenced so it does not hold the Node process open, and is cleared when the HTTP server closes.
+- [PASS] Added `scripts/test-websocket-heartbeat.js` covering pong acknowledgement, stale socket termination, ping exceptions, periodic scheduling, and timer lifecycle; wired it into the GitHub Actions validation workflow.
+- [BLOCKED] Real two-device host-disconnect/reconnect and production PostgreSQL/cloud-save round-trip testing still require external devices and production credentials.
