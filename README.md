@@ -34,7 +34,7 @@ The backend passes these to the browser as ICE server settings. For a public pro
 
 ## Important limitations / security notes
 
-- Multiplayer game state is still peer-to-peer WebRTC with one player's browser acting as authoritative host. The Node server handles accounts, parties, and signaling; it does not simulate or authoritatively validate the game world. A host disconnect ends the shared session.
+- Multiplayer game state is still peer-to-peer WebRTC with one player's browser acting as authoritative host. The Node server handles accounts, parties, and signaling; it does not simulate or authoritatively validate the game world. If a guest's WebRTC connection drops while the host is still active, party signaling can request a replacement peer connection. If the host application/browser shuts down, the shared session ends; authoritative host migration is not implemented.
 - Friends and party membership are stored in PostgreSQL. WebSocket presence is process-local; run one Render instance for this starter deployment. Multi-instance scaling would require shared pub/sub (such as Redis) and sticky/centralized presence.
 - Accounts use bcrypt password hashes and random opaque session tokens stored as SHA-256 hashes. Sessions expire after 30 days. Use unique passwords.
 - Render's ephemeral filesystem is not used for saves; all cloud saves are stored in PostgreSQL. Local browser saves remain available offline.
@@ -55,7 +55,7 @@ Open `http://localhost:3000`. If no TURN environment variables are set, STUN-onl
 
 ## Current project continuation status
 
-Stages 34–60 are recorded complete. Stage 60 is the latest verified release; it adds automatic party-signaling WebSocket reconnection after transient disconnects. Peer-to-peer host migration remains unsupported. Before further work, inspect the actual main HEAD, Actions, and Render deployment. The master-prompt acceptance matrix records implemented systems and outstanding physical-device/live-database verification.
+Stages 34–61 are recorded complete. Stage 61 is the latest verified release; it adds bounded recovery of guest WebRTC peer connections through the original still-active host after transient disconnects. Authoritative host migration remains unsupported. Before further work, inspect the actual main HEAD, Actions, and Render deployment. The master-prompt acceptance matrix records implemented systems and outstanding physical-device/live-database verification.
 
 - [Download the full project ZIP](https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip)
 - [Continue from the ChatGPT handoff guide](https://github.com/LilLeeFR/planetary-dominion/blob/main/CHATGPT_HANDOFF.md)
