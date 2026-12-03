@@ -107,6 +107,25 @@ async function stopServer(){
   assert.ok(scene.topItems>0,'game HUD is rendered');
   assert.ok(scene.barButtons>0,'game action bar is rendered');
   assert.equal(scene.menuDisplay,'none','starting a game closes the main menu');
+  const buildings=await page.evaluate(()=>{
+   const before=bgroups.length,types=Object.keys(B),rows=[];
+   try{
+    types.forEach((type,index)=>{
+     const b={id:900000+index,t:type,x:0,y:world.planets[world.home].r,z:0,upgradeLevel:0};
+     mk(b);
+     const g=b.g;
+     rows.push({type,parts:g.children.length,hasRotor:!!g.userData.rot,finite:g.children.every(child=>!child.position||[child.position.x,child.position.y,child.position.z].every(Number.isFinite))});
+     plGrp.remove(g);
+     g.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material){if(Array.isArray(node.material))node.material.forEach(m=>m.dispose());else node.material.dispose()}});
+    });
+   }finally{bgroups.splice(before)}
+   return {types:types.length,rows,uniqueSilhouettes:new Set(rows.map(x=>x.parts)).size,solar:rows.find(x=>x.type==='solar')?.parts||0,port:rows.find(x=>x.type==='port')?.parts||0,wind:rows.find(x=>x.type==='wind')?.hasRotor||false};
+  });
+  assert.ok(buildings.types>=20,'every catalogued planetary building is instantiated');
+  assert.ok(buildings.uniqueSilhouettes>=8,'building catalog produces many distinct geometric silhouettes');
+  assert.ok(buildings.solar>=8&&buildings.port>=8,'solar arrays and spaceports have detailed dedicated structures');
+  assert.equal(buildings.wind,true,'wind turbines expose their animated rotor');
+  assert.ok(buildings.rows.every(x=>x.finite),'all building transforms are finite');
   const shipFollow=await page.evaluate(()=>{
    S.startingSelection=false;
    ensureStage3();
