@@ -51,5 +51,7 @@ jobs:
         run: node scripts/test-resource-recovery-upgrades.js
       - name: Validate spherical rivers, lakes, and water terrain
         run: node scripts/test-spherical-hydrology.js
+      - name: Validate integrated vehicle, exploration, and biology research
+        run: node scripts/test-integrated-research.js
       - name: Validate backend JavaScript
         run: node --check server.js

@@ -82,7 +82,7 @@ context.fpVehicleNormalizeRecord(overCapacity);
 assert.equal(Object.values(overCapacity.cargo).reduce((a, b) => a + b, 0), 18, "cargo cannot exceed vehicle capacity");
 
 assert.ok(html.includes("const braking=brake>0||opposing"), "opposite throttle and brake inputs decelerate before reversing");
-assert.ok(html.includes("v.speed=fpVehicleMoveToward(v.speed,target,def.accel*dt)"), "acceleration is rate limited");
+assert.ok(html.includes('v.speed=fpVehicleMoveToward(v.speed,target,def.accel*vehicleResearchSpeedMultiplier(techLevel("vehicleEngineering"))*dt)'), "acceleration is rate limited and responds to Vehicle Engineering research");
 assert.ok(html.includes("v.speed*=Math.exp(-dt*(def.hover?1.05:1.55))"), "coasting drag is simulated");
 assert.ok(html.includes("FP.vehicleYaw+=turn*def.turn"), "steering responds to vehicle speed and grip");
 assert.ok(html.includes("const grade=(nextGround-oldGround)/travel"), "terrain grade is sampled");
