@@ -12,11 +12,11 @@ const handoff=fs.readFileSync('CHATGPT_HANDOFF.md','utf8');
 const packageJson=JSON.parse(fs.readFileSync('package.json','utf8'));
 
 assert.equal(standalone,html,'downloadable standalone HTML must exactly match the current game source');
-const inline=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1].trim()).filter(Boolean);
+const inline=[...html.matchAll(new RegExp('<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>','gi'))].map(m=>m[1].trim()).filter(Boolean);
 assert.ok(inline.length>0,'the delivered HTML contains inline game code');
 for(let i=0;i<inline.length;i++)new vm.Script(inline[i],{filename:'index.html inline script '+(i+1)});
 
-const ciScripts=[...workflow.matchAll(/run:\\s*node\\s+(scripts\\/[^\\s]+)/g)].map(m=>m[1]);
+const ciScripts=[...workflow.matchAll(new RegExp('run:\\s*node\\s+(scripts\\/[^^\\s]+)','g'))].map(m=>m[1]);
 assert.ok(ciScripts.length>=35,'the comprehensive CI regression suite remains registered');
 assert.equal(new Set(ciScripts).size,ciScripts.length,'CI does not run duplicate script paths');
 for(const path of ciScripts)assert.ok(fs.existsSync(path),'CI references a missing script: '+path);
@@ -27,10 +27,10 @@ for(const required of [
  'scripts/test-master-prompt-traceability.js'
 ])assert.ok(ciScripts.includes(required),'final acceptance requires '+required);
 
-const sections=[...traceability.matchAll(/^## (\\d+)\\. /gm)].map(m=>Number(m[1]));
+const sections=[...traceability.matchAll(new RegExp('^## (\\d+)\\. ','gm'))].map(m=>Number(m[1]));
 assert.equal(sections.length,30,'traceability has exactly 30 master-prompt sections');
 for(let n=1;n<=30;n++)assert.ok(sections.includes(n),'traceability includes requirement '+n);
-const requirementBlocks=traceability.split(/^## \\d+\\. /m).slice(1);
+const requirementBlocks=traceability.split(new RegExp('^## \\d+\\. ','m')).slice(1);
 for(let i=0;i<requirementBlocks.length;i++)assert.match(requirementBlocks[i],/\\[(?:PASS|CODED|LIMIT|BLOCKED|INTENTIONAL)\\]/,'requirement '+(i+1)+' has an explicit status');
 
 for(const term of ['Physical iPad Safari testing','Physical Xbox controller testing','two-device multiplayer','production PostgreSQL','Full manual desktop playthrough']) {
