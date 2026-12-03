@@ -66,8 +66,10 @@ if (!html.includes("pendingVehiclePurchase={id,cost}") || !html.includes("loadou
 for (const required of ["deploymentLocationCatalog", "renderDeploymentMap", "selectDeploymentLocation", "confirmDeploymentLocation", "closeDeploymentMap", "deploymentMapOpen", "pendingDeploymentTarget"]) {
   if (!html.includes(required)) throw new Error("Missing Stage 40 deployment map behavior: " + required);
 }
-if (!html.includes('onclick="deployExplorationFromLoadout()"') || !html.includes('onclick="confirmDeploymentLocation()"')) {
-  throw new Error("Loadout Deploy or deployment confirmation is not wired");
+if (!html.includes("fpCanEnterExploration(curP,S?.ship))enterFirstPerson()") ||
+    !html.includes('onclick="confirmDeploymentLocation()"') ||
+    html.includes('onclick="deployExplorationFromLoadout()"')) {
+  throw new Error("Continuous zoom entry, optional map confirmation, or no-Deploy loadout behavior is not wired");
 }
 if (!html.includes("deploymentApproved") || !html.includes("discoveredWaystones")) throw new Error("Deployment destinations must respect saved discovery and POI approval data");
 if (!html.includes('new Set(["res","habitat","clay"') || !html.includes('if(deploymentMapOpen){closeDeploymentMap();return}')) throw new Error("Residence/habitat deployment access or Escape-to-loadout behavior is missing");
