@@ -1470,7 +1470,7 @@ function tutorialPage(box){
   ["10. Victory and long-term goals","Open Victory to choose a goal: Dominion, Prosperity, Science, or Federation. The panel shows the current requirements and your progress. These are prototype victory thresholds in this build. Develop your economy, research, colonies, and diplomacy toward the goal you selected."],
   ["11. Saves and settings","The game autosaves to browser storage. Load / Save Games provides three manual save slots. Use Settings to change orbit lines, planet rotation, rendering quality, and interface sounds. Keep a manual save before experimenting or starting a separate world. Browser storage can be cleared by the browser or device, so do not rely on autosaves as your only backup."],
   ["12. Keyboard, touch, and controller","On desktop, use mouse drag to rotate the view, the wheel to zoom, and the on-screen/key hints for shortcuts. On touchscreens, drag to rotate, pinch to zoom, and tap once to select; double-tap to dispatch the Pioneer to the selected planet. The interface is designed for touch targets and gamepad navigation. With a connected standard-mapped controller, the help strip identifies the available buttons: A/Cross selects, B/Circle backs out, X/Square centers, Y/Triangle travels, sticks navigate/aim, triggers zoom, bumpers rotate/cycle, and Start opens the menu. Actual button mapping depends on browser and controller support."],
-  ["13. Current limitations to understand","This is an evolving strategy game. Some planetary systems are still first-pass simulations: sampled biome summaries are not yet a fully painted biome map; hydrology, crop/greenhouse management, full life-support requirements, advanced atmospheric visuals, moons/rings, and some weather consequences are not complete. Military conquest and full orbital extraction are also not implemented. The panels identify some provisional values. The tutorial explains the systems that are present without pretending unfinished features are available."]
+  ["13. Current limitations to understand","This build includes procedural spherical terrain and streamed chunks, rivers and lakes, biome-aware atmosphere, day/night and weather effects, persistent wildlife ecosystems and reproduction, planetary vehicles, and Solo Play Against AI warfare including invasions and planetary capture. These systems are simulated game systems rather than real-world physics models, and visual quality and performance can vary by browser and device. Pioneer travel follows a plotted route and travel timer; direct free-flight piloting is not available. Building interiors and underground caves are intentionally not part of planetary exploration."]
  ];
  const intro=document.createElement("p");intro.textContent="Learn Planetary Dominion by playing a guided round. You will complete short missions in a real game world, see how the main systems fit together, and then keep playing freely in that same world.";box.append(intro);
  const start=document.createElement("button");start.textContent="Start Guided Tutorial Round";start.onclick=()=>startNew(randSeed(),"tutorial");box.append(start);
@@ -3682,56 +3682,126 @@ function fpWildlifeRestoreCreature(creature,record){
  return creature;
 }
 const fpCreatureModelStage45=fpCreatureModel;
+function fpWildlifeVisualProfile(sp){
+ const id=String(sp?.id||"unknown"),role=String(sp?.role||"herbivore"),seed=hashStr(id);
+ const silhouettes=[
+  [1.48,1.08,1.22],[1.12,.82,1.66],[1.68,.78,1.04],[.98,1.34,1.12],[.9,.92,1.78]
+ ];
+ const heads=[
+  [.82,.9,1.2],[1.08,.78,1.12],[.72,1.04,1.34],[.96,1.18,.86],[.76,.82,1.48]
+ ];
+ const silhouette=seed%silhouettes.length,bodyScale=silhouettes[silhouette].slice(),headScale=heads[(seed>>>3)%heads.length].slice();
+ if(role==="small"){bodyScale[0]*=.72;bodyScale[1]*=.78;bodyScale[2]*=.88}
+ if(role==="flying"){bodyScale[1]*=.68;bodyScale[2]*=1.08}
+ if(role==="predator")bodyScale[0]*=1.08;
+ const aquatic=/shore|tidal|reef|surf|abyss|skate|ray|glider/i.test(id);
+ const crystalline=/glass|spore|wisp|halo|bell|prism|crystal|mirage|oreback/i.test(id);
+ const armored=role==="rare"||/back|vault|crawler|horn|strider|shell|maw/i.test(id)||(seed%9===0);
+ const hornCount=/horn|fang|prowler|stalker|maw|strider/i.test(id)?2:role==="predator"&&seed%3===0?2:role==="rare"&&seed%4===0?2:0;
+ const antennaCount=role==="small"?2+((seed>>>9)%2):/spore|wisp|halo|bell|gnat|mite/i.test(id)?2:0;
+ return{
+  id,role,silhouette,bodyScale,headScale,
+  tailLength:(role==="predator"?.82:.56)+((seed>>>5)%5)*.13,
+  crestCount:2+((seed>>>7)%4),
+  markingCount:2+((seed>>>11)%4),
+  hornCount,antennaCount,gillCount:aquatic?3:0,
+  armor:armored,crystalline,aquatic,
+  wingSpan:1.08+((seed>>>15)%5)*.12,
+  footStyle:role==="herbivore"?"hoof":role==="predator"?"claw":"pad"
+ };
+}
 fpCreatureModel=function(sp){
- const g=new T.Group(),main=new T.MeshLambertMaterial({color:sp.color}),dark=new T.MeshLambertMaterial({color:0x20252a}),accent=new T.MeshLambertMaterial({color:new T.Color(sp.color).multiplyScalar(1.22)});
+ const g=new T.Group(),role=sp.role,id=String(sp.id||"");
+ const main=new T.MeshLambertMaterial({color:sp.color});
+ const dark=new T.MeshLambertMaterial({color:0x20252a});
+ const accent=new T.MeshLambertMaterial({color:new T.Color(sp.color).multiplyScalar(1.24)});
+ const pale=new T.MeshLambertMaterial({color:0xe8e5d5});
+ const profile=fpWildlifeVisualProfile(sp);
  const add=(geometry,material,x,y,z,sx=1,sy=1,sz=1,rotationZ=0)=>{
   const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.z=rotationZ;g.add(mesh);return mesh;
  };
- const role=sp.role,id=sp.id||"";
- const bodyShape=role==="flying"?[.76,.72,1.45]:role==="predator"?[1.42,.86,1.42]:role==="small"?[.92,.78,1.05]:[1.48,1.12,1.2];
- const body=add(new T.SphereGeometry(.48,10,7),main,0,.72,0,...bodyShape);
- const headScale=role==="predator"?.78:role==="small"?.72:1;
- const head=add(new T.SphereGeometry(.27,9,7),main,0,.9,.62,headScale,headScale,role==="predator"?1.25:1);
+ const body=add(new T.SphereGeometry(.48,12,8),main,0,.72,0,...profile.bodyScale);
+ const head=add(new T.SphereGeometry(.27,10,7),main,0,.9,.62,...profile.headScale);
+ const snout=add(new T.SphereGeometry(.17,8,6),main,0,.79,.84,role==="predator"?1.18:.9,.72,1.2);
+ const jaw=add(new T.SphereGeometry(.17,8,6),main,0,.65,.82,1.08,.44,.82);
+ add(new T.SphereGeometry(.12,8,5),dark,0,.72,.955,1.05,.34,.28);
+ const eyes=[];
  for(const side of [-1,1]){
-  add(new T.SphereGeometry(.052,6,5),dark,side*.19,.99,.82,.85,.85,.85);
-  if(role==="predator")add(new T.ConeGeometry(.075,.26,5),accent,side*.16,.78,.82,1,1,1,side*-.38);
+  add(new T.SphereGeometry(.075,8,6),accent,side*.19,.99,.82,1,1,.72);
+  const pupil=add(new T.SphereGeometry(.043,7,5),dark,side*.19,.99,.872,.9,.9,.7);
+  add(new T.SphereGeometry(.016,6,4),pale,side*.205,1.01,.905,1,1,1);
+  eyes.push(pupil);
+  add(new T.SphereGeometry(.025,6,4),dark,side*.075,.82,1.005,.8,.8,.7);
  }
- const legs=[];
- const legCount=role==="small"?6:role==="flying"?2:4;
+ const legs=[],legCount=role==="small"?6:role==="flying"?2:4;
  for(let i=0;i<legCount;i++){
   const side=i%2===0?-1:1,along=legCount===6?-.34+Math.floor(i/2)*.34:(i<2?-.34:.34);
-  const leg=add(new T.CylinderGeometry(role==="small"?.035:.055,role==="small"?.045:.08,.48,6),main,side*(role==="small"?.28:.23),.25,along);
-  leg.userData.baseZ=along;legs.push(leg);
+  const limb=new T.Group();limb.position.set(side*(role==="small"?.28:.23),.25,along);
+  const shin=new T.Mesh(new T.CylinderGeometry(role==="small"?.035:.055,role==="small"?.045:.08,.48,7),main);
+  shin.position.y=-.02;limb.add(shin);
+  const footGeometry=profile.footStyle==="hoof"?new T.BoxGeometry(.16,.11,.24):new T.SphereGeometry(.105,7,5);
+  const foot=new T.Mesh(footGeometry,accent);foot.position.set(0,-.25,.1);foot.scale.set(1,.72,1.25);limb.add(foot);
+  if(role==="predator"){
+   for(let claw=0;claw<2;claw++){const toe=new T.Mesh(new T.ConeGeometry(.035,.17,5),pale);toe.position.set((claw-.5)*.07,-.28,.2);toe.rotation.x=Math.PI;limb.add(toe)}
+  }
+  g.add(limb);limb.userData.baseZ=along;legs.push(limb);
  }
- const tailLength=id.includes("ribbon")||id.includes("surf")?1.25:id.includes("fang")||role==="predator"?.9:.68;
- const tail=add(new T.ConeGeometry(id.includes("shard")?.2:.14,tailLength,6),accent,0,.66,-.82,1,1,1,-Math.PI/2);
+ const tail=add(new T.ConeGeometry(id.includes("shard")?.2:.14,profile.tailLength,7),accent,0,.66,-.82,1,1,1,-Math.PI/2);
+ add(new T.SphereGeometry(.105,7,5),profile.crystalline?pale:accent,0,.66,-.82-profile.tailLength*.42,1.25,.72,1.35);
+ const dorsal=[];
+ for(let i=0;i<profile.crestCount;i++){
+  const z=-.42+i*.19;
+  dorsal.push(add(new T.ConeGeometry(.085,.25+(i%2)*.07,5),accent,0,1.08,z,1,1,1));
+ }
+ for(let i=0;i<profile.markingCount;i++){
+  const side=i%2===0?-1:1,along=-.32+Math.floor(i/2)*.28;
+  add(new T.SphereGeometry(.075,6,4),accent,side*.39,.84,along,.72,.25,.9);
+ }
+ let shell=null;
+ if(profile.armor){
+  shell=add(new T.SphereGeometry(.43,10,7),accent,0,1.02,-.05,1.25,.72,1.18);
+  for(const side of [-1,1])for(let plate=0;plate<2;plate++)
+   add(new T.OctahedronGeometry(.105,0),profile.crystalline?pale:accent,side*(.29+plate*.04),1.08,-.28+plate*.34,.9,1.15,1.1);
+ }
+ for(let horn=0;horn<profile.hornCount;horn++){
+  const side=horn%2===0?-1:1,back=horn>=2;
+  add(new T.ConeGeometry(.075,.38+(horn%2)*.12,6),accent,side*(back?.3:.22),1.18,back?.34:.16,1,1,1,side*-.22);
+ }
+ const antennae=[];
+ for(let i=0;i<profile.antennaCount;i++){
+  const side=i%2===0?-1:1;
+  antennae.push(add(new T.ConeGeometry(.03,.38+(i%2)*.12,5),accent,side*.13,1.17,.72,1,1,1,side*-.22));
+ }
+ const fins=[];
+ if(profile.gillCount){
+  for(const side of [-1,1]){
+   const fin=new T.Group();fin.position.set(side*.43,.68,.08);
+   const membrane=new T.Mesh(new T.SphereGeometry(.28,8,5),accent);membrane.scale.set(.32,.22,1.12);membrane.position.x=side*.07;fin.add(membrane);
+   for(let gill=0;gill<profile.gillCount;gill++){
+    const slit=new T.Mesh(new T.BoxGeometry(.025,.09,.07),dark);slit.position.set(side*.02,.03,.18-gill*.15);fin.add(slit);
+   }
+   g.add(fin);fins.push(fin);
+  }
+ }
  let wings=null;
  if(role==="flying"){
   wings=new T.Group();
   for(const side of [-1,1]){
-   const membrane= new T.Mesh(new T.BoxGeometry(.12,.045,id.includes("ray")||id.includes("skate")?1.35:1),accent);
-   membrane.position.set(side*.53,.86,0);membrane.rotation.z=side*-.2;wings.add(membrane);
-   const spar=new T.Mesh(new T.CylinderGeometry(.025,.035,.95,5),dark);
+   const membrane=new T.Mesh(new T.SphereGeometry(.48,9,6),accent);
+   membrane.scale.set(profile.wingSpan,.075,1.28);membrane.position.set(side*.56,.86,-.02);membrane.rotation.z=side*-.2;wings.add(membrane);
+   const spar=new T.Mesh(new T.CylinderGeometry(.025,.04,1.05,6),dark);
    spar.position.set(side*.58,.88,-.08);spar.rotation.z=side*Math.PI/2;wings.add(spar);
+   const tip=new T.Mesh(new T.ConeGeometry(.09,.3,5),pale);tip.position.set(side*1.02,.9,-.08);tip.rotation.z=side*Math.PI/2;wings.add(tip);
   }
   g.add(wings);
  }
- let shell=null;
- if(/back|horn|vault|maw|grazer|strider|crawler/i.test(id)){
-  shell=add(new T.SphereGeometry(.43,9,6),accent,0,1.02,-.05,1.25,.72,1.18);
- }
- if(/horn|fang|prowler|stalker|maw/i.test(id)){
-  for(const side of [-1,1])add(new T.ConeGeometry(.105,.52,5),accent,side*.24,1.22,.12,1,1,1,side*-.18);
- }
- const antennae=[];
- if(role==="small"||/mite|gnat|skitter|puff|mouse/i.test(id)){
-  for(const side of [-1,1])antennae.push(add(new T.ConeGeometry(.035,.42,5),accent,side*.12,1.17,.72,1,1,1,side*-.22));
- }
- if(/crystal|prism|glass|spore|wisp|halo|bell/i.test(id)){
-  add(new T.OctahedronGeometry(.22,0),accent,0,1.38,-.05);
+ if(profile.crystalline){
+  add(new T.OctahedronGeometry(.19,0),pale,0,1.4,-.05);
+  add(new T.OctahedronGeometry(.11,0),accent,-.23,1.2,-.16,.8,1.2,.8);
+  add(new T.OctahedronGeometry(.11,0),accent,.23,1.2,-.16,.8,1.2,.8);
  }
  g.scale.setScalar(sp.size);
- g.userData.wildlifeRig={body,head,tail,legs,wings,shell,antennae};
+ g.userData.wildlifeRig={body,head,jaw,snout,tail,legs,wings,shell,antennae,dorsal,eyes,fins,profile};
  return{g,legs,wings};
 };
 const fpSpawnCreaturesStage45=fpSpawnCreatures;
@@ -3776,6 +3846,10 @@ function fpWildlifeAnimate(dt){
   }
   if(rig.wings)rig.wings.rotation.z=Math.sin(FP.clock*(c.state==="fleeing"?14:8)+c.phase)* (c.state==="resting"?.035:.24);
   if(rig.shell)rig.shell.rotation.x=Math.sin(FP.clock*1.4+c.phase)*.025;
+  if(rig.jaw)rig.jaw.rotation.x=c.state==="feeding"?.18+Math.sin(FP.clock*5+c.phase)*.09:c.state==="hunting"?.06:Math.sin(FP.clock*1.7+c.phase)*.012;
+  for(let i=0;i<(rig.antennae||[]).length;i++)rig.antennae[i].rotation.z=Math.sin(FP.clock*2.2+c.phase+i)*.12;
+  for(let i=0;i<(rig.dorsal||[]).length;i++)rig.dorsal[i].rotation.x=Math.sin(FP.clock*1.8+c.phase+i*.6)*.035;
+  for(let i=0;i<(rig.fins||[]).length;i++)rig.fins[i].rotation.x=Math.sin(FP.clock*4+c.phase+i)*.16;
   if(c.state==="feeding")c.hunger=Math.max(0,(Number(c.hunger)||0)-dt*5);
   else c.hunger=Math.min(100,(Number(c.hunger)||20)+dt*.08);
   c.energy=moving?Math.max(8,(Number(c.energy)||85)-dt*(c.state==="fleeing"?5:1.5)):Math.min(100,(Number(c.energy)||85)+dt*2);
