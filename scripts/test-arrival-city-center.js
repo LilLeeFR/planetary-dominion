@@ -42,7 +42,7 @@ assert.ok(surface.includes("fpHeight(0,26,p),26"),'the landed Pioneer is parked 
 assert.ok(surface.includes("x:0,z:26,r:3.4,type:'ship'"),'the physical Pioneer return point matches its rendered position');
 assert.ok(html.includes('FP.x=0;FP.z=5;'),'a first-time expedition starts inside the city-center plaza');
 assert.ok(html.includes('if(Number.isFinite(FP.explore.x)){FP.x=FP.explore.x;FP.z=FP.explore.z;'),'returning expeditions restore their saved last position');
-assert.ok(html.includes('fpPreferredWaystoneLocation(saved,deploymentLocationCatalog())'),'a deliberately selected discovered waystone remains available on later visits');
+assert.ok(html.includes('fpPreferredExplorationLocation(saved,deploymentLocationCatalog())'),'a deliberately selected discovered waystone remains available on later visits');
 
 const chunkStart=html.indexOf('function fpBuildTerrainChunk(p,cx,cz){');
 const chunkEnd=html.indexOf('\nfunction fpEnsureChunks',chunkStart);
