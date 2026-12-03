@@ -1130,3 +1130,20 @@ See `QUALITY_AUDIT.md` for the complete audit findings and next-pass checklist.
 **Visual caveat:** the creature models remain procedural and stylized. Automated construction/animation checks cannot certify photorealistic appearance. Human visual review of each species in-game and any resulting art refinements remain necessary.
 
 See `QUALITY_AUDIT.md` for the complete two-batch quality audit and the next priorities: exhaustive button interaction coverage, full graphics review, and tutorial objective coverage.
+
+
+## Whole-game quality audit — Batch 3: UI, graphics, and tutorial
+
+**Verified source baseline:** `c5164267e5fbc8cdac0fbf7060892929ef1dd195`.
+
+- Added Playwright navigation coverage for New Game, Save Slots, Settings, Credits, Multiplayer, Controls Center, and the Guided Tutorial. The test verifies main-menu callback wiring and a live settings toggle.
+- Fixed a real bug in `mpPanel()`: the main-menu Multiplayer button used to leave the menu overlay active over the multiplayer panel, blocking its controls. The panel now closes the menu overlay before opening.
+- Added building-specific 3D silhouettes: solar panels, spaceport landing pad and lights, wind rotor/hub, farm crops, warehouse loading dock/vents, research facility towers/antennas, and alloy foundry crucible/chimney.
+- Added `scripts/test-graphics-quality.js` and registered it in CI. The browser smoke test instantiates all catalogued building types with real Three.js and checks their geometry counts and transforms.
+- Expanded the guided tutorial to 19 lessons, including POIs/Waystones, weather/day/night/survival, and device controls/accessibility. Lesson advancement now checks relevant actions/state; actual construction, wildlife scans, and biological samples are required for their respective lessons. A skip action prevents players from getting trapped when an objective is unavailable.
+- Added a tutorial victory guide for Dominion, Prosperity, Science, and Federation goals, with the Solo AI-only boundary explained.
+- CI run #745 (`47188390994`): `validate` success and `backend-integration` success. Backend job includes PostgreSQL account/save/friends/party/WebSocket integration and desktop/touch-emulated Playwright browser smoke.
+- Render deployment `dep-dc8sdd5g1s2s739pbmb0` for the verified source baseline is **Live**.
+- Standalone `index.html.html` is synchronized byte-for-byte with `index.html`.
+
+**Limitations remain:** browser tests cover menu navigation, representative actions, action wiring, and real Three.js model construction, but not every conditional gameplay button in every game state. Human visual inspection of all graphics and creatures, physical iPad Safari/Xbox testing, real two-device multiplayer recovery, and production account/cloud-save verification are still required for full acceptance.
