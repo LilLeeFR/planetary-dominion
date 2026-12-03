@@ -672,6 +672,17 @@ Implemented on `stage-68-browser-smoke-validation`; awaiting CI verification, me
 - Browser checks cover password reveal/hide, account confirmation visibility, Touchscreen/Xbox/Computer guide navigation, WebGL startup, solar-system labels, HUD/action bar, Solo Play Against AI startup, touch emulation, and viewport overflow.
 - These are automated Chromium checks, not physical iPad Safari, physical Xbox controller, or human visual playthroughs.
 
+## Stage 69 — Species-specific wildlife anatomy and animation detail
+
+Implemented on `stage-69-wildlife-anatomy-detail`; awaiting CI verification, merge, and Render deployment confirmation.
+
+- Added `fpWildlifeVisualProfile(sp)` for deterministic per-species silhouette and body/head proportions across all 42 catalog species.
+- Expanded the procedural creature model with eye sockets/pupils/highlights, snout, mouth and animated jaw, species markings, dorsal crests, armor plates, horns, role-specific feet/claws/hooves, antennae, aquatic gills/fins, and more developed flying membranes/spars/tips.
+- Extended `fpWildlifeAnimate` for jaw, antennae, dorsal details, fins, wings, legs, body, head, and tail motion.
+- Corrected the in-game Field Guide's stale limitations text: hydrology, biome-aware atmosphere, weather/day-night, and solo AI planetary capture are already implemented; Pioneer travel remains route/timer based, not manual free-flight.
+- Added `scripts/test-wildlife-anatomy.js` and CI registration. Local source checks confirm inline JavaScript syntax, test syntax, all 42 profiles, five silhouette classes, 19 body proportion variants, and no aquatic gills assigned to flying species. Full automated validation is still required in CI.
+- Human visual review remains outstanding; the source-level anatomy test cannot certify final visual quality or iPad performance.
+
 ## Instructions for the next ChatGPT conversation
 
 At the time of the Stage 68 work package, the latest verified release remains Stage 67 until Stage 68 CI, merge, and Render verification succeed:
@@ -685,7 +696,7 @@ At the time of the Stage 68 work package, the latest verified release remains St
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–67 are recorded complete. Stage 68 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–68 are recorded complete. Stage 69 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 67 release baseline; always verify the latest status before making a release claim.
 
