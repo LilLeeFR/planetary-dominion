@@ -736,6 +736,17 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 - Original Stage 73 branch run #578 (`47149017129`) passed. PR #69 was closed because its branch predated Stage 71 City Center. Rebased PR #70 is based directly on current main; PR validation run #588 (`47157036110`) has passed the 39-step validation job and is completing PostgreSQL/browser integration.
 - This stage does not add real-time 3D tactical fleet battles; battles, retreat, blockade, and invasions remain strategic simulations.
 
+
+## Stage 74 — Replayable 3D tactical space battles
+
+- Added a 3D tactical replay for active and recent Solo Play Against AI engagements using the existing Three.js renderer.
+- Five ship classes have distinct hull/wing/bridge/engine/weapon models; line, wedge, and screen formations use separate layouts.
+- Battles display moving energy projectiles, impacts, destruction effects, winner/status, and actual recorded casualties. Retreat records player-side losses.
+- Replay history is retained for ten minutes and bounded to the latest 12 engagements. Closing the viewer disposes its scene and restores the normal HUD; Escape also closes it.
+- The strategic simulation continues while the tactical view renders. Multiplayer and standard modes cannot open the viewer.
+- Added `scripts/test-tactical-space-battles.js` and Playwright coverage in `scripts/test-browser-smoke.js`. Current branch full validation is in progress.
+- The battle outcome remains strategic; the 3D replay is not direct ship piloting or physics-based tactical combat.
+
 ## Instructions for the next ChatGPT conversation
 
 Current verified main release: Stage 71 City Center/exit routing plus Stage 72 biological gallery detail:
@@ -748,7 +759,7 @@ Current verified main release: Stage 71 City Center/exit routing plus Stage 72 b
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–72 are merged, CI-validated, and deployed. Stage 71 City Center/exit routing is merged, CI-validated, and deployed. Stage 73 is in PR #70 on a branch rebased onto current main; do not call it complete until both PR checks pass, it is merged, and the matching Render deployment is confirmed Live. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–73 are merged, CI-validated, and deployed. Stage 74 tactical space battle replay is being implemented on branch `stage-74-tactical-space-battles`; do not call it complete until the full branch/PR validation and browser integration pass, it is merged, and Render Live is confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the latest verified main baseline; always verify the latest status before making a release claim.
 
