@@ -716,19 +716,19 @@ Implemented on stage-72-biological-gallery-detail; awaiting CI verification, mer
 
 ## Instructions for the next ChatGPT conversation
 
-At the time of the Stage 72 work package, the latest verified release is Stage 71:
-- Main merge commit: 20198ec5452083febe05117744f3fb7f91047cd9
-- PR #64 merged; Stage 71 main CI run #511 (47145399955) passed validation and PostgreSQL/browser integration.
-- Render deployment dep-dc8p405g1s2s73egva30: Live for the Stage 71 release.
+At the time of the Stage 73 work package, the latest verified release is Stage 72:
+- Main merge commit: 9549852ba48fe649b34806b1c51c97e516bf17ae
+- PR #65 merged; Stage 72 main CI run #543 (47146616023) passed validation and PostgreSQL/browser integration.
+- Render deployment dep-dc8p70jtqb8s73ccngb0: Live for the Stage 72 release.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–71 are recorded complete. Stage 72 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–72 are recorded complete. Stage 73 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
-Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 71 release baseline; always verify the latest status before making a release claim.
+Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 72 release baseline; always verify the latest status before making a release claim.
 
 Preserve the existing account/security, cloud/local saves, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night/weather, standalone HTML delivery, and solo-only AI warfare systems.
 
