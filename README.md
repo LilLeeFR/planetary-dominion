@@ -55,7 +55,7 @@ Open `http://localhost:3000`. If no TURN environment variables are set, STUN-onl
 
 ## Current project continuation status
 
-Stages 34–59 are recorded complete. Stage 59 is the latest verified acceptance/handoff release in the current handoff; later work must first inspect the actual main HEAD, Actions, and Render deployment. The master-prompt acceptance matrix records implemented systems and outstanding physical-device/live-database verification.
+Stages 34–60 are recorded complete. Stage 60 is the latest verified release; it adds automatic party-signaling WebSocket reconnection after transient disconnects. Peer-to-peer host migration remains unsupported. Before further work, inspect the actual main HEAD, Actions, and Render deployment. The master-prompt acceptance matrix records implemented systems and outstanding physical-device/live-database verification.
 
 - [Download the full project ZIP](https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip)
 - [Continue from the ChatGPT handoff guide](https://github.com/LilLeeFR/planetary-dominion/blob/main/CHATGPT_HANDOFF.md)
