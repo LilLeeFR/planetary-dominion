@@ -733,7 +733,7 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 - Player and AI station/defense levels drive physical structures. Station orbit and turret tracking pause when the simulation pauses.
 - Physical warfare visuals are limited to Solo Play Against AI; no such structures are added to multiplayer or standard modes. Rendering caps: three stations and four turrets per planet.
 - Added `scripts/test-warfare-visuals.js`, registered it in CI, and expanded Playwright to create and animate real Three.js station/turret models in Solo Play Against AI.
-- Original Stage 73 branch run #578 (`47149017129`) passed. PR #69 was closed because its branch predated Stage 71 City Center. Rebased PR #70 is based directly on current main; PR validation run #588 (`47157036110`) has passed the 39-step validation job and is completing PostgreSQL/browser integration.
+- PR #70 merged as `ec62fbb2cec3ac277681fbace750efa43afb523a`. PR CI run #592 (`47157689551`) and main CI run #601 (`47158882967`) both passed full validation and PostgreSQL/browser integration. Render deployment `dep-dc8q3ve417fc73a42an0` confirmed Live.
 - This stage does not add real-time 3D tactical fleet battles; battles, retreat, blockade, and invasions remain strategic simulations.
 
 
@@ -749,10 +749,10 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 
 ## Instructions for the next ChatGPT conversation
 
-Current verified main release: Stage 71 City Center/exit routing plus Stage 72 biological gallery detail:
-- Main commit: `905f067844acf55a0a2471d3c55f1e3901c03673`
-- Stage 71 PR #67 merged; main CI run #571 (`47148217363`) passed validation and PostgreSQL/browser integration.
-- Render deployment `dep-dc8papm8bjmc73ddgapg` succeeded for current main.
+Current verified main release: Stage 73 visible orbital stations and planetary defense turrets:
+- Main commit: `ec62fbb2cec3ac277681fbace750efa43afb523a`
+- PR #70 merged; PR CI run #592 (`47157689551`) and main CI run #601 (`47158882967`) passed validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8q3ve417fc73a42an0` confirmed Live.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
