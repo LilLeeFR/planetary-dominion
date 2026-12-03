@@ -2261,16 +2261,17 @@ function fpDrawMap(){
  const cells=FP.explore.discovered||[];ctx.fillStyle='#427f9c';
  for(const key of cells){const a=key.split(','),x=Number(a[0]),z=Number(a[1]);ctx.fillRect(w/2+(x-FP.x/3)*2.2-2,h/2+(z-FP.z/3)*2.2-2,4,4)}
  const known=new Set(cells),knownWaystones=new Set(FP.explore.discoveredWaystones||[]);
- for(const o of FP.objects){
-  if(o.type==='waystone'&&!knownWaystones.has(o.id))continue;
-  const cell=Math.round(o.x/3)+','+Math.round(o.z/3);if(!known.has(cell))continue;
-  const x=w/2+(o.x-FP.x)*2.2,z=h/2+(o.z-FP.z)*2.2;if(x<0||z<0||x>w||z>h)continue;
-  ctx.fillStyle=fpMapMarkerColor(o.type);
-  if(o.type==='waystone'||o.type==='ship'){ctx.beginPath();ctx.arc(x,z,4,0,Math.PI*2);ctx.fill()}else ctx.fillRect(x-2,z-2,4,4);
- }
- // Route only to return points already recorded in the explored map.
+ // Persisted location records keep discovered pins visible after their terrain chunks unload.
  const locs=Array.isArray(FP.explore.discoveredLocations)?FP.explore.discoveredLocations:[],locById=new Map(locs.map(m=>[String(m.id),m]));
  for(const o of FP.objects){const saved=locById.get(String(o.id));if(saved){saved.x=Number(o.x)||0;saved.z=Number(o.z)||0;saved.deploymentApproved=!!(o.returnPoint||o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint);if(o.data?.name)saved.name=o.data.name}}
+ for(const m of locs){
+  if(m.type==='waystone'&&!knownWaystones.has(m.id))continue;
+  const cell=Math.round(m.x/3)+','+Math.round(m.z/3);if(!known.has(cell))continue;
+  const x=w/2+(m.x-FP.x)*2.2,z=h/2+(m.z-FP.z)*2.2;if(x<0||z<0||x>w||z>h)continue;
+  ctx.fillStyle=fpMapMarkerColor(m.type);
+  if(m.type==='waystone'||m.type==='ship'){ctx.beginPath();ctx.arc(x,z,4,0,Math.PI*2);ctx.fill()}else ctx.fillRect(x-2,z-2,4,4);
+ }
+ // Route only to return points already recorded in the explored map.
  const exits=locs.filter(m=>m.type==='ship'||(m.type==='waystone'&&knownWaystones.has(m.id))||(m.type==='building'&&m.deploymentApproved));
  let dest=null;if(exits.length)dest=exits.reduce((a,b)=>Math.hypot(a.x-FP.x,a.z-FP.z)<=Math.hypot(b.x-FP.x,b.z-FP.z)?a:b);
  if(dest){const dx=w/2+(dest.x-FP.x)*2.2,dy=h/2+(dest.z-FP.z)*2.2;ctx.save();ctx.setLineDash([5,6]);ctx.strokeStyle='#f5d77b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w/2,h/2);ctx.lineTo(dx,dy);ctx.stroke();ctx.restore()}
