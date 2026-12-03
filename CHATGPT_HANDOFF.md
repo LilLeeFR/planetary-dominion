@@ -707,14 +707,18 @@ Merged into `main` via PR #63: `0b23543de981e2d8b0afcc31da9770cd9697764c`.
 - Existing saved buildings do not replay the effect; animation pauses with the simulation and stale effects are cleaned up on world switches.
 - Added `scripts/test-building-construction.js` and CI registration.
 
-### City Center and exploration exit routing — implementation in progress
+### City Center and exploration exit routing — merged and deployed
 
-- Added a biome-accented City Center plaza with central beacon, three exterior service structures, lighting, segmented walkway, and a separate Pioneer landing pad.
-- First-time exploration starts at the City Center. On later visits, saved coordinates are the default; explicitly selected City Center or discovered waystone overrides them.
-- Random terrain decoration, caches, waystones, and wildlife avoid the plaza.
-- City Center is a physical approved return building with no interior; returning still requires proximity and the existing hold-to-interact action.
+- PR #67 merged as `905f067844acf55a0a2471d3c55f1e3901c03673`.
+- PR CI run #570 (`47147754549`) and main run #571 (`47148217363`) passed full validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8papm8bjmc73ddgapg` confirmed Live.
+- Added a biome-accented City Center plaza with central beacon, exterior service structures, lighting, a segmented walkway, and a separate Pioneer landing pad.
+- First-time exploration starts at the City Center. Saved position is the default on return visits; an explicitly selected City Center or discovered waystone overrides it.
+- Random decoration, caches, waystones, and wildlife avoid the plaza.
+- The City Center is a physical approved return building with no interior; return still requires proximity and hold-to-interact.
 - Both maps retain discovered pins after terrain chunks unload and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
-- Added `scripts/test-arrival-city-center.js`, CI registration, and updated continuous-entry/deployment-map tests. Full CI, PR merge, and Render verification remain pending.
+- Added `scripts/test-arrival-city-center.js` and updated continuous-entry/deployment-map regression coverage.
+
 
 ## Stage 72 — Biological gallery detail and full requirement traceability
 
@@ -728,17 +732,17 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 
 ## Instructions for the next ChatGPT conversation
 
-Current verified main release: Stage 72 biological gallery and traceability package:
-- Main merge commit: 9549852ba48fe649b34806b1c51c97e516bf17ae
-- PR #65 merged; Stage 72 CI run #537 (47146195201) passed validation and PostgreSQL/browser integration.
-- Render deployment dep-dc8p70jtqb8s73ccngb0: Live for the Stage 72 release.
+Current verified main release: Stage 71 City Center and exploration exit-routing package (including Stage 72 gallery):
+- Main merge commit: 905f067844acf55a0a2471d3c55f1e3901c03673
+- PR #67 merged; Stage 71 City Center CI run #570 (47147754549) and main run #571 (47148217363) passed validation and PostgreSQL/browser integration.
+- Render deployment dep-dc8papm8bjmc73ddgapg: Live for the City Center release. Stage 71 construction and Stage 72 gallery remain included.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–70 are merged, CI-validated, and deployed. Stage 71 building construction is merged, CI-validated, and Live. Stage 72 gallery detail and requirement traceability are merged and deployed. Stage 71 City Center and exit routing is in progress on branch stage-71-city-center-and-exit-routing-final; do not call it complete until CI, merge, and Render Live are verified. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–72 are merged, CI-validated, and deployed. Stage 71 includes visible building construction, the planetary City Center, and discovered-only exploration exit routing. Stage 73 visible orbital/planetary defense models are in development on a separate branch; do not call them complete until browser and integration tests pass. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 71 release baseline; always verify the latest status before making a release claim.
 
