@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 72 main merge commit `9549852ba48fe649b34806b1c51c97e516bf17ae`.
+**Audit baseline:** Stage 71 City Center main release `905f067844acf55a0a2471d3c55f1e3901c03673` (Stage 72 remains included).
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -33,7 +33,7 @@
 | 23 | Dedicated Touchscreen, Xbox, and Computer controls pages with visual Xbox layout | **Implemented / automated browser-tested** | Stage 68 Playwright smoke tests open the controls center, verify the menu overlay closes correctly, and navigate Xbox and Computer tabs. Physical controller navigation remains untested. |
 | 24 | Account/save compatibility, autosave, cloud/local saves, friends, parties, reconnect and multiplayer reliability | **Implemented / automated contract-tested; live integration outstanding** | Stages 51 and 60–64 cover backend contracts, signaling reconnection, WebRTC replacement peers, party presence, best-effort snapshot recovery, and PostgreSQL account/save/friends/party integration. Stage 67 (main merge `d839c0d532291f595ee6fc55dd16a19e93b2b7d5`, PR #60) adds PostgreSQL-backed, per-party/per-game-session host claims. The server locks the party row, keeps the original host as target while online, otherwise selects the earliest online successor, and grants a 12-second claim to one authenticated WebSocket connection only. PR run #386 (`47134923838`) passed game validation and PostgreSQL 16 integration, including two simultaneous tabs for one guest account and exactly-one-claim assertion. This coordinates elections within the current Render signaling process; it does not make P2P simulation server-authoritative. Unsynchronized host changes can still be lost, no host can be elected when all eligible members are offline, and real two-device recovery remains untested. Production PostgreSQL round trips remain unperformed. |
 | 25 | iPad Safari performance and responsive UI | **Implemented / static and automated checks; physical device test outstanding** | Touch-aware terrain/chunk/particle budgets and responsive controls exist. No physical iPad Safari performance session was performed. |
-| 26 | Full integration and bug/acceptance testing | **Stages 71–72 suite passed; Stage 73 branch suite passed, PR integration pending** | Stage 71 construction PR CI #506 and main #507 passed; Stage 72 gallery/traceability PR CI #537 passed. Main push run #546 is being verified. Stage 71 City Center has a separate full validation and PostgreSQL/browser run pending. Physical device and human visual tests remain outstanding. |
+| 26 | Full integration and bug/acceptance testing | **Stages 71–72 suite passed; Stage 73 branch suite passed, PR integration pending** | Stage 71 construction PR CI #506 and main #507 passed; Stage 71 City Center PR #67 and main run #571 (`47148217363`) passed validation and PostgreSQL/browser integration. Render deployment `dep-dc8papm8bjmc73ddgapg` succeeded. Stage 72 PR CI #537 passed and its main release is included. Stage 73 PR #70 validation run #588 is in progress; the separate branch run #578 passed. Physical device and human visual tests remain outstanding. |
 | 27 | Full updated HTML, Copy All HTML Code, downloadable HTML, ZIP, handoff and deployment report | **Implemented / automated-tested; City Center parity rerun pending** | Stage 55 adds startup-screen copy/download. Stages 70–72 keep index.html.html byte-for-byte synchronized with index.html; test-html-delivery.js enforces parity. The GitHub main-branch ZIP, handoff, acceptance matrix, and 30-section requirement traceability are maintained. |
 | 28 | Final checklist classifying completed, partial, untested, and external blockers | **Delivered in this document** | See the external verification list below. |
 
@@ -89,14 +89,14 @@ Status: Merged and deployed.
 - Existing saved buildings do not replay construction; animation pauses with simulation and stale effects are cleaned up on world switches.
 - `scripts/test-building-construction.js` validates animation, pause behavior, and cleanup.
 
-### City Center and exploration exit routing — implementation in progress
+### City Center and exploration exit routing — merged and deployed
 
 - Added a biome-accented City Center plaza with central beacon, three exterior service structures, lighting, segmented walkway, and a separate Pioneer landing pad.
 - First-time exploration starts at the City Center. On later visits, saved coordinates are the default; explicitly selected City Center or discovered waystone overrides them.
 - Random terrain decoration, caches, waystones, and wildlife avoid the plaza.
 - City Center is a physical approved return building with no interior; returning still requires proximity and the existing hold-to-interact action.
 - Both maps retain discovered pins after terrain chunks unload and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
-- Added `scripts/test-arrival-city-center.js`, CI registration, and updated continuous-entry/deployment-map tests. Full CI, merge, and Render verification remain pending.
+- Added `scripts/test-arrival-city-center.js`, CI registration, and updated continuous-entry/deployment-map tests. PR #67 merged as `905f067844acf55a0a2471d3c55f1e3901c03673`; main CI run #571 (`47148217363`) passed validation and PostgreSQL/browser integration. Render deployment `dep-dc8papm8bjmc73ddgapg` succeeded.
 
 ## Stage 72 — Biological gallery detail and full requirement traceability
 
@@ -105,11 +105,11 @@ Status: Merged and deployed.
 - Extended the wildlife anatomy regression suite to validate behavior descriptions and gallery appearance/behavior fields.
 - Added MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md with explicit classifications for all 30 numbered sections of the user's master prompt, including known limitations and external test blockers.
 - Added scripts/test-master-prompt-traceability.js and registered it in CI to enforce all 30 section headings and status classifications.
-- Stage 72 is pending full CI, merge, and Render deployment.
+- PR #65 merged as `9549852ba48fe649b34806b1c51c97e516bf17ae`; PR CI run #537 (`47146195201`) passed validation and PostgreSQL/browser integration. Render deployment `dep-dc8p70jtqb8s73ccngb0` confirmed Live.
 
 ## Stage and source-of-truth notes
 
-- Stages **34–70** are merged, CI-validated, and deployed. Stage 71 building construction is merged, CI-validated, and Live. Stage 72 biological gallery detail and the 30-section traceability checklist are merged and deployed. Stage 71 City Center and map exit routing is implemented on branch `stage-71-city-center-and-exit-routing-final` and remains pending full CI, merge, and Render verification.
+- Stages **34–72** are merged, CI-validated, and deployed. Stage 71 City Center/exit routing is merged, CI-validated, and deployed. Stage 73 visible orbital stations and planetary defense turrets are on PR #70, rebased onto current main; validation run #588 is pending PostgreSQL/browser completion.
 - Stages **1–33** are not individually documented in the current handoff. Do not infer their stage-by-stage status; inspect the source and original records if those historical stage numbers matter.
 - A feature listed as implemented above is not a claim of physical-device visual verification.
 - Stage 60 restores the authenticated signaling WebSocket after transient interruption. Stage 61 requests a replacement peer connection from the still-active host after a guest's WebRTC data channel closes. Stage 62 broadcasts multi-tab-aware online/offline party presence. Stage 63 introduced best-effort guest snapshot succession. Stage 67 adds a PostgreSQL-backed, party-row-serialized host claim so only one authenticated WebSocket tab can promote itself for a given party/game session; the claim expires after 12 seconds to permit retry if abandoned. The election still depends on online party presence in the current Render signaling process, does not recover unsynchronized host changes, and cannot elect a host when no eligible member is online. Stage 64 and Stage 67 run isolated PostgreSQL 16 integration coverage in CI; they do not test or alter the production Render database.
@@ -121,5 +121,5 @@ Status: Merged and deployed.
 - Adds detailed 3D orbital station models and physical planetary defense turret models, driven by saved player and AI faction station/defense levels.
 - Stations orbit in planetary view; turret heads track. These visual updates pause when the simulation pauses.
 - Physical warfare visuals are restricted to Solo Play Against AI. Rendering is capped at three stations and four turrets per planet.
-- Added `scripts/test-warfare-visuals.js` and Playwright coverage. Latest Stage 73 branch run #578 (`47149017129`) passed; PR integration against current main is pending.
+- Added `scripts/test-warfare-visuals.js` and Playwright coverage. Latest Original Stage 73 branch run #578 (`47149017129`) passed. Rebased PR #70 is based on current main and its full validation run #588 (`47157036110`) is in progress.
 - **Known limitation:** Fleet battles, losses, retreats, blockades, and invasions remain strategic simulation outcomes; real-time 3D tactical fleet battles are not implemented.
