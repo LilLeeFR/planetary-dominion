@@ -555,8 +555,8 @@ function plRefreshWarfareStructures(){
  warfareVisualGroup=new T.Group();warfareVisualGroup.userData.warfareVisuals=true;warfareVisualGroup.userData.defenseCount=defenseCount;warfareVisualGroup.userData.stationCount=stationCount;plGrp.add(warfareVisualGroup);
  if(stationCount){
   warfareOrbitGroup=new T.Group();warfareVisualGroup.add(warfareOrbitGroup);
-  const path=new T.Mesh(new T.TorusGeometry(curP.r*1.48,.012,4,64),new T.MeshBasicMaterial({color:0x4fbed7,transparent:true,opacity:.35,depthWrite:false}));path.rotation.x=Math.PI/2;warfareOrbitGroup.add(path);
-  for(let i=0;i<stationCount;i++){const station=buildOrbitalStationModel(),angle=i*Math.PI*2/stationCount;station.position.set(Math.cos(angle)*curP.r*1.48,0,Math.sin(angle)*curP.r*1.48);station.scale.setScalar(curP.r*.078);station.rotation.y=-angle;warfareOrbitGroup.add(station)}
+  const path=new T.Mesh(new T.TorusGeometry(curP.r*1.25,.012,4,64),new T.MeshBasicMaterial({color:0x4fbed7,transparent:true,opacity:.35,depthWrite:false}));path.rotation.x=Math.PI/2;warfareOrbitGroup.add(path);
+  for(let i=0;i<stationCount;i++){const station=buildOrbitalStationModel(),angle=i*Math.PI*2/stationCount;station.position.set(Math.cos(angle)*curP.r*1.25,0,Math.sin(angle)*curP.r*1.25);station.scale.setScalar(curP.r*.075);station.rotation.y=-angle;warfareOrbitGroup.add(station)}
  }
  if(defenseCount){
   const placements=[[.12,.35],[-.08,1.7],[.16,3.15],[-.2,4.8]];
