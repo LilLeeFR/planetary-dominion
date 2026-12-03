@@ -50,6 +50,7 @@ for(let i=0;i<profiles.length;i++){
  const p=profiles[i];
  assert.ok(p.tailLength>=.56&&p.tailLength<1.5,'species tail proportions remain bounded');
  assert.ok(p.crestCount>=2&&p.crestCount<=5,'dorsal crest count is bounded');
+ assert.equal(p.mouthType,ids[i].role==='predator'?'fang':ids[i].role==='herbivore'?'grazing':'beak','mouth anatomy matches creature feeding role');
  assert.ok(p.markingCount>=2&&p.markingCount<=5,'individual species markings are bounded');
  assert.ok(['hoof','claw','pad'].includes(p.footStyle),'creature foot anatomy matches its role');
  assert.equal(JSON.stringify(p),JSON.stringify(context.profilesAgain[i]),'species visual profiles are deterministic');
@@ -94,6 +95,7 @@ for(const species of ids){
  const rig=model.g.userData.wildlifeRig;
  assert.ok(model.g.children.length>=12,species.id+' has a detailed multi-part creature model');
  assert.ok(rig.body&&rig.head&&rig.snout&&rig.jaw&&rig.tail,species.id+' has complete core body and facial anatomy');
+ assert.ok(rig.mouthFeatures.length>=1,species.id+' has species-appropriate teeth or beak');
  assert.equal(rig.eyes.length,2,species.id+' has a pair of visible eyes');
  assert.ok(rig.dorsal.length>=2,species.id+' has a species-specific dorsal profile');
  if(species.role==='predator')assert.ok(model.legs.every(leg=>leg.children.length>=4),species.id+' has clawed feet');
