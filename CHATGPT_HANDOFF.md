@@ -695,20 +695,20 @@ Implemented on stage-70-first-person-player-avatar; awaiting CI verification, me
 
 ## Instructions for the next ChatGPT conversation
 
-At the time of the Stage 68 work package, the latest verified release remains Stage 67 until Stage 68 CI, merge, and Render verification succeed:
-- Main merge commit: d839c0d532291f595ee6fc55dd16a19e93b2b7d5
-- GitHub Actions PR run #386 (47134923838): success; game validation and PostgreSQL 16 integration jobs passed.
-- Render deployment dep-dc8oc6m7bikc73b7vl9g: Live for the Stage 67 code release.
-- Latest documentation deployment dep-dc8ocgib05ps73citoq0: Live.
+At the time of the Stage 70 work package, the latest verified release is Stage 69:
+- Main merge commit: d5d1200498e5717a8408e1bb4dd70ba1b26af983
+- PR #62 merged; Stage 69 CI run #433 (47140545830) passed game validation and PostgreSQL/browser integration.
+- Main-branch CI run #435 (47140885442) passed both validation and backend/browser integration jobs.
+- Render deployment dep-dc8oplom7kps7381v2cg: Live for the Stage 69 release.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–68 are recorded complete. Stage 69 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–69 are recorded complete. Stage 70 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
-Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 67 release baseline; always verify the latest status before making a release claim.
+Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 69 release baseline; always verify the latest status before making a release claim.
 
 Preserve the existing account/security, cloud/local saves, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night/weather, standalone HTML delivery, and solo-only AI warfare systems.
 
