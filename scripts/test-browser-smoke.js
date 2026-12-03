@@ -69,6 +69,7 @@ async function stopServer(){
   assert.ok(scene.barButtons>0,'game action bar is rendered');
   assert.equal(scene.menuDisplay,'none','starting a game closes the main menu');
   const shipFollow=await page.evaluate(()=>{
+   S.startingSelection=false;
    ensureStage3();
    const destination=world.planets.find(p=>p.id!==S.ship.location);
    if(!destination)throw new Error('Pioneer follow test requires another planet');
