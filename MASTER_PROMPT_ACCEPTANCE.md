@@ -151,3 +151,11 @@ Status: Merged and deployed.
 - The heartbeat timer is unreferenced and cleared when the HTTP server closes.
 - Added `scripts/test-websocket-heartbeat.js` for live-pong acknowledgement, silent/dead socket cleanup, ping exceptions, interval registration, and timer shutdown. Registered the test in the main GitHub Actions workflow.
 - Automated CI verification is pending for this commit. This does not replace the outstanding real two-device disconnect/reconnect test or production cloud-save round trip.
+
+
+## Stage 77 — Requirement 26: hidden-tab performance and animation scheduling
+
+- Added a single-frame guarded requestAnimationFrame scheduler. When the document becomes hidden, any pending animation frame is cancelled and no new frame is scheduled. When the document becomes visible, the frame timestamp is reset and one frame is scheduled, avoiding hidden-tab callback churn and a large resumed delta.
+- Added `scripts/test-performance-optimization.js` and registered it in GitHub Actions. It verifies adaptive pixel-ratio caps, reduced touch decoration instance budgets, distance-based planet LOD, disposal of replaced geometry and removed scene resources, throttled foreground/background simulation cadence, and hidden-tab pause/resume scheduling.
+- The existing desktop and touch-emulated Playwright browser smoke suite remains in CI. Physical iPad Safari memory, thermal, frame-time, and long-session profiling remain external acceptance blockers.
+- GitHub Actions and Render deployment status for this update are pending verification.
