@@ -52,6 +52,7 @@ assert.equal(constructionAnimations.length,0,'completed construction animation i
 assert.equal(plGrp.children.length,0,'completed scaffold is removed from the planet scene');
 assert.equal(building.scale.value,1.1,'completed building reaches its intended final scale');
 assert.ok(source.includes('pendingBuildingAnimations.add(b.id)'),'new buildings are queued for one-time construction animation');
+assert.ok(extractFunction('startWorld').includes('pendingBuildingAnimations.clear()')&&extractFunction('startWorld').includes('constructionAnimations.length=0'),'switching or loading worlds clears stale construction animations');
 assert.ok(extractFunction('mk').includes('fpStartBuildingConstruction'),'building model creation starts the assembly effect');
 assert.ok(source.includes('updateBuildingConstruction(live?dt:0)'),'construction animation obeys simulation pause state');
 assert.ok(source.includes('wireframe:true')&&source.includes('OctahedronGeometry(.09,0)'),'construction uses a holographic scaffold and animated assembly drone');
