@@ -4135,7 +4135,7 @@ fpCreatureModel=function(sp){
  const add=(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{
   const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.set(rx,ry,rz);parent.add(mesh);return mesh;
  };
- const sphere=(parent,material,x,y,z,sx,sy,sz,detail=14)=>add(parent,new T.SphereGeometry(.5,detail,Math.max(8,Math.floor(detail*.65))),material,x,y,z,sx,sy,sz);
+ const sphere=(parent,material,x,y,z,sx,sy,sz,detail=14)=>{const mesh=add(parent,new T.SphereGeometry(.5,detail,Math.max(8,Math.floor(detail*.65))),material,x,y,z,sx,sy,sz);mesh.userData.baseScale={x:sx,y:sy,z:sz};return mesh};
  const bodyY=small?.57:flying?.68:predator?.66:.72;
  const body=sphere(g,main,0,bodyY,0,.78*profile.bodyScale[0],.52*profile.bodyScale[1],1.05*profile.bodyScale[2],20);
  const chest=sphere(g,main,0,bodyY+.02,.38,.55*profile.bodyScale[0],.55*profile.bodyScale[1],.52,16);
@@ -4311,13 +4311,13 @@ function fpWildlifeAnimate(dt){
   }else if(rig.head)rig.head.rotation.y=Math.sin(idle)*.08;
   if(rig.eyes)for(let eye=0;eye<rig.eyes.length;eye++){
    const blink=Math.pow(Math.max(0,Math.cos(FP.clock*(alert?1.15:.7+individualMood*.08)+c.phase+eye*2.7)),36);
-   rig.eyes[eye].scale.y=1-blink*.78;
+   rig.eyes[eye].scale.y=(rig.eyes[eye].userData.baseScale?.y||rig.eyes[eye].scale.y)*(1-blink*.78);
   }
   if(rig.brows)for(let i=0;i<rig.brows.length;i++)rig.brows[i].position.y=(rig.brows[i].userData.baseY||rig.brows[i].position.y)+Math.sin(idle+i)*.008;
   const breath=1+Math.sin(FP.clock*(patient?.8:1.6)+c.phase)*.018;
-  if(rig.body){rig.body.scale.y=(c.state==="resting"?.78:breath)*(1+Math.sin(FP.clock*2+c.phase)*.012);rig.body.rotation.x=c.state==="feeding"?.12:c.state==="hunting"?-.1:moving?gait*.025:Math.sin(idle)*.018}
-  if(rig.chest)rig.chest.scale.y=breath;
-  if(rig.rump)rig.rump.scale.y=breath;
+  if(rig.body){rig.body.scale.y=(rig.body.userData.baseScale?.y||rig.body.scale.y)*(c.state==="resting"?.78:breath)*(1+Math.sin(FP.clock*2+c.phase)*.012);rig.body.rotation.x=c.state==="feeding"?.12:c.state==="hunting"?-.1:moving?gait*.025:Math.sin(idle)*.018}
+  if(rig.chest)rig.chest.scale.y=(rig.chest.userData.baseScale?.y||rig.chest.scale.y)*breath;
+  if(rig.rump)rig.rump.scale.y=(rig.rump.userData.baseScale?.y||rig.rump.scale.y)*breath;
   if(rig.neck)rig.neck.rotation.x=c.state==="feeding"?.14+Math.sin(FP.clock*4+c.phase)*.08:Math.sin(idle*.8)*.025;
   if(rig.tailPivot)rig.tailPivot.rotation.y=Math.sin(FP.clock*(playful?3.4:1.8)+c.phase)*(playful?.48:.2)+(c.state==="fleeing"?.2:0);
   if(rig.tailPivot)rig.tailPivot.rotation.x=Math.sin(idle*1.3)*.08;
