@@ -67,3 +67,8 @@ The downloadable standalone HTML is `index.html.html`, synchronized byte-for-byt
 - [Review all 30 master-prompt requirements](MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md)
 
 Physical iPad Safari and Xbox testing, a human desktop visual playthrough, real two-device multiplayer recovery, and production account/database round trips remain outstanding. The automated CI suite does not substitute for those external acceptance checks.
+
+
+## Latest whole-game quality audit
+
+See [QUALITY_AUDIT.md](QUALITY_AUDIT.md) for the latest verified tutorial, UI interaction, and wildlife personality improvements, along with the remaining visual and hardware acceptance checks.
