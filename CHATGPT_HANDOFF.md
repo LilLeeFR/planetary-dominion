@@ -586,10 +586,20 @@ Merged into `main`, full CI-validated, and confirmed Live on Render.
 - The test uses an isolated CI database only; it does not connect to or modify the production Render database.
 - Added `scripts/test-postgres-integration.js`; the existing static/contract suites remain intact.
 
+### Stage 65 — Accessible Account Password Visibility Controls
+
+Implemented on the feature branch and submitted for full CI validation. This stage closes the account-form presentation gap without changing authentication APIs, password storage, account records, or session behavior.
+
+- Replaced the text-only Show/Hide password control with inline eye and eye-off SVG icons.
+- Added accessible dynamic labels, a title, and `aria-pressed` state for assistive technology.
+- Toggling visibility synchronizes the password and confirmation inputs; the confirmation field inherits the current visibility state when account-creation mode is opened.
+- Added `scripts/test-password-visibility.js` and registered it in the main CI workflow.
+- No account data or password values are persisted or transmitted by the visibility control; existing authentication submission behavior is unchanged.
+
 ## Remaining stage roadmap
 
-- **Stages 37–64 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
-- **Stages 52–64 — COMPLETE.** Planetary day/night lighting, wildlife reproduction and juvenile growth, continuous zoom-to-first-person entry with discovered-waystone start preferences, standalone HTML copy/download, spherical rivers/lakes, field salvage recovery, integrated vehicle/exploration/biology research, weather gameplay effects, and the 28-point acceptance/handoff package are merged and CI-validated. The Stage 64 deployment `dep-dc8nn7dg1s2s73eec210` is `live`. See the individual stage records above.
+- **Stages 37–65 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
+- **Stages 52–65 — COMPLETE.** Planetary day/night lighting, wildlife reproduction and juvenile growth, continuous zoom-to-first-person entry with discovered-waystone start preferences, standalone HTML copy/download, spherical rivers/lakes, field salvage recovery, integrated vehicle/exploration/biology research, weather gameplay effects, and the 28-point acceptance/handoff package are merged and CI-validated. The Stage 64 deployment `dep-dc8nn7dg1s2s73eec210` is `live`. See the individual stage records above.
 - **Stage 51 — Final Integration — COMPLETE.** The backend connection error-boundary repair and cross-system CI contracts are merged and validated. See the Stage 51 record above. Physical browser/iPad/Xbox testing remains an explicit limitation.
 
 ## Detailed gameplay requirements to preserve and finish
@@ -622,7 +632,7 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-At the time this handoff was finalized, the latest release is Stage 64:
+At the time this handoff was finalized, the latest release is Stage 65:
 - Main merge commit: d27a9d5ab8de61f8368f618ac3c165c7240b6c58
 - GitHub Actions PR run #323 (47126130607): success; game validation and PostgreSQL integration jobs passed.
 - GitHub Actions main push run #324 (47126317635): success; game validation and PostgreSQL integration jobs passed.
