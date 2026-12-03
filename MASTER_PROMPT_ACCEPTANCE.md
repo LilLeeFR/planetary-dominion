@@ -2,7 +2,7 @@
 
 **Audit baseline:** Stage 76 multiplayer reliability update `65c6ad105f4bc9b9f08bbf6c89ce67469a4551d8`.n release `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`.
 
-**Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
+**Scope note:** This condensed acceptance matrix groups the original prompt into 28 functional topics. The companion `MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md` is the authoritative one-to-one checklist for all 30 numbered sections of the user's master prompt.**Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
 ## Requirement-by-requirement status
 
@@ -159,3 +159,11 @@ Status: Merged and deployed.
 - Added `scripts/test-performance-optimization.js` and registered it in GitHub Actions. It verifies adaptive pixel-ratio caps, reduced touch decoration instance budgets, distance-based planet LOD, disposal of replaced geometry and removed scene resources, throttled foreground/background simulation cadence, and hidden-tab pause/resume scheduling.
 - The existing desktop and touch-emulated Playwright browser smoke suite remains in CI. Physical iPad Safari memory, thermal, frame-time, and long-session profiling remain external acceptance blockers.
 - GitHub Actions and Render deployment status for this update are pending verification.
+
+
+## Stage 78 — Final bug audit and acceptance gate
+
+- Added `scripts/test-final-acceptance-audit.js` and registered it in the main GitHub Actions workflow.
+- The gate checks exact source/downloadable HTML parity, JavaScript syntax, existence and uniqueness of every CI script, coverage of the key browser/PostgreSQL/control/multiplayer/performance/acceptance suites, all 30 traceability classifications, external blockers, and backend/Render delivery configuration.
+- The audit does not misrepresent emulated browser coverage as physical-device acceptance. Manual desktop visual review, physical iPad Safari, physical Xbox, real two-device multiplayer, and production PostgreSQL/account round trips remain outstanding.
+- CI and Render status for the final acceptance-gate commit are pending verification.
