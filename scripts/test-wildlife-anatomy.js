@@ -71,6 +71,37 @@ assert.ok(extractFunction('fpCreateCorpseMesh').includes('fpGlobePoint'),'biolog
 assert.ok(extractFunction('fpCorpseUpdate').includes('fpGlobePoint'),'corpse fall animation stays attached to spherical terrain');
 assert.ok(extractFunction('fpKillCreature').includes('yaw:c.surfaceYaw??0'),'corpse orientation preserves the animal surface heading');
 assert.ok(extractFunction('fpWildlifeRestoreCreature').includes('flightAltitude'),'restored flying species initialize a smooth takeoff state');
+class FakeVector{set(x,y,z){this.x=x;this.y=y;this.z=z}}
+class FakeGroup{
+ constructor(){this.children=[];this.userData={};this.position=new FakeVector();this.rotation={x:0,y:0,z:0};this.scale={set(){},setScalar(){}}}
+ add(child){this.children.push(child);child.parent=this}
+}
+class FakeMesh{
+ constructor(geometry,material){this.geometry=geometry;this.material=material;this.position=new FakeVector();this.rotation={x:0,y:0,z:0};this.scale={set(){},setScalar(){}};this.userData={}}
+}
+class FakeGeometry{constructor(...args){this.args=args}}
+class FakeMaterial{constructor(args){this.args=args}}
+class FakeColor{constructor(value){this.value=value}multiplyScalar(){return this}}
+const fakeThree={
+ Group:FakeGroup,Mesh:FakeMesh,Color:FakeColor,MeshLambertMaterial:FakeMaterial,
+ SphereGeometry:FakeGeometry,ConeGeometry:FakeGeometry,CylinderGeometry:FakeGeometry,
+ BoxGeometry:FakeGeometry,OctahedronGeometry:FakeGeometry
+};
+const modelContext=vm.createContext({T:fakeThree,hashStr:context.hashStr,fpWildlifeVisualProfile:context.fpWildlifeVisualProfile});
+vm.runInContext(source.slice(modelStart,modelEnd+3)+'\nglobalThis.makeCreature=fpCreatureModel;',modelContext);
+for(const species of ids){
+ const model=modelContext.makeCreature({id:species.id,role:species.role,size:1,color:0x88aacc});
+ const rig=model.g.userData.wildlifeRig;
+ assert.ok(model.g.children.length>=12,species.id+' has a detailed multi-part creature model');
+ assert.ok(rig.body&&rig.head&&rig.snout&&rig.jaw&&rig.tail,species.id+' has complete core body and facial anatomy');
+ assert.equal(rig.eyes.length,2,species.id+' has a pair of visible eyes');
+ assert.ok(rig.dorsal.length>=2,species.id+' has a species-specific dorsal profile');
+ if(species.role==='predator')assert.ok(model.legs.every(leg=>leg.children.length>=4),species.id+' has clawed feet');
+ if(species.role==='flying')assert.ok(rig.wings&&rig.wings.children.length===6,species.id+' has paired membrane wings, spars and tips');
+ if(rig.profile.gillCount)assert.equal(rig.fins.length,2,species.id+' has paired aquatic fins');
+ if(rig.profile.antennaCount)assert.ok(rig.antennae.length>=2,species.id+' has sensory antennae');
+ if(species.role==='rare')assert.ok(rig.shell,species.id+' has a rare-species armor/shell feature');
+}
 const animate=extractFunction('fpWildlifeAnimate');
 assert.ok(animate.includes('fpWildlifeOrientModel')&&animate.includes('fpWildlifeFlightState'),'living creatures update spherical heading and flight transitions');
 for(const feature of ['rig.jaw','rig.antennae','rig.dorsal','rig.fins','rig.wings','rig.legs']){
