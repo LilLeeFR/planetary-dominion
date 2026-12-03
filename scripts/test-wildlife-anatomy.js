@@ -76,7 +76,7 @@ const modelStart=source.lastIndexOf('fpCreatureModel=function(sp){');
 const modelEnd=source.indexOf('\n};\nconst fpSpawnCreaturesStage45',modelStart);
 assert.ok(modelStart>=0&&modelEnd>modelStart,'active procedural creature model exists');
 const model=source.slice(modelStart,modelEnd);
-for(const feature of ['profile.bodyScale','profile.headScale','jaw','snout','dark','pale','profile.markingCount','profile.crestCount','profile.hornCount','profile.gillCount','profile.antennaCount','profile.wingSpan','footGeometry','toe','wildlifeRig']){
+for(const feature of ['profile.bodyScale','profile.headScale','jaw','snout','dark','pale','profile.markingCount','profile.crestCount','profile.hornCount','profile.gillCount','profile.antennaCount','profile.wingSpan','profile.footStyle','toe','wildlifeRig']){
  assert.ok(model.includes(feature),'creature model includes '+feature);
 }
 assert.ok(source.includes('function fpWildlifeOrientModel'),'creatures and remains use a shared spherical orientation helper');
