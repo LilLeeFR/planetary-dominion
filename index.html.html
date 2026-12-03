@@ -878,8 +878,15 @@ function shipPanel(){
  const tr=sh.transit?"<span id=\"shipTravelStatus\">In transit: "+world.planets[sh.transit.from].name+" → "+world.planets[sh.transit.to].name+" · ARRIVAL IN "+remaining.toFixed(1)+" seconds ("+Math.floor(sh.transit.elapsed/sh.transit.duration*100)+"%)</span>":"Docked at "+world.planets[sh.location].name;
  const weapons=1+techLevel("advancedWeapons")+techLevel("shipWeaponsMk2")+2*techLevel("shipWeaponsMk3"),defense=techLevel("defenseSystems")+techLevel("shieldGrid")+2*techLevel("fortressDoctrine");
  const controls=sh.transit?"<p>Cargo controls are unavailable until the ship docks.</p>":"<button onclick='loadShipCargo()'>Load basic cargo</button> <button onclick='unloadShipCargo()'>Unload cargo</button> "+(view==="sys"?"<button onclick='landAtShip()'>Land / inspect destination</button>":"");
- show("<h3>"+sh.name+" — Pioneer</h3><p>"+tr+"</p><p>Fuel: "+sh.fuel.toFixed(0)+" / "+sh.maxFuel+"</p><p>Cargo: "+used.toFixed(0)+" / "+pioneerCapacity()+" — "+cargo+"</p><p>Technology: Engine "+(S.done.propulsion?"Ion":"Standard")+" · Weapon rating "+weapons+" · Defense rating "+defense+" · Capacity "+pioneerCapacity()+"</p><p>Travel uses elapsed real time. The ship moves along the route in step with the countdown. Its destination becomes its location only on arrival.</p>"+controls+"<button onclick='tradePanel()'>Trade routes</button>");
+ const follow=sh.transit?"<button onclick='togglePioneerCameraFollow()'>"+(SC.follow===-2?"Stop following Pioneer":"Follow traveling Pioneer")+"</button>":"";
+ show("<h3>"+sh.name+" — Pioneer</h3><p>"+tr+"</p><p>Fuel: "+sh.fuel.toFixed(0)+" / "+sh.maxFuel+"</p><p>Cargo: "+used.toFixed(0)+" / "+pioneerCapacity()+" — "+cargo+"</p><p>Technology: Engine "+(S.done.propulsion?"Ion":"Standard")+" · Weapon rating "+weapons+" · Defense rating "+defense+" · Capacity "+pioneerCapacity()+"</p><p>Travel uses elapsed real time. The ship moves along the route in step with the countdown. Its destination becomes its location only on arrival.</p>"+follow+controls+"<button onclick='tradePanel()'>Trade routes</button>");
 }
+window.togglePioneerCameraFollow=function(){
+ if(!S?.ship?.transit||!SC.shipMesh?.visible)return say("The Pioneer can be followed while it is travelling.");
+ if(SC.follow===-2){SC.follow=-1;SC.tt.copy(SC.t);say("Pioneer camera follow disabled.")}
+ else{SC.follow=-2;SC.dd=Math.min(SC.dd,32);say("Camera following the travelling Pioneer. Drag or rotate to look around; zoom remains available.")}
+ shipPanel();
+};
 window.landAtShip=function(){ensureStage3();if(S.ship.transit)return say("Wait until the Pioneer docks before landing");if(view!=="sys")return say("Return to the solar-system view first");travel(S.ship.location)};
 
 window.loadShipCargo=function(){
@@ -1875,10 +1882,16 @@ p.sm.scale.setScalar(1)});
 SC.star.scale.setScalar(Math.max(1,SC.dist*.012/8))}
 function solarFrameDistance(){if(!world||!world.planets.length)return 120;let extent=0;for(const p of world.planets)extent=Math.max(extent,p.orbit+p.r);const vfov=camSys.fov*Math.PI/180,aspect=Math.max(.35,camSys.aspect||innerWidth/innerHeight),hfov=2*Math.atan(Math.tan(vfov/2)*aspect),lim=Math.max(.08,Math.min(vfov,hfov)/2);return Math.max(90,extent/Math.sin(lim)*1.12)}
 function frameSolarSystem(resetOrientation=false){if(!world)return;SC.follow=-1;SC.tt.set(0,0,0);if(resetOrientation){SC.pitch=.75;SC.yaw=.5}SC.dd=Math.max(90,solarFrameDistance())}
-function camSysUpdate(dt){const k=1-Math.exp(-dt*5.5);if(SC.follow>=0&&world&&world.planets[SC.follow])SC.tt.copy(world.planets[SC.follow].pos);
-const minDist=SC.follow>=0&&world?Math.max(12,world.planets[SC.follow].r*2.35):12,maxDist=Math.max(1600,solarFrameDistance()*1.5);SC.dd=Math.max(minDist,Math.min(maxDist,SC.dd));
-SC.t.lerp(SC.tt,k);SC.dist+=(SC.dd-SC.dist)*k;const cp=Math.cos(SC.pitch);
-camSys.position.set(SC.t.x+Math.sin(SC.yaw)*cp*SC.dist,SC.t.y+Math.sin(SC.pitch)*SC.dist,SC.t.z+Math.cos(SC.yaw)*cp*SC.dist);camSys.lookAt(SC.t)}
+function camSysUpdate(dt){
+ const k=1-Math.exp(-dt*5.5),followingShip=SC.follow===-2&&SC.shipMesh?.visible&&S?.ship?.transit;
+ if(followingShip)SC.tt.copy(SC.shipMesh.position);
+ else if(SC.follow===-2)SC.follow=-1;
+ if(SC.follow>=0&&world&&world.planets[SC.follow])SC.tt.copy(world.planets[SC.follow].pos);
+ const followPlanet=SC.follow>=0&&world&&world.planets[SC.follow];
+ const minDist=followPlanet?Math.max(12,world.planets[SC.follow].r*2.35):12,maxDist=Math.max(1600,solarFrameDistance()*1.5);SC.dd=Math.max(minDist,Math.min(maxDist,SC.dd));
+ SC.t.lerp(SC.tt,k);SC.dist+=(SC.dd-SC.dist)*k;const cp=Math.cos(SC.pitch);
+ camSys.position.set(SC.t.x+Math.sin(SC.yaw)*cp*SC.dist,SC.t.y+Math.sin(SC.pitch)*SC.dist,SC.t.z+Math.cos(SC.yaw)*cp*SC.dist);camSys.lookAt(SC.t)
+}
 function updatePlanetLOD(){if(!world)return;for(const p of world.planets){if(!p.sm)continue;const d=camSys.position.distanceTo(p.pos),ratio=d/Math.max(1,p.r);const level=ratio<5.5?4:ratio<15?3:2;if(level!==p._lod){const old=p.sm.geometry;p.sm.geometry=surfaceGeo(p,level);p._lod=level;if(old)old.dispose()}}}
 function ringUpdate(){if(selP<0){SC.ring.visible=false;return}const p=world.planets[selP];SC.ring.visible=true;SC.ring.position.copy(p.pos);
 SC.ring.scale.setScalar(Math.max(p.sm.scale.x*p.r*1.7,SC.dist*.012));SC.ring.lookAt(camSys.position)}
