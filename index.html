@@ -1158,20 +1158,38 @@ function mpSchedulePartyReconnect(){
  MP.reconnectTimer=setTimeout(()=>{
   MP.reconnectTimer=null;
   if(MP.role!=="disconnected"||!ONLINE.party)return;
-  const target=mpPartyReconnectTarget();
-  if(target&&String(target).toLowerCase()===String(ONLINE.user?.username||"").toLowerCase()&&String(target).toLowerCase()!==String(MP.hostName||"").toLowerCase()){
-   if(mpPromotePartyHost())return;
-  }
   try{
-   partySignal(target||MP.hostName,{kind:"reconnect-request",session:MP.session,playerId:MP.playerId});
+   if(!ONLINE.ws||ONLINE.ws.readyState!==1)throw Error("Party signaling is reconnecting");
+   ONLINE.ws.send(JSON.stringify({type:"party-host-election",code:ONLINE.party.code,session:MP.session,host:MP.hostName}));
    MP.reconnectPending=true;
-   say("Requesting a fresh multiplayer connection from "+(target||MP.hostName)+"…");
+   say("Checking the party's elected recovery host…");
    MP.reconnectTimer=setTimeout(()=>{MP.reconnectTimer=null;MP.reconnectPending=false;mpSchedulePartyReconnect()},5000);
   }catch(error){
    MP.reconnectPending=false;
    mpSchedulePartyReconnect();
   }
  },delay);
+}
+function mpHandlePartyHostElection(message){
+ if(!message||!ONLINE.party||message.code!==ONLINE.party.code||message.session!==MP.session||MP.role!=="disconnected")return;
+ if(MP.reconnectTimer){clearTimeout(MP.reconnectTimer);MP.reconnectTimer=null}
+ MP.reconnectPending=false;
+ const target=String(message.target||"").trim();
+ const me=String(ONLINE.user?.username||"").toLowerCase();
+ if(!target){say("No party member is online to recover this session yet.");mpSchedulePartyReconnect();return}
+ if(target.toLowerCase()===me){
+  if(message.granted&&mpPromotePartyHost())return;
+  // Another tab already holds this session's short election lease. Do not
+  // promote a second host; other party members can reconnect to the winner.
+  mpSchedulePartyReconnect();
+  return;
+ }
+ try{
+  partySignal(target,{kind:"reconnect-request",session:MP.session,playerId:MP.playerId});
+  MP.reconnectPending=true;
+  say("Requesting a fresh multiplayer connection from "+target+"…");
+  MP.reconnectTimer=setTimeout(()=>{MP.reconnectTimer=null;MP.reconnectPending=false;mpSchedulePartyReconnect()},5000);
+ }catch(error){mpSchedulePartyReconnect()}
 }
 function mpRequestPartyReconnect(){
  if(MP.role!=="disconnected"||!ONLINE.party||!MP.hostName)return say("Reconnect is available while you are in a party with the original host online.");
@@ -1407,6 +1425,7 @@ function authSocketConnect(){
    let m;try{m=JSON.parse(e.data)}catch(_){return}
    if(m.type==='party-chat')say(m.from+': '+m.text);
    if(m.type==='party-presence'&&ONLINE.party&&m.party.code===ONLINE.party.code){ONLINE.party=m.party;if(pan.style.display==='block')mpPanel()}
+   if(m.type==='party-host-election')mpHandlePartyHostElection(m);
    if(m.type==='signal')mpHandlePartySignal(m).catch(e=>say('Party connection failed: '+e.message))
   };
   socket.onclose=()=>{
