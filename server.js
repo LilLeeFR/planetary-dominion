@@ -110,7 +110,11 @@ async function partyDetails(code) {
   return {
     code: p.rows[0].code,
     ownerId: String(p.rows[0].owner_id),
-    members: m.rows.map(row => ({ username: row.username, isHost: String(row.id) === String(p.rows[0].owner_id) }))
+    members: m.rows.map(row => ({
+      username: row.username,
+      isHost: String(row.id) === String(p.rows[0].owner_id),
+      online: (sockets.get(String(row.id)) || new Set()).size > 0
+    }))
   };
 }
 const sockets = new Map();
@@ -426,10 +430,18 @@ server.on('upgrade', async (req, socket, head) => {
     wss.handleUpgrade(req, socket, head, ws => { ws.user = user; wss.emit('connection', ws, req); });
   } catch (_) { socket.destroy(); }
 });
-wss.on('connection', ws => {
+wss.on('connection', async ws => {
   const userId = String(ws.user.id);
   if (!sockets.has(userId)) sockets.set(userId, new Set());
-  sockets.get(userId).add(ws);
+  const userSockets = sockets.get(userId);
+  const wasOffline = userSockets.size === 0;
+  userSockets.add(ws);
+  if (wasOffline) {
+    try {
+      const parties = await pool.query('SELECT party_code FROM party_members WHERE user_id=$1', [userId]);
+      for (const row of parties.rows) await pushPresence(row.party_code);
+    } catch (error) { console.warn('Could not publish party online presence:', error.message); }
+  }
   ws.on('message', async raw => {
     try {
       const message = JSON.parse(raw.toString());
@@ -467,9 +479,15 @@ wss.on('connection', ws => {
       }
     } catch (error) { console.warn('WebSocket message rejected:', error.message); }
   });
-  ws.on('close', () => {
+  ws.on('close', async () => {
     const set = sockets.get(userId);
     if (set) { set.delete(ws); if (!set.size) sockets.delete(userId); }
+    if (!set || !set.size) {
+      try {
+        const parties = await pool.query('SELECT party_code FROM party_members WHERE user_id=$1', [userId]);
+        for (const row of parties.rows) await pushPresence(row.party_code);
+      } catch (error) { console.warn('Could not publish party offline presence:', error.message); }
+    }
   });
 });
 

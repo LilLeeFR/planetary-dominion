@@ -1,0 +1,38 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const server=fs.readFileSync('server.js','utf8');
+const workflow=fs.readFileSync('.github/workflows/validate-game.yml','utf8');
+const partyStart=server.indexOf('async function partyDetails(code) {');
+const partyEnd=server.indexOf('\nconst sockets = new Map();',partyStart);
+const presenceStart=server.indexOf('async function pushPresence(code) {');
+const presenceEnd=server.indexOf('\n}\n\n// Removes a user',presenceStart)+2;
+assert.ok(partyStart>=0&&partyEnd>partyStart,'partyDetails exists');
+assert.ok(presenceStart>=0&&presenceEnd>presenceStart,'pushPresence exists');
+const code=server.slice(partyStart,partyEnd)+'\n'+server.slice(presenceStart,presenceEnd);
+const sockets=new Map([['owner-id',new Set([{}])],['guest-id',new Set()]]);
+const sent=[];
+const pool={async query(sql,args){
+ if(sql.includes('SELECT code,owner_id'))return {rowCount:1,rows:[{code:'ABC123',owner_id:'owner-id'}]};
+ if(sql.includes('SELECT u.username,u.id'))return {rowCount:2,rows:[{username:'Owner',id:'owner-id'},{username:'Guest',id:'guest-id'}]};
+ throw new Error('Unexpected query: '+sql);
+}};
+const context={sockets,pool,console,async broadcastParty(code,payload){sent.push({code,payload})}};
+vm.runInNewContext(code,context);
+(async()=>{
+ const party=await context.partyDetails('ABC123');
+ assert.equal(party.members[0].online,true,'member with active socket is online');
+ assert.equal(party.members[1].online,false,'member without active socket is offline');
+ await context.pushPresence('ABC123');
+ assert.equal(sent.length,1,'presence change broadcasts to party');
+ assert.equal(sent[0].payload.party.members[1].online,false,'broadcast contains online status');
+ const connect=server.slice(server.indexOf("wss.on('connection'"),server.indexOf("app.use((err, req, res, next)"));
+ assert.match(connect,/const wasOffline = userSockets\.size === 0/,'first socket connection triggers online refresh');
+ assert.match(connect,/if \(!set \|\| !set\.size\)/,'last socket close triggers offline refresh');
+ assert.equal((connect.match(/SELECT party_code FROM party_members WHERE user_id=\$1/g)||[]).length,2,'both online and offline transitions resolve party memberships');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/x\.online===false\?"disabled":""/,'offline friends cannot be selected for game invitations');
+ assert.ok(workflow.includes('test-party-presence.js'),'CI runs party presence regression suite');
+ console.log('Stage 62 party presence tests passed: accurate multi-tab online state, first-connect/last-disconnect broadcasts, and offline invite filtering.');
+})().catch(error=>{console.error(error);process.exitCode=1});

@@ -541,6 +541,16 @@ Merged into `main`, validated, and confirmed Live on Render.
 - Stale-session requests are rejected. This does not migrate authority if the host application or browser has shut down; that requires a separately designed authoritative host-migration system.
 - Added `scripts/test-party-webrtc-recovery.js` to exercise host offer response, guest identity/session preservation, and stale-session rejection.
 
+### Stage 62 — Live Party Member Presence
+
+Implemented on a feature branch; not complete until CI passes, merge is complete, and Render is confirmed Live.
+
+- Party member records now include an accurate `online` flag derived from active authenticated WebSocket connections.
+- A user's first active socket publishes party presence; additional tabs do not create duplicate online transitions.
+- A user's last socket closing publishes the offline transition; closing one of multiple tabs does not mark the user offline.
+- Offline friends are shown as offline and disabled in the party game-invite selector.
+- Added `scripts/test-party-presence.js` for online/offline derivation, broadcast payload, first-connect/last-disconnect behavior, and offline invite filtering.
+
 ## Remaining stage roadmap
 
 - **Stages 37–61 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
