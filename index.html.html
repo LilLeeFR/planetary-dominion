@@ -1238,7 +1238,7 @@ window.viewWarBattle=function(id){
  const details=document.createElement("span");details.textContent="Fleet formations · visible energy fire · collision impacts · recorded losses";
  const close=document.createElement("button");close.type="button";close.textContent="EXIT TACTICAL VIEW";close.style.cssText="pointer-events:auto;min-height:44px;padding:10px 16px;border:1px solid #9de7ff;border-radius:9px;background:#0c3852;color:#fff;font-weight:800";close.onclick=()=>window.closeWarBattleView();
  foot.append(details,close);overlay.append(head,foot);document.body.append(overlay);
- const ui=[];for(const el of [top,bar,pan,labels]){ui.push({element:el,display:el.style.display});el.style.display="none"}
+ const ui=[];for(const id of ["top","bar","pan","labels"]){const el=document.getElementById(id);if(!el)continue;ui.push({element:el,display:el.style.display});el.style.display="none"}
  warBattleView={battleId:b.id,b,scene,camera,ships,projectiles,startedAt:performance.now(),overlay,status,ui,planet};
  return true;
 };
