@@ -22,7 +22,7 @@ const context=vm.createContext({
  FP_WILDLIFE_STATES:new Set(['roaming','feeding','resting','hunting','fleeing','watching']),
  curP:{seed:7,env:{soil:.8,water:.8}},
  fpSpeciesDef(id){return({grazer:{id,role:'herbivore'},hunter:{id,role:'predator'},mite:{id,role:'small'},glider:{id,role:'flying'},rare:{id,role:'rare'}})[id]||null},
- rng(){return()=>.01}
+ rng(){return()=>.01},techLevel(){return 0},adaptiveEcologyMultiplier(){return 1}
 });
 const names=['fpWildlifeBirthDecision','fpWildlifeReproductionTick','fpWildlifeNormalizeRecord'];
 vm.runInContext(names.map(extractFunction).join('\n'),context);
