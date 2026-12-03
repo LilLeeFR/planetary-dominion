@@ -1135,6 +1135,7 @@ function mpSchedulePartyReconnect(){
    partySignal(MP.hostName,{kind:"reconnect-request",session:MP.session,playerId:MP.playerId});
    MP.reconnectPending=true;
    say("Requesting a fresh multiplayer connection…");
+   MP.reconnectTimer=setTimeout(()=>{MP.reconnectTimer=null;MP.reconnectPending=false;mpSchedulePartyReconnect()},5000);
   }catch(error){
    MP.reconnectPending=false;
    mpSchedulePartyReconnect();
