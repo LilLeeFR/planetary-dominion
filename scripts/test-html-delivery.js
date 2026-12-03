@@ -3,6 +3,8 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
+const downloadableHtml=fs.readFileSync('index.html.html','utf8');
+assert.equal(downloadableHtml,html,'the repository standalone HTML artifact matches the complete current game source');
 const scripts=html.split('<script').slice(1).map(part=>part.slice(part.indexOf('>')+1).split('</script>')[0]).filter(code=>code.trim());
 assert.ok(scripts.length,'game inline script exists');
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
