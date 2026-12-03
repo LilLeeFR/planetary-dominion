@@ -677,7 +677,7 @@ Implemented on `stage-68-browser-smoke-validation`; awaiting CI verification, me
 Implemented on `stage-69-wildlife-anatomy-detail`; awaiting CI verification, merge, and Render deployment confirmation.
 
 - Added `fpWildlifeVisualProfile(sp)` for deterministic per-species silhouette and body/head proportions across all 42 catalog species.
-- Expanded the procedural creature model with eye sockets/pupils/highlights, snout, mouth and animated jaw, species markings, dorsal crests, armor plates, horns, role-specific feet/claws/hooves, antennae, aquatic gills/fins, and more developed flying membranes/spars/tips.
+- Expanded the procedural creature model with eye sockets/pupils/highlights, snout, role-appropriate fangs/incisors/beaks, mouth and animated jaw, species markings, dorsal crests, armor plates, horns, role-specific feet/claws/hooves, antennae, aquatic gills/fins, and more developed flying membranes/spars/tips.
 - Extended `fpWildlifeAnimate` for jaw, antennae, dorsal details, fins, wings, legs, body, head, and tail motion; flying creatures now use smooth takeoff/landing altitude transitions and wing beats tied to flight state.
 - Fixed a spherical-world placement/orientation gap: living creatures align to the local globe tangent frame, and corpse meshes now use spherical surface coordinates, heading, and a spherical fall animation. Previously, remains used flat x/y/z placement and could appear detached from the globe.
 - Corrected the in-game Field Guide's stale limitations text: hydrology, biome-aware atmosphere, weather/day-night, and solo AI planetary capture are already implemented; Pioneer travel remains route/timer based, not manual free-flight.
