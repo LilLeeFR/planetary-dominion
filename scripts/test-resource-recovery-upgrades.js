@@ -3,7 +3,8 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-for(const script of [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(Boolean))new vm.Script(script);
+const scripts=html.split('<script').slice(1).map(part=>part.slice(part.indexOf('>')+1).split('</script>')[0]).filter(code=>code.trim());
+for(const script of scripts)new vm.Script(script);
 function extract(name){
  const start=html.indexOf('function '+name+'(');assert.notEqual(start,-1,'function exists: '+name);
  const open=html.indexOf('{',start);let depth=0,quote=null,escape=false,line=false,block=false;
