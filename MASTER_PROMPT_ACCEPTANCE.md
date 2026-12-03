@@ -85,6 +85,7 @@ Status: Merged and deployed.
 - The building model grows from a small assembly state to its final upgrade-aware scale over 2.4 seconds; the scaffold and drone are removed and their geometry/materials disposed at completion.
 - The visual animation follows the active simulation delta, so it pauses when the simulation is paused and resumes when live. Building production/unlock state remains immediate and unchanged; this is a visual construction sequence, not a new resource timer.
 - Added scripts/test-building-construction.js and CI registration. Pre-CI source/runtime checks verify pending-build tracking, scaffold creation, drone motion, scale interpolation, pause behavior, cleanup, and final scale.
+- Refreshed index.html.html after the code change; the existing HTML delivery test enforces exact parity with index.html.
 - Stage 71 is pending full CI, merge, and Render deployment.
 
 ## Stage and source-of-truth notes
