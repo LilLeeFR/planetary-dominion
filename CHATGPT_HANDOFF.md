@@ -1090,3 +1090,23 @@ All 30 numbered master-prompt requirements now have traceability entries and exp
 - Production PostgreSQL, account, and cloud-save round-trip verification.
 
 The current main-branch project ZIP remains available at https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip. Do not reset or replace the existing Render service/database or player saves.
+
+
+## Quality audit batch 1 — tutorial, wildlife personality, and UI smoke coverage
+
+**Verified source baseline before this documentation update:** `d737896cee9271e5a4c0d2845d65f4d3ae0cae95`.
+
+- Expanded the guided tutorial to 16 lessons and the full field guide to 20 chapters, adding wildlife scanning/research, vehicles, equipment/weapons, maps/POIs/weather, multiplayer, controls, accessibility, and recovery guidance.
+- Fixed a real UI issue discovered by Playwright: the Tutorial Guide action was unavailable during initial homeworld selection. It is now visible while a guided tutorial is active.
+- Replaced remaining hard-coded `/10` progress labels with the actual tutorial lesson count.
+- Added deterministic species temperament descriptions to the wildlife research gallery, plus species/individual-specific idle gaze and blinking.
+- Added `scripts/test-ui-tutorial-personality.js` and registered it in CI.
+- Extended Playwright browser smoke to open the guided tutorial, verify 16 lessons, advance one lesson, and hide the guide.
+- The first new browser run failed on the missing initial-selection guide button. That defect was fixed; the next static test found a second stale `/10` label, also fixed. The final run below passed.
+- GitHub Actions run #698 (`47183209462`) for commit `d737896cee9271e5a4c0d2845d65f4d3ae0cae95`: both `validate` and `backend-integration` passed. The latter includes PostgreSQL account/save/friends/party/WebSocket integration and desktop/touch-emulated Playwright browser smoke.
+- Render deployment `dep-dc8s06rlmp6s7384fn10` for that commit is confirmed **Live**.
+- Standalone `index.html.html` was synchronized byte-for-byte with `index.html`.
+
+**Important remaining quality gaps:** the guided tutorial still uses player-confirmed lesson advancement rather than verifying every objective automatically. The current creature models remain stylized procedural low-poly geometry; personality and idle animation have been improved, but realistic visual quality still needs human review and a dedicated anatomy/art pass. The button tests cover shared callback wiring and representative browser interactions, not every conditional button in every gameplay state. Physical iPad/Xbox testing, full human visual review, real two-device multiplayer recovery, and production cloud-save round-trip remain external acceptance blockers.
+
+See `QUALITY_AUDIT.md` for the complete audit findings and next-pass checklist.
