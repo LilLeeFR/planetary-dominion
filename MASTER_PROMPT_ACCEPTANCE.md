@@ -15,7 +15,7 @@
 | 5 | Procedural biomes, spherical chunks, mountains/valleys, water, rivers/lakes, frozen and dry channels | **Implemented / automated-tested; visual review outstanding** | Stages 44 and 56; deterministic spherical hydrology tests. Actual visual appearance still needs browser/iPad review. |
 | 6 | External POIs with searchable containers and one-time rewards; no interior-building requirement | **Implemented / automated-tested** | Stage 47 POI/discovery/reward regression suite. |
 | 7 | Animal-only scanner; scan is not research completion | **Implemented / automated-tested** | Stage 48 biological research tests verify living-animal targeting and exact-individual scan gating. |
-| 8 | Distinct wildlife species, behaviors, food chain, populations, reproduction, juvenile lifecycle | **Implemented; Stage 69 automated test pending; visual review outstanding** | Stages 45 and 53; Stage 69 adds deterministic species-specific silhouettes and proportions, eyes, jaw/mouth, horns, armor, markings, feet/claws/hooves, gills/fins, antennae, wing structure, and corresponding appendage animation. The anatomy regression test checks all 42 catalog species. Actual visual quality still needs human browser/iPad review. |
+| 8 | Distinct wildlife species, behaviors, food chain, populations, reproduction, juvenile lifecycle | **Implemented; Stage 69 automated test pending; visual review outstanding** | Stages 45 and 53; Stage 69 adds deterministic species-specific silhouettes and proportions, eyes, jaw/mouth, horns, armor, markings, feet/claws/hooves, gills/fins, antennae, wing structure, and corresponding appendage animation. The anatomy regression test checks all 42 catalog species, smooth takeoff/landing transitions, spherical creature orientation, and spherical corpse placement/fall animation. Actual visual quality still needs human browser/iPad review. |
 | 9 | Biological sample collection, species gallery/records, one-time Research Point rewards | **Implemented / automated-tested** | Stage 48 checks scan/sample eligibility, persistent records, and duplicate reward prevention. |
 | 10 | Animal-only biological research missions | **Implemented / automated-tested** | Stage 48 mission/catalog tests; no rescue or unrelated mission type was added. |
 | 11 | Rover, buggy, armored vehicle, hover vehicle; handling, suspension, collision, lights, damage, storage, persistence | **Implemented / automated-tested; hardware review outstanding** | Stages 39 and 46; Garage and vehicle physics/persistence suites. Physical controller/vehicle feel was not tested on device. |
@@ -64,6 +64,14 @@ These are **not claimed as completed**:
 - Updated the in-game field guide so it no longer incorrectly says that already-implemented hydrology, atmospheric visuals, and AI planetary conquest are unfinished. It now clearly states that Pioneer travel is route/timer-based rather than direct free-flight.
 - Added `scripts/test-wildlife-anatomy.js` and registered it in CI. It checks all 42 species profiles, deterministic variation, distinct silhouettes/body proportions, role anatomy, and animation integration.
 - Stage 69 is pending CI, merge, and Render deployment. Automated geometry/profile assertions do not replace visual review on a real browser or iPad.
+
+## Stage 69 — Species-specific wildlife anatomy and animation detail
+
+- Expanded all 42 fauna species with deterministic body/head silhouettes and proportions, detailed facial anatomy, species markings, crests, armor, horns, role-appropriate feet, antennae, aquatic gills/fins, and wing structures.
+- Added jaw, antenna, dorsal, fin, wing, limb, body, head, and tail animation; flying creatures now transition smoothly between ground and airborne states.
+- Fixed an additional spherical-world integration gap found during the audit: living animals now orient to the local spherical tangent frame, and animal remains are positioned, oriented, and animated on the spherical surface instead of using flat-world coordinates.
+- Updated the field guide to remove stale statements that already-implemented hydrology, weather/atmosphere, and AI planetary capture were unavailable.
+- Added `scripts/test-wildlife-anatomy.js` to validate all species profiles, anatomy, flight transitions, spherical creature orientation, corpse placement, and death-fall integration. Stage 69 remains pending CI, merge, and deployment.
 
 ## Stage and source-of-truth notes
 
