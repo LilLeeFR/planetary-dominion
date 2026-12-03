@@ -29,7 +29,7 @@ assert.ok(ref&&ref.mesh,'arrival plaza returns a physical scene object');
 assert.equal(ref.id,'arrival-hub-42','arrival plaza has a stable planet-specific identity');
 assert.equal(ref.type,'building','arrival plaza is represented as a discoverable building');
 assert.equal(ref.returnPoint,true,'arrival plaza is an approved physical return point');
-assert.equal(ref.data.name,'Planetary Arrival Plaza','arrival plaza has a clear map/interact label');
+assert.equal(ref.data.name,'Planetary City Center','arrival plaza has a clear map/interact label');
 assert.ok(ref.mesh.children.length>=35,'arrival plaza includes a central beacon, service structures, lighting, walkways and a Pioneer pad');
 assert.equal(FP.objects.length,1,'arrival plaza is registered exactly once in the physical interaction world');
 assert.ok(fpGrp.children.includes(ref.mesh),'arrival plaza is attached to the planetary scene');
