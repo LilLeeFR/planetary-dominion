@@ -90,7 +90,7 @@ class FakeGroup{
  add(child){this.children.push(child);child.parent=this}
 }
 class FakeMesh{
- constructor(geometry,material){this.geometry=geometry;this.material=material;this.position=new FakeVector();this.rotation={x:0,y:0,z:0};this.scale={set(){},setScalar(){}};this.userData={}}
+ constructor(geometry,material){this.geometry=geometry;this.material=material;this.position=new FakeVector();this.rotation={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z}};this.scale={set(){},setScalar(){}};this.userData={}}
 }
 class FakeGeometry{constructor(...args){this.args=args}}
 class FakeMaterial{constructor(args){this.args=args}}
@@ -110,14 +110,20 @@ for(const species of ids){
  assert.ok(rig.mouthFeatures.length>=1,species.id+' has species-appropriate teeth or beak');
  assert.equal(rig.eyes.length,2,species.id+' has a pair of visible eyes');
  assert.ok(rig.dorsal.length>=2,species.id+' has a species-specific dorsal profile');
- if(species.role==='predator')assert.ok(model.legs.every(leg=>leg.children.length>=4),species.id+' has clawed feet');
- if(species.role==='flying')assert.ok(rig.wings&&rig.wings.children.length===6,species.id+' has paired membrane wings, spars and tips');
+ if(species.role==='predator')assert.ok(model.legs.every(leg=>leg.children.some(child=>child.children?.length>=5)),species.id+' has articulated clawed lower feet');
+ if(species.role==='flying'){assert.ok(rig.wings&&rig.wings.children.length===2,species.id+' has paired articulated wings');for(const wing of rig.wings.children)assert.ok(wing.children.length>=5,species.id+' wing has membrane, spar and feather structures')}
  if(rig.profile.gillCount)assert.equal(rig.fins.length,2,species.id+' has paired aquatic fins');
  if(rig.profile.antennaCount)assert.ok(rig.antennae.length>=2,species.id+' has sensory antennae');
  if(species.role==='rare')assert.ok(rig.shell,species.id+' has a rare-species armor/shell feature');
 }
+assert.ok(model.includes('headPivot')&&model.includes('profile.bodyScale'),'creatures use articulated neck/head and species-specific body proportions');
+assert.ok(model.includes('const chest=')&&model.includes('const rump=')&&model.includes('const knees=[]'),'creatures have separate chest, rump, and articulated knee anatomy');
+assert.ok(model.includes('nostrils')&&model.includes('brows')&&model.includes('tailSegments'),'creatures have detailed faces and segmented tails');
 const animate=extractFunction('fpWildlifeAnimate');
 assert.ok(animate.includes('fpWildlifeOrientModel')&&animate.includes('fpWildlifeFlightState'),'living creatures update spherical heading and flight transitions');
+assert.ok(animate.includes('rig.headPivot.rotation.y')&&animate.includes('temperament===0')&&animate.includes('temperament===4'),'species temperament changes head movement and playful motion');
+assert.ok(animate.includes('rig.knees')&&animate.includes('rig.tailPivot.rotation.y')&&animate.includes('rig.chest.scale.y'),'locomotion, tail behavior, and breathing are animated');
+assert.ok(animate.includes('rig.ears')&&animate.includes('rig.wingMembranes'),'ear and wing details animate independently');
 for(const feature of ['rig.jaw','rig.antennae','rig.dorsal','rig.fins','rig.wings','rig.legs']){
  assert.ok(animate.includes(feature),'species animation drives '+feature);
 }
