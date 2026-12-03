@@ -1,28 +1,28 @@
-
 'use strict';
 const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-for(const script of [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(Boolean))new vm.Script(script);
+const scripts=html.split('<script').slice(1).map(part=>part.slice(part.indexOf('>')+1).split('</script>')[0]).filter(code=>code.trim());
+for(const script of scripts)new vm.Script(script);
 function extractFunction(name){
  const start=html.indexOf('function '+name+'(');assert.notEqual(start,-1,'function exists: '+name);
- const open=html.indexOf('{',start);let depth=0,quote=null,escape=false,line=false,block=false;
+ const open=html.indexOf('{',start);let depth=0,quote=null,escaped=false,lineComment=false,blockComment=false;
  for(let i=open;i<html.length;i++){
   const ch=html[i],next=html[i+1];
-  if(line){if(ch==='\\n')line=false;continue}
-  if(block){if(ch==='*'&&next==='/'){block=false;i++}continue}
-  if(quote){if(escape)escape=false;else if(ch==='\\\\')escape=true;else if(ch===quote)quote=null;continue}
-  if(ch==='/'&&next==='/'){line=true;i++;continue}
-  if(ch==='/'&&next==='*'){block=true;i++;continue}
-  if(ch==="'"||ch=='"'||ch==='\\`'){quote=ch;continue}
+  if(lineComment){if(ch==='\n')lineComment=false;continue}
+  if(blockComment){if(ch==='*'&&next==='/'){blockComment=false;i++}continue}
+  if(quote){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch===quote)quote=null;continue}
+  if(ch==='/'&&next==='/'){lineComment=true;i++;continue}
+  if(ch==='/'&&next==='*'){blockComment=true;i++;continue}
+  if(ch==="'"||ch==='"'||ch===String.fromCharCode(96)){quote=ch;continue}
   if(ch==='{')depth++;
   if(ch==='}'&&--depth===0)return html.slice(start,i+1);
  }
  throw new Error('Unclosed function: '+name);
 }
 const context=vm.createContext({PT:{rocky:{gas:false},grass:{gas:false},gas:{gas:true}}});
-vm.runInContext([extractFunction('fpCanEnterExploration'),extractFunction('fpPreferredWaystoneLocation')].join('\\n'),context);
+vm.runInContext([extractFunction('fpCanEnterExploration'),extractFunction('fpPreferredWaystoneLocation')].join('\n'),context);
 const can=context.fpCanEnterExploration;
 assert.equal(can({id:3,type:'grass'},{location:3,transit:null}),true,'arrived Pioneer allows entry');
 assert.equal(can({id:3,type:'grass'},{location:2,transit:null}),false,'Pioneer at another planet blocks entry');
