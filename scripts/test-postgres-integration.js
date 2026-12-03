@@ -5,7 +5,7 @@ const WebSocket = require('ws');
 const PORT = Number(process.env.PORT || 3210);
 const BASE = 'http://127.0.0.1:' + PORT;
 const PASSWORD = 'Integration-Test-Password-42';
-const suffix = String(process.pid).slice(-6);
+const suffix = Date.now().toString(36) + require('node:crypto').randomBytes(3).toString('hex');
 const ownerName = 'testowner' + suffix;
 const guestName = 'testguest' + suffix;
 let child;
