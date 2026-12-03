@@ -543,7 +543,12 @@ Merged into `main`, validated, and confirmed Live on Render.
 
 ### Stage 62 — Live Party Member Presence
 
-Implemented on a feature branch; not complete until CI passes, merge is complete, and Render is confirmed Live.
+Merged into `main`, full CI-validated, and confirmed Live on Render.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/49
+- Main merge commit: `6fc4c0e673db12d48cb5ab321a5013056f7bacca`
+- GitHub Actions run #300 (`47124185310`) passed all 30 validation steps; main push run #301 (`47124301257`) passed all 30 steps.
+- Render deployment: `dep-dc8ni8cs728c738eqptg` — `live`.
 
 - Party member records now include an accurate `online` flag derived from active authenticated WebSocket connections.
 - A user's first active socket publishes party presence; additional tabs do not create duplicate online transitions.
@@ -553,8 +558,8 @@ Implemented on a feature branch; not complete until CI passes, merge is complete
 
 ## Remaining stage roadmap
 
-- **Stages 37–61 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
-- **Stages 52–61 — COMPLETE.** Planetary day/night lighting, wildlife reproduction and juvenile growth, continuous zoom-to-first-person entry with discovered-waystone start preferences, standalone HTML copy/download, spherical rivers/lakes, field salvage recovery, integrated vehicle/exploration/biology research, weather gameplay effects, and the 28-point acceptance/handoff package are merged and CI-validated. The Stage 61 deployment `dep-dc8ng02vcj2c739ac9gg` is `live`. See the individual stage records above.
+- **Stages 37–62 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
+- **Stages 52–62 — COMPLETE.** Planetary day/night lighting, wildlife reproduction and juvenile growth, continuous zoom-to-first-person entry with discovered-waystone start preferences, standalone HTML copy/download, spherical rivers/lakes, field salvage recovery, integrated vehicle/exploration/biology research, weather gameplay effects, and the 28-point acceptance/handoff package are merged and CI-validated. The Stage 62 deployment `dep-dc8ni8cs728c738eqptg` is `live`. See the individual stage records above.
 - **Stage 51 — Final Integration — COMPLETE.** The backend connection error-boundary repair and cross-system CI contracts are merged and validated. See the Stage 51 record above. Physical browser/iPad/Xbox testing remains an explicit limitation.
 
 ## Detailed gameplay requirements to preserve and finish
@@ -587,20 +592,20 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-At the time this handoff was finalized, the latest release is Stage 61:
-- Main merge commit: 13eb2783ba39eeee61ad86168a01fff2f59f4571
-- GitHub Actions pull-request run #288 (47123321841): success, all 29 validation steps passed.
-- GitHub Actions main push run #289 (47123405215): success, all 29 validation steps passed.
-- Render deployment dep-dc8ng02vcj2c739ac9gg: live.
+At the time this handoff was finalized, the latest release is Stage 62:
+- Main merge commit: 6fc4c0e673db12d48cb5ab321a5013056f7bacca
+- GitHub Actions validation run #300 (47124185310): success, all 30 validation steps passed.
+- GitHub Actions main push run #301 (47124301257): success, all 30 validation steps passed.
+- Render deployment dep-dc8ni8cs728c738eqptg: live.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–61 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–62 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
-Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the verified Stage 61 baseline, not a substitute for checking whether a newer release has landed.
+Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the verified Stage 62 baseline, not a substitute for checking whether a newer release has landed.
 
 Preserve the existing account/security, cloud/local saves, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night/weather, standalone HTML delivery, and solo-only AI warfare systems.
 
