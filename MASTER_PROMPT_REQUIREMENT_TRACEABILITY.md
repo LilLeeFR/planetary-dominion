@@ -167,8 +167,10 @@ This document expands the high-level acceptance matrix into a numbered checklist
 
 ## 26. Performance and optimization
 
-- [CODED] Chunk streaming, LOD, adaptive pixel ratio, culling, update budgets, cleanup/disposal, and reduced background simulation are implemented.
-- [CODED] Automated browser and integration tests pass on the CI environment.
+- [PASS] Chunk streaming, distance-based LOD, adaptive pixel ratio, culling, update budgets, cleanup/disposal, and reduced background simulation are implemented and regression-covered.
+- [PASS] Stage 77 pauses the requestAnimationFrame game loop while the document is hidden, cancels any queued frame, and restarts with a reset frame delta when the tab becomes visible. This avoids repeated hidden-tab animation callbacks and prevents a large resumed delta.
+- [PASS] Added `scripts/test-performance-optimization.js` to validate adaptive touch/desktop pixel-ratio caps, decoration instance budgets, distance LOD and geometry disposal, scene cleanup, simulation cadence, and hidden-tab animation suspension/resume. Registered in GitHub Actions.
+- [PASS] Existing desktop and touch-emulated browser smoke tests remain part of backend integration CI; automated checks are not a substitute for physical-device profiling.
 - [BLOCKED] Actual iPad Safari memory, frame-time, thermal, and long-session profiling remain unverified.
 
 ## 27. Final bug audit and acceptance testing
@@ -219,3 +221,12 @@ These blockers do not mean the corresponding code is absent; they mean the requi
 - [PASS] Heartbeat timer is unreferenced so it does not hold the Node process open, and is cleared when the HTTP server closes.
 - [PASS] Added `scripts/test-websocket-heartbeat.js` covering pong acknowledgement, stale socket termination, ping exceptions, periodic scheduling, and timer lifecycle; wired it into the GitHub Actions validation workflow.
 - [BLOCKED] Real two-device host-disconnect/reconnect and production PostgreSQL/cloud-save round-trip testing still require external devices and production credentials.
+
+
+## Stage 77 — Requirement 26: hidden-tab performance and animation scheduling
+
+- [PASS] Replaced the continuously rescheduled hidden-tab animation callback with a guarded scheduler that tracks the pending requestAnimationFrame identifier.
+- [PASS] On document hide, cancel any queued frame and clear the frame handle; preserve the existing input reset and save behavior.
+- [PASS] On document visibility restoration, reset the frame timestamp and schedule exactly one new frame. This prevents a large delta spike and avoids duplicate loops.
+- [PASS] Added and CI-wired `scripts/test-performance-optimization.js`, covering the existing adaptive pixel-ratio caps, touch decoration budget, distance LOD geometry replacement/disposal, scene resource cleanup, simulation/background cadence, and the new visibility lifecycle.
+- [BLOCKED] Real iPad Safari memory pressure, thermal behavior, sustained frame-time profiling, and long-session stability still require physical hardware.
