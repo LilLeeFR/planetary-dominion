@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 const scripts=html.split('<script').slice(1).map(part=>part.slice(part.indexOf('>')+1).split('</script>')[0]).filter(code=>code.trim());
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
-const techMatch=html.match(/const TECH\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+const techMatch=html.match(/const TECH\s*=\s*(\{[\s\S]*?\});/);
 assert.ok(techMatch,'technology catalog exists');
 const tech=vm.runInNewContext('('+techMatch[1]+')');
 for(const id of ['vehicleEngineering','vehicleDynamics','surveyArray','exosuitMobility','xenogenomics','adaptiveEcology'])assert.ok(tech[id],'missing integrated research node '+id);
@@ -49,6 +49,6 @@ assert.ok(html.includes('vehicleResearchSpeedMultiplier(techLevel("vehicleEngine
 assert.ok(html.includes('vehicleResearchHandlingMultiplier(techLevel("vehicleDynamics"))'),'vehicle research changes actual steering and traction');
 assert.ok(html.includes('scannerResearchMultiplier(techLevel("surveyArray"))'),'survey research changes actual scanner range and speed');
 assert.ok(html.includes('exosuitResearchMultiplier(techLevel("exosuitMobility"))'),'exosuit research changes actual movement speed');
-assert.ok(html.includes('biologyResearchReward(sp.role===\\'rare\\'?50:25,techLevel(\\'xenogenomics\\'))'),'biology research changes actual sample rewards');
+assert.ok(html.includes("biologyResearchReward(sp.role==='rare'?50:25,techLevel('xenogenomics'))"),'biology research changes actual sample rewards');
 assert.ok(html.includes('adaptiveEcologyMultiplier(techLevel("adaptiveEcology"))'),'ecology research changes actual reproduction conditions');
 console.log('Stage 57 integrated research tests passed: vehicle, exploration, and biology branches; prerequisites; specialization/currency; real gameplay effects; and legacy vehicle-save compatibility.');
