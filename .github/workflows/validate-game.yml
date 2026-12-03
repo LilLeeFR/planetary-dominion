@@ -95,6 +95,8 @@ jobs:
         run: node scripts/test-graphics-quality.js
       - name: Validate UI action wiring, tutorial coverage, and wildlife personality
         run: node scripts/test-ui-tutorial-personality.js
+      - name: Validate action-bar button accessibility and callback safety
+        run: node scripts/test-ui-action-accessibility.js
       - name: Validate backend JavaScript
         run: node --check server.js
 
