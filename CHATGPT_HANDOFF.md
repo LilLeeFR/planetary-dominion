@@ -690,6 +690,7 @@ Implemented on stage-70-first-person-player-avatar; awaiting CI verification, me
 
 - Added a visible low-poly planetary exploration suit avatar to the existing first-person world, with torso/chest armor, collar, backpack, shoulder pads, articulated arms/forearms, gloves/fingers, legs, and boots. The camera acts as the avatar's head so the player can see their suit when looking down and see the arms/hands while moving.
 - The avatar follows the player's position, heading, jump height, walking/running gait, and is hidden while inside a vehicle or after leaving exploration.
+- The first real browser entry test exposed unsupported T.CapsuleGeometry use in the landed Pioneer, avatar torso, and crashed-ship POI. Replaced all three with core cylinder/sphere composite meshes; the avatar test now asserts that no unsupported CapsuleGeometry reference remains.
 - Added scripts/test-player-avatar.js and registered it in CI. It builds the model with a lightweight Three.js test double and verifies scene registration, movement synchronization, animation, and vehicle/exit visibility.
 - Refreshed index.html.html to be an exact copy of the complete index.html source and extended scripts/test-html-delivery.js to verify byte-for-byte parity.
 - Stage 70 remains pending until full CI, merge, and Render Live confirmation. Visual quality and iPad performance still require human review.
