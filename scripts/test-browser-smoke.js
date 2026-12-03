@@ -87,9 +87,9 @@ async function stopServer(){
   });
   assert.equal(avatar.active,true,'first-person exploration starts for a docked homeworld');
   assert.ok(avatar.children>=12&&avatar.registered&&avatar.visible,'real Three.js player suit avatar is built into the planetary scene');
-  assert.equal(avatar.x,4,'avatar follows the player's actual surface position');
-  assert.equal(avatar.z,6,'avatar follows the player's actual surface position');
-  assert.equal(avatar.heading,.65,'avatar follows the player's heading');
+  assert.equal(avatar.x,4,'avatar follows the player position');
+  assert.equal(avatar.z,6,'avatar follows the player position');
+  assert.equal(avatar.heading,.65,'avatar follows the player heading');
   assert.notEqual(avatar.armSwing,0,'avatar arms animate during real first-person movement');
   assert.notEqual(avatar.legSwing,0,'avatar legs animate during real first-person movement');
   assert.equal(avatar.hiddenInVehicle,true,'avatar hides while driving');
