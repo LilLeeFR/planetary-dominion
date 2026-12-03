@@ -1887,6 +1887,8 @@ function fpSurfaceBuild(p){
 // The camera is the avatar's head; the torso, arms, hands, legs and boots remain
 // in the planetary world and animate with the same physical player movement.
 function fpCreatePlayerAvatar(){
+ // Re-entering exploration must replace the old rig, not accumulate disposed groups.
+ if(FP.avatar?.parent)FP.avatar.parent.remove(FP.avatar);
  if(FP.avatar?.traverse)FP.avatar.traverse(o=>{
   if(o.geometry)o.geometry.dispose();
   if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}
