@@ -901,3 +901,34 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 - Existing deployed baseline before this documentation update: commit 04d250c9b170077c8bd059b315303db8181abff5, Render deployment dep-dc8qq5sipgvc739kvbhg — Live.
 - No gameplay source changes were needed for this batch because the inspected systems already exist. This batch records the audit; it does not claim new gameplay features were added.
 - Human visual review, physical iPad Safari/Xbox testing, and extended balance/playtesting remain outstanding as described in the traceability checklist.
+
+
+## Development batch 8 — master-prompt requirements 22–24 audit
+
+**Scope:** Requirement 22 (planetary environments), Requirement 23 (universal controls), Requirement 24 (dedicated controls menu).
+
+### Requirement 22 — Planetary environments
+- Existing deterministic planet environment profiles cover biome-specific temperature, pressure, atmosphere, oxygen, water, soil, radiation, habitability, and weather.
+- The saved day/night cycle advances on the authoritative simulation tick and drives sun position, daylight, dawn/day/dusk/night state, and atmospheric lighting.
+- Weather has biome-aware visual palettes, precipitation/particle effects, fog, wind, electrical/blizzard flashes, and gameplay modifiers for movement, vehicle traction, scanner range/time, suit exposure, and farming.
+- Regression coverage includes `scripts/test-day-night.js`, `scripts/test-atmosphere-visuals.js`, and `scripts/test-weather-gameplay.js`.
+
+### Requirement 23 — Universal controls
+- Existing keyboard/mouse, touch pointer/virtual joystick, and standard Gamepad API input are wired across solar-system, planet, first-person, vehicle, and overlay contexts.
+- Touch pointer release/cancel clears movement state; controller disconnect clears held movement/run/scan state.
+- Input sensitivity and controller deadzone preferences are clamped and persisted locally.
+- Existing `scripts/test-movement-controls.js` covers directional vectors, normalized diagonal movement, obstacle collision, jumping, and input-release safeguards. New `scripts/test-universal-controls.js` checks Gamepad API mapping, controller UI navigation, touch pointer lifecycle, persisted preferences, and device-guide mapping.
+- Physical Xbox controller/console and iPad Safari verification remain blocked; automated emulation is not a substitute for those devices.
+
+### Requirement 24 — Dedicated controls menu
+- The controls center provides separate Touchscreen, Xbox Controller, and Computer pages, including context-specific solar-system, planet, first-person, vehicle, and Pioneer guidance.
+- Corrected an actual documentation mismatch: Xbox B is blocked from leaving first-person exploration; holding X beside an eligible landed Pioneer or discovered waystone is the return action. The guide now matches `pollController()` behavior.
+- Synchronized `index.html.html` with `index.html` so the standalone/downloadable HTML artifact contains the same corrected controls.
+- Browser smoke tests verify that the controls center opens, the Xbox page renders, and the Computer page renders. The new universal-controls regression also checks all three guides and key mappings.
+
+### Verification and delivery
+- GitHub Actions run #650 (`47169806928`): the complete `validate` job passed, including the new universal-controls regression, HTML delivery consistency, planetary day/night, atmosphere/weather visuals, full acceptance matrix, and 30-section traceability validation.
+- The `backend-integration` job had passed PostgreSQL account/save/friends/party/WebSocket integration and was still installing Playwright/Chromium for desktop and touch-emulated browser smoke tests when this handoff entry was written. Do not describe the full workflow as passed until that job finishes.
+- Render deployment `dep-dc8quou7bikc73b5facg` for commit `660e357d58a7aab43a4c73d705da9d510af0f201` was confirmed **Live**.
+- Source correction and regression coverage were committed to GitHub; the standalone HTML copy was verified byte-for-byte equal to the source HTML.
+- Human visual review of environmental effects, physical iPad Safari and Xbox tests, and full manual playthrough remain outstanding.
