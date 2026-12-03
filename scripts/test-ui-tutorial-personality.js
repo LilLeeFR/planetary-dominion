@@ -31,7 +31,7 @@ for(const key of ['planetViewed','colonyViewed','researchViewed','shipViewed','t
 assert.ok(html.includes('has("wind")')&&html.includes('has("farm")&&has("res")')&&html.includes('hasMine'),'tutorial verifies actual construction actions rather than panel visits');
 assert.ok(html.includes('discoveredLocations')&&html.includes('discoveredWaystones'),'tutorial includes discoverable planetary locations and return routes');
 assert.ok(html.includes('weatherViewed')&&html.includes('controlsViewed'),'tutorial verifies environmental conditions and device accessibility guidance');
-assert.ok(html.includes('function tutorialVictoryGuide()')&&html.includes('Federation')&&html.includes('Prosperity'),'tutorial explains the long-term victory types and Solo AI restriction');
+assert.ok(html.includes('window.tutorialVictoryGuide=function()')&&html.includes('Federation')&&html.includes('Prosperity'),'tutorial explains the long-term victory types and Solo AI restriction');
 assert.ok(html.includes('window.tutorialNext=function()')&&html.includes('window.tutorialHide=function()'),'guided tutorial next and hide actions are wired');
 assert.ok(html.includes('if(S&&S.startingSelection){if(S.tutorial&&S.tutorial.active)add("Tutorial Guide'),'tutorial remains accessible during homeworld selection');
 assert.ok(!html.includes('(S.tutorial.step+1)+"/10</small>'),'lesson counter is not hard-coded to the old ten-lesson total');
