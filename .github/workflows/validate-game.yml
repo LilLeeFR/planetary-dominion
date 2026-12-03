@@ -31,6 +31,8 @@ jobs:
         run: node scripts/test-wildlife-anatomy.js
       - name: Validate first-person player avatar and locomotion animation
         run: node scripts/test-player-avatar.js
+      - name: Validate visible planetary building construction activity
+        run: node scripts/test-building-construction.js
       - name: Validate vehicle physics, suspension, damage, and persistence
         run: node scripts/test-vehicle-physics.js
       - name: Validate points of interest, discovery, and persistent rewards
