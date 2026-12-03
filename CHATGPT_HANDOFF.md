@@ -1110,3 +1110,23 @@ The current main-branch project ZIP remains available at https://github.com/LilL
 **Important remaining quality gaps:** the guided tutorial still uses player-confirmed lesson advancement rather than verifying every objective automatically. The current creature models remain stylized procedural low-poly geometry; personality and idle animation have been improved, but realistic visual quality still needs human review and a dedicated anatomy/art pass. The button tests cover shared callback wiring and representative browser interactions, not every conditional button in every gameplay state. Physical iPad/Xbox testing, full human visual review, real two-device multiplayer recovery, and production cloud-save round-trip remain external acceptance blockers.
 
 See `QUALITY_AUDIT.md` for the complete audit findings and next-pass checklist.
+
+
+## Whole-game quality audit — Batch 2: creature anatomy and personality
+
+**Verified game source commit:** `c68e41eed858a788620a1ee7b2eeb931c10b452f`.
+
+- Rebuilt active `fpCreatureModel` as a multi-part procedural anatomy: separate chest/rump/neck/head, muzzle/jaw/nose/nostrils/brows/eyes, optional ears/whiskers, articulated upper/lower limbs and knees, feet/toes/claws/hooves, segmented tail, dorsal structures, armor, and species-specific additions.
+- Flying fauna now use paired articulated wings with membrane surfaces, spars, and individual feather structures.
+- Extended `fpWildlifeAnimate` with proportion-preserving breathing/blinking, head/neck/ear/antenna/jaw/tail/limb/knee/wing/fin animation.
+- Extended `fpCreatureUpdate` so all eight deterministic temperament profiles influence actual movement decisions, not only gallery text/idle movement.
+- Fixed the animation scale drift by retaining each mesh's authored base scale and applying breathing/blinking as multipliers.
+- Expanded `scripts/test-wildlife-anatomy.js` for body plan, joints, face, wings, behavior branches, and scale preservation.
+- Extended `scripts/test-browser-smoke.js` to instantiate every fauna entry with real Three.js, run the animation update, and assert valid rig/face/limb/wing structures and finite transforms.
+- GitHub Actions run #717 (`47184871001`) on the verified source commit: both `validate` and `backend-integration` passed. Backend integration includes PostgreSQL account/save/friends/party/WebSocket tests and the desktop/touch-emulated Playwright browser suite.
+- Render deployment `dep-dc8s4d68bjmc73e9e63g` for the verified game source commit is **Live**.
+- `index.html.html` was synchronized byte-for-byte with `index.html`.
+
+**Visual caveat:** the creature models remain procedural and stylized. Automated construction/animation checks cannot certify photorealistic appearance. Human visual review of each species in-game and any resulting art refinements remain necessary.
+
+See `QUALITY_AUDIT.md` for the complete two-batch quality audit and the next priorities: exhaustive button interaction coverage, full graphics review, and tutorial objective coverage.
