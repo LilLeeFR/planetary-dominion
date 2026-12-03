@@ -249,3 +249,12 @@ These blockers do not mean the corresponding code is absent; they mean the requi
 - [PASS] Existing HTML export and copy/download actions remain covered by `scripts/test-html-delivery.js`; byte-for-byte source/standalone parity is covered by the final acceptance audit.
 - [PASS] Stage 78 code commit `0f84a8d5020ef440318f67e91ebd297b86a97d7e` passed GitHub Actions run #675 (both validation and backend-integration jobs) and Render deployment `dep-dc8rbbehg3cs73dr3no0` is Live.
 - [BLOCKED] Physical-device testing, human visual review, real two-device multiplayer, and production account/database acceptance remain external release sign-off items; the delivery package does not misrepresent them as passed.
+
+
+## Stage 80 — Requirement 29: final completion rule
+
+- [PASS] Audited all 30 numbered master-prompt sections; each has at least one explicit status classification in this traceability document.
+- [PASS] Confirmed known implementation limits and external validation blockers are recorded as limitations/blocked items rather than being described as completed acceptance.
+- [CODED] Kept final sign-off conditional on physical iPad Safari testing, physical Xbox testing, human desktop visual review, real two-device multiplayer recovery, and production account/PostgreSQL/cloud-save round-trip verification.
+- [PASS] Strengthened `scripts/test-final-acceptance-audit.js` to assert the exact Requirement 29 traceability, limitation-disclosure, and conditional-sign-off statements, as well as Requirement 30's exact START CODING authorization and existing-repository continuity statements.
+- Final completion remains conditional; this documentation and CI audit do not substitute for the outstanding external tests.
