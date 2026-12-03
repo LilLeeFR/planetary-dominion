@@ -637,7 +637,7 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Stage 66 — Planetary atmosphere and day/night visual integration
 
-**In progress on PR #54:** https://github.com/LilLeeFR/planetary-dominion/pull/54
+**Merged into `main` via PR #55:** https://github.com/LilLeeFR/planetary-dominion/pull/55
 
 - Added biome-specific atmospheric profiles for forest, grassland, agriculture, frozen, desert, volcanic, ocean, rocky, and mineral planets.
 - Sky color, atmospheric haze/fog, ambient illumination, and sunlight now blend from the saved planetary day/night state and current weather.
@@ -650,20 +650,20 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-At the time this handoff was finalized, the latest release is Stage 65:
-- Main merge commit: 1b6d5d3cd51b9f03a8f6c3f2c8fc5c7ac648680c
-- GitHub Actions PR run #345 (47128436108): success; game validation and PostgreSQL integration jobs passed.
-- GitHub Actions main push run #349 (47128605013): success; game validation and PostgreSQL integration jobs passed.
-- Render deployment dep-dc8nsqsipgvc73cakfrg: live.
+At the time this handoff was finalized, the latest release is Stage 66:
+- Main merge commit: 50c7b2490fdb61e5f7e61112cace390c0176ff54
+- GitHub Actions PR run #361 (47131909380): success; game validation and PostgreSQL integration jobs passed.
+- GitHub Actions branch push run #360 (47131898945): success; game validation and PostgreSQL integration jobs passed.
+- Render deployment dep-dc8o574s728c738fshs0: build in progress at the time of this documentation update; verify Live status before claiming deployment completion.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–65 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–66 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
-Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the verified Stage 64 baseline, not a substitute for checking whether a newer release has landed.
+Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 66 release baseline; always verify the latest status before making a release claim.
 
 Preserve the existing account/security, cloud/local saves, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night/weather, standalone HTML delivery, and solo-only AI warfare systems.
 
