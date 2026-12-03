@@ -31,8 +31,8 @@ for (const marker of connectionRoutes) {
     marker + ': optional client is always released');
   assert.match(block, /catch\s*\(error\)/, marker + ': acquisition errors reach route catch');
 }
-assert.equal((server.match(/await pool\.connect\(\)/g) || []).length, 4,
-  'all pooled database connections are acquired by the four guarded routes');
+assert.equal((server.match(/await pool\.connect\(\)/g) || []).length, 5,
+  'four guarded route connections plus the serialized WebSocket election transaction are acquired');
 
 // Account/session security and save integrity contracts.
 assert.match(server, /bcrypt\.hash\(password, 12\)/, 'passwords use bcrypt work factor 12');
