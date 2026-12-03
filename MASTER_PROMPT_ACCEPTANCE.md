@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 67 main merge commit `d839c0d532291f595ee6fc55dd16a19e93b2b7d5`.
+**Audit baseline:** Stage 69 main merge commit `d5d1200498e5717a8408e1bb4dd70ba1b26af983`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -10,12 +10,12 @@
 |---:|---|---|---|
 | 1 | Account creation/login, password reveal, confirmation, unique usernames, hashing, sessions, existing accounts | **Implemented / automated-tested** | Stage 65 uses accessible inline eye/eye-off icons, dynamic labels, `aria-pressed`, and synchronized password/confirmation visibility. Stage 65 PR run #345 and main run #349 passed game validation and PostgreSQL integration jobs. Backend contract tests cover hashing/session/security; a live user-account round trip against production PostgreSQL was not performed in this audit. |
 | 2 | Solar-system, planet, and first-person camera transitions; Pioneer travel required | **Implemented / automated-tested** | Stages 49 and 54 test travel/arrival/docking and direct zoom entry. |
-| 3 | First-person walking, running, jumping, collision, finite spherical surface, physical return, saved position | **Implemented / automated-tested** | Stages 42–45 test return restrictions, movement, spherical traversal, chunk/world persistence, and wildlife state. |
+| 3 | First-person walking, running, jumping, collision, finite spherical surface, physical return, saved position, visible player avatar | **Implemented; Stage 70 automated test pending; visual review outstanding** | Stages 42–45 cover movement/terrain/return. Stage 70 adds a visible suit avatar with torso, arms, hands, legs and boots, synchronized to player position/heading and walk/run/jump state; it hides inside vehicles and outside exploration. Physical visual review remains outstanding. |
 | 4 | Waystones discovered physically, saved, map-visible, optional later starting point | **Implemented / automated-tested** | Discovery/return tests plus Stage 54 preference; only discovered waystones are selectable and saved position wins on return. |
 | 5 | Procedural biomes, spherical chunks, mountains/valleys, water, rivers/lakes, frozen and dry channels | **Implemented / automated-tested; visual review outstanding** | Stages 44 and 56; deterministic spherical hydrology tests. Actual visual appearance still needs browser/iPad review. |
 | 6 | External POIs with searchable containers and one-time rewards; no interior-building requirement | **Implemented / automated-tested** | Stage 47 POI/discovery/reward regression suite. |
 | 7 | Animal-only scanner; scan is not research completion | **Implemented / automated-tested** | Stage 48 biological research tests verify living-animal targeting and exact-individual scan gating. |
-| 8 | Distinct wildlife species, behaviors, food chain, populations, reproduction, juvenile lifecycle | **Implemented; Stage 69 automated test pending; visual review outstanding** | Stages 45 and 53; Stage 69 adds deterministic species-specific silhouettes and proportions, eyes, jaw/mouth with predator fangs, herbivore incisors and beaks, horns, armor, markings, feet/claws/hooves, gills/fins, antennae, wing structure, and corresponding appendage animation. The anatomy regression test checks all 42 catalog species, smooth takeoff/landing transitions, spherical creature orientation, and spherical corpse placement/fall animation; the test instantiates every catalog model with a lightweight Three.js test double. Actual visual quality still needs human browser/iPad review. |
+| 8 | Distinct wildlife species, behaviors, food chain, populations, reproduction, juvenile lifecycle | **Implemented / automated-tested; visual review outstanding** | Stages 45 and 53; Stage 69 adds deterministic species-specific silhouettes and proportions, eyes, jaw/mouth with predator fangs, herbivore incisors and beaks, horns, armor, markings, feet/claws/hooves, gills/fins, antennae, wing structure, and corresponding appendage animation. The anatomy regression test checks all 42 catalog species, smooth takeoff/landing transitions, spherical creature orientation, and spherical corpse placement/fall animation; the test instantiates every catalog model with a lightweight Three.js test double. Actual visual quality still needs human browser/iPad review. |
 | 9 | Biological sample collection, species gallery/records, one-time Research Point rewards | **Implemented / automated-tested** | Stage 48 checks scan/sample eligibility, persistent records, and duplicate reward prevention. |
 | 10 | Animal-only biological research missions | **Implemented / automated-tested** | Stage 48 mission/catalog tests; no rescue or unrelated mission type was added. |
 | 11 | Rover, buggy, armored vehicle, hover vehicle; handling, suspension, collision, lights, damage, storage, persistence | **Implemented / automated-tested; hardware review outstanding** | Stages 39 and 46; Garage and vehicle physics/persistence suites. Physical controller/vehicle feel was not tested on device. |
@@ -58,24 +58,34 @@ These are **not claimed as completed**:
 
 ## Stage 69 — Species-specific wildlife anatomy and animation detail
 
-- Expanded the active procedural creature model beyond the prior role-level primitive body shapes.
-- Added deterministic per-species silhouette/body/head proportions for all 42 catalog entries; eyes with sockets/pupils/highlights; snout, mouth and animated jaw; species markings, dorsal crests, armor plates, horns, claws/hooves/padded feet, antennae, aquatic gills/fins, and improved wing membranes/spars/tips.
-- Added animation for jaw movement, antennae, dorsal details, fins, wings, legs, body, head, and tail.
-- Updated the in-game field guide so it no longer incorrectly says that already-implemented hydrology, atmospheric visuals, and AI planetary conquest are unfinished. It now clearly states that Pioneer travel is route/timer-based rather than direct free-flight.
-- Added `scripts/test-wildlife-anatomy.js` and registered it in CI. It checks all 42 species profiles, deterministic variation, distinct silhouettes/body proportions, role anatomy, and animation integration.
-- Stage 69 is pending CI, merge, and Render deployment. Automated geometry/profile assertions do not replace visual review on a real browser or iPad.
-
-## Stage 69 — Species-specific wildlife anatomy and animation detail
-
 - Expanded all 42 fauna species with deterministic body/head silhouettes and proportions, detailed facial anatomy, species markings, crests, armor, horns, role-appropriate feet, antennae, aquatic gills/fins, and wing structures.
 - Added jaw, antenna, dorsal, fin, wing, limb, body, head, and tail animation; flying creatures now transition smoothly between ground and airborne states.
 - Fixed an additional spherical-world integration gap found during the audit: living animals now orient to the local spherical tangent frame, and animal remains are positioned, oriented, and animated on the spherical surface instead of using flat-world coordinates.
 - Updated the field guide to remove stale statements that already-implemented hydrology, weather/atmosphere, and AI planetary capture were unavailable.
 - Added `scripts/test-wildlife-anatomy.js` to validate all species profiles, anatomy, flight transitions, spherical creature orientation, corpse placement, and death-fall integration. Stage 69 remains pending CI, merge, and deployment.
 
+## Stage 69 — Species-specific wildlife anatomy and animation detail
+
+Status: Merged and deployed.
+
+- Expanded all 42 fauna species with deterministic body/head silhouettes and proportions, detailed facial anatomy, species-specific fangs/incisors/beaks, markings, crests, armor, horns, role-appropriate feet, antennae, aquatic gills/fins, and wing structures.
+- Added jaw, antenna, dorsal, fin, wing, limb, body, head, and tail animation; flying creatures use smooth takeoff/landing altitude transitions.
+- Fixed spherical-world integration: living creatures align to the local globe tangent frame, and animal remains are positioned, oriented, and animated on the spherical surface.
+- Corrected stale in-game Field Guide limitations so implemented hydrology, weather/atmosphere, and AI planetary capture are not described as unfinished. It explicitly states that Pioneer travel is route/timer-based, not direct free-flight.
+- Added scripts/test-wildlife-anatomy.js; it instantiates and checks all 42 species models using a lightweight Three.js test double and validates deterministic profiles, anatomy, flight transitions, spherical orientation, and corpse placement/fall.
+- PR #62 merged as d5d1200498e5717a8408e1bb4dd70ba1b26af983. CI run #433 (47140545830) passed both game validation and PostgreSQL/browser integration. Render deployment dep-dc8oplom7kps7381v2cg confirmed Live.
+- Human visual review on desktop and iPad remains outstanding.
+
+## Stage 70 — Visible first-person player avatar
+
+- Added a detailed planetary exploration suit avatar in the existing first-person scene: torso/chest armor, collar, backpack, shoulder pads, articulated forearms, gloves/fingers, legs, and boots.
+- The avatar follows player position, heading, jump height, walking/running gait, and is hidden while driving or after leaving exploration.
+- Added scripts/test-player-avatar.js to construct the avatar with a Three.js test double and verify scene registration, movement synchronization, animation, and vehicle/exit visibility.
+- Stage 70 is pending CI, merge, and Render deployment. Physical visual review is still required.
+
 ## Stage and source-of-truth notes
 
-- Stages **34–68** are recorded complete. Stage 69 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
+- Stages **34–69** are recorded complete. Stage 70 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
 - Stages **1–33** are not individually documented in the current handoff. Do not infer their stage-by-stage status; inspect the source and original records if those historical stage numbers matter.
 - A feature listed as implemented above is not a claim of physical-device visual verification.
 - Stage 60 restores the authenticated signaling WebSocket after transient interruption. Stage 61 requests a replacement peer connection from the still-active host after a guest's WebRTC data channel closes. Stage 62 broadcasts multi-tab-aware online/offline party presence. Stage 63 introduced best-effort guest snapshot succession. Stage 67 adds a PostgreSQL-backed, party-row-serialized host claim so only one authenticated WebSocket tab can promote itself for a given party/game session; the claim expires after 12 seconds to permit retry if abandoned. The election still depends on online party presence in the current Render signaling process, does not recover unsynchronized host changes, and cannot elect a host when no eligible member is online. Stage 64 and Stage 67 run isolated PostgreSQL 16 integration coverage in CI; they do not test or alter the production Render database.
