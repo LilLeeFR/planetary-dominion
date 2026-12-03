@@ -24,7 +24,7 @@ This file is included so another ChatGPT conversation can continue the existing 
 6. Support desktop, iPad Safari/touch, keyboard/mouse, and Xbox controllers wherever the feature applies.
 7. Make changes in a separate stage branch, run checks, open a pull request, review the diff, then merge to `main` only after the stage is complete. The Render service auto-deploys from `main`; verify the actual deployment status before saying it is live.
 8. Do not claim a stage is complete if any requirement is unfinished. Do not report partial work as a completed stage. If a stage is too large, split it into smaller stages and clearly state what remains.
-9. After each completed stage, provide a concise report of what changed, what was preserved, what checks passed, the GitHub commit/PR, and the Render deployment status. Then stop and wait for the user's exact `CONTINUE` before starting the next stage.
+9. After the user gives the exact `START CODING` command, audit the complete current project against the latest master development prompt, then continue through all remaining stages/work packages without stopping after each stage or requiring a separate `CONTINUE`. Provide concise milestone reports while continuing. Stop only when all scoped work is complete or a genuine external blocker requires the user's input.
 10. Do not ask the user to edit code or run a long manual test checklist. Perform the checks available to you and be honest about any browser/device tests that cannot be automated.
 11. For each completed stage, provide a complete project ZIP and an updated continuation guide. Do not include passwords, API keys, environment secrets, or private credentials in handoff files.
 
@@ -413,18 +413,58 @@ Validation:
 - Automated contract checks are not a live PostgreSQL integration test and do not replace real user-session testing.
 - Physical browser visual testing and real iPad Safari/Xbox controller hardware testing were not available; do not claim those tests were performed.
 
+### Stage 52 — Planetary Day/Night Cycle and Lighting
+
+Merged into `main`, validated, and deployed.
+
+- Main commit: `5eda03122fe7b8799f489e386c3674220fdc9156`
+- Added a persistent planetary day/night cycle and drives surface lighting from solar elevation.
+- Added day/night transition and integration regression coverage in `scripts/test-day-night.js`.
+
+### Stage 53 — Wildlife Reproduction and Juvenile Lifecycle
+
+Merged into `main`, validated, and deployed.
+
+- Main commit: `f0f6d95890abbf2a7f0d09b5a4a2df8dc7d66531`
+- Added species-specific reproduction rates and population caps, with food and prey availability gates.
+- Persists reproduction generations, species birth counts, total births, and birth timestamps.
+- Spawns nearby juvenile wildlife during active exploration; juveniles grow over time and mature. Legacy wildlife records migrate as adults.
+- Added `scripts/test-wildlife-reproduction.js` to the CI workflow.
+
+### Stage 54 — Continuous Zoom-to-Exploration Entry
+
+Merged into `main`, validated, and deployed.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/39
+- Main merge commit: `0f572f9a1c8886bb1e7836ab1adae871401fce03`
+- Render deployment: `dep-dc8baauk1f9s73a4k470` — `live`.
+- Close planetary zoom now enters first-person exploration directly when the Pioneer is docked at the selected solid planet; it blocks entry if the ship is missing, elsewhere, or in transit.
+- The equipment loadout remains separately accessible from planetary view and no longer requires a separate Deploy button.
+- Adds an optional starting-waystone preference, limited to discovered waystones. The last saved position takes priority on return visits; City Center remains the first-deployment default.
+- The first validation attempt exposed a stale acceptance assertion that required the removed Deploy button. The assertion was corrected to check the preserved legacy handler and optional map confirmation while explicitly forbidding the old button. The subsequent complete CI run passed all 20 validation steps.
+
+### Stage 55 — Standalone HTML Copy and Download
+
+Merged into `main`, validated, and deployed.
+
+- Main commit: `c388d328d062add2d220fcf53a7c154918eab37b`
+- Render deployment: `dep-dc8bb6ivcj2c73bpvc00` — `live`.
+- Added startup-menu actions for **COPY ALL HTML CODE** and **DOWNLOAD COMPLETE HTML**.
+- Both actions use the same complete standalone HTML export. The export removes the server-injected TURN credential script so private server credentials are not copied into the downloadable HTML.
+- Added `scripts/test-html-delivery.js` and registered it in CI. GitHub Actions run #196 (`47002338548`) passed all 22 validation steps.
+
 ## Remaining stage roadmap
 
-- **Stages 37–51 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
-- **Stage 51 — Final Integration — COMPLETE.** The backend connection error-boundary repair and cross-system CI contracts are merged and validated. See the Stage 51 record above. Physical browser/iPad/Xbox testing remains an explicit limitation.
+- **Stages 37–55 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
+- **Stages 52–55 — COMPLETE.** Planetary day/night lighting, wildlife reproduction and juvenile growth, continuous zoom-to-first-person entry with discovered-waystone start preferences, and standalone HTML copy/download are merged, CI-validated, and deployed. See the stage records above.\n- **Stage 51 — Final Integration — COMPLETE.** The backend connection error-boundary repair and cross-system CI contracts are merged and validated. See the Stage 51 record above. Physical browser/iPad/Xbox testing remains an explicit limitation.
 
 ## Detailed gameplay requirements to preserve and finish
 
 ### Camera, planets, and travel
-The intended camera has three smoothly connected scales: full solar system, normal spherical planet view, and close planetary exploration preparation. The normal planet view must not auto-spin. Zooming very close opens preparation; it must not immediately enter first person. Exiting preparation returns to planet view. Zooming far out from planet view reveals the whole solar system. The player must physically travel by spaceship; selecting a planet is not arrival. Exploration is only available after the ship has arrived.
+The intended camera has three smoothly connected scales: full solar system, normal spherical planet view, and first-person planetary exploration. The normal planet view must not auto-spin. Zooming very close enters first person directly only after the Pioneer has arrived and docked at that solid planet. The equipment loadout remains optional and separately accessible from planetary view. Zooming far out from planet view reveals the whole solar system. The player must physically travel by spaceship; selecting a planet is not arrival.
 
 ### Exploration preparation and equipment
-The preparation screen must show Main Weapons, Pistols, modifications, Garage, Research Point balance, selected equipment, Deploy, and Exit. Exit is only available before deployment and only closes preparation. Weapons must have meaningful stats, prices, research status, and actual gameplay behavior. Use existing Research Points; do not invent a new currency.
+The optional equipment loadout must show Main Weapons, Pistols, modifications, Garage, Research Point balance, and selected equipment. It must not require a separate Deploy action to enter first-person exploration. Any optional deployment-map confirmation remains a separate map interaction, not an exploration gate. Weapons must have meaningful stats, prices, research status, and actual gameplay behavior. Use existing Research Points; do not invent a new currency.
 
 ### Vehicles
 Maintain four distinct vehicle types:
@@ -448,10 +488,8 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Stage 51 — Final Integration is complete. Stages 34–51 are merged into `main`. Stage 51 gameplay PR #34 merged at `76e1bf1decaeb96acb548199b3a69566668e320b`; GitHub Actions run #154 (`46999168685`) passed all 18 steps. Render deployment `dep-dc8b0rrrjlhs73ejuml0` confirmed `live` for the Stage 51 gameplay commit. The Stage 51 handoff update is PR #35, merged at `036675f53d06642701337ec21f930657c1e1cd77`.
+Stages 34–55 are recorded complete in `main`. The latest verified main commit is `c388d328d062add2d220fcf53a7c154918eab37b`. Stage 54 Render deployment `dep-dc8baauk1f9s73a4k470` is live; Stage 55 Render deployment `dep-dc8bb6ivcj2c73bpvc00` is live. Stage 55 GitHub Actions run #196 (`47002338548`) passed all 22 validation steps. Stage 54's final complete validation passed all 20 steps.
 
-The current complete repository snapshot is on `stage-51-handoff-package` (refresh this package branch after any subsequent main-branch change). ZIP archive: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/stage-51-handoff-package.zip. Continuation guide: https://github.com/LilLeeFR/planetary-dominion/blob/stage-51-handoff-package/CHATGPT_HANDOFF.md.
+Before future maintenance or feature work, inspect the actual current `main` HEAD, latest GitHub Actions checks, and Render deployment. Preserve all existing account/security, cloud/local save, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night lighting, standalone HTML delivery, and solo-only AI warfare systems. Do not claim physical browser/iPad/Xbox testing unless performed. Automated contract tests do not replace live database or real-device testing.
 
-Before any future maintenance or new feature work, inspect the actual current `main` HEAD, latest GitHub Actions checks, and Render deployment. Preserve all existing account/security, cloud/local save, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, and solo-only AI warfare systems. Do not claim physical browser/iPad/Xbox testing unless performed. Automated contract tests do not replace live database or real-device testing.
-
-Follow the project rules above: make targeted changes on a separate branch, test the full project, open/review/merge a PR only when complete, verify Render Live, update this handoff and the full-project ZIP, then stop and wait for the user's exact `CONTINUE` before starting another stage or work package.
+When the user gives `START CODING`, audit the entire current game against their latest master development prompt and continue all remaining work packages without stopping after each stage or waiting for repeated `CONTINUE` messages. Make targeted changes on separate branches, run the full project checks, review diffs, merge only complete work, verify Render Live, and keep this handoff and the full-project ZIP current. Never claim a feature or stage is complete if it is partial. No physical browser/iPad Safari/Xbox hardware testing has been confirmed.
