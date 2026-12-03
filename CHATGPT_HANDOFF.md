@@ -756,10 +756,10 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 Current verified main release: Stage 75 travelling Pioneer camera follow.
 
 - Stage 75 code merge commit: `ea3ddd6235802699a77d0f7b22dce89fb5f801f4` (PR #72).
-- Latest main documentation commit: `7e6129ecc90b3d9bc6bb3fe9a610555f1f4e5681`.
+- Latest main documentation commit: `55c4e2e9acd123646484de410570d910767707d5`.
 - Stage 75 PR CI run #629 (`47162755460`) passed full game validation and PostgreSQL/browser integration.
 - Stage 75 main-branch code CI run #630 (`47163144705`) passed both jobs.
-- Render deployment `dep-dc8qeliths7c73e6jjl0` for the latest main documentation commit is confirmed Live; it includes Stage 75 code.
+- Render deployment `dep-dc8qfjargr0s73djk8bg` for the latest main documentation commit is confirmed Live; it includes Stage 75 code.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
