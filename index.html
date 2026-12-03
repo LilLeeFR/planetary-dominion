@@ -4289,8 +4289,7 @@ function fpWildlifeAnimate(dt){
    c.ageScale=Math.min(1,.58+(c.ageSeconds/300)*.42);
    const species=fpSpeciesDef(c.species);if(species)c.mesh.scale.setScalar(species.size*c.ageScale);
    if(c.ageSeconds>=300)c.age="adult";
-  }else{c.age="adult";c.ageSeconds=Math.max(0,Number(c.ageSeconds)||0);c.ageScale=1;}
-
+  }else{c.age="adult";c.ageSeconds=Math.max(0,Number(c.ageSeconds)||0);}
   if(c.alive===false||!c.mesh)continue;
   const rig=c.mesh.userData?.wildlifeRig;if(!rig)continue;
   const moving=["roaming","hunting","fleeing"].includes(c.state);
@@ -4301,26 +4300,41 @@ function fpWildlifeAnimate(dt){
    c.mesh.position.copy(fpGlobePoint(c.x,c.z,fpHeight(c.x,c.z,curP)+flight.altitude+bob,curP));
   }
   fpWildlifeOrientModel(c.mesh,c.x,c.z,c.surfaceYaw||0);
-  const speciesMood=hashStr(c.species)%8,individualMood=hashStr(c.id)%7;
+  const temperament=hashStr(c.species)%8,individualMood=hashStr(c.id)%7;
   const rate=c.state==="fleeing"?1.8:c.state==="hunting"?1.35:1;
-  const gait=Math.sin((c.phase||0)*rate);
-  if(rig.head)rig.head.rotation.y=Math.sin(FP.clock*(.55+speciesMood*.09)+c.phase+individualMood)*(.035+speciesMood*.009);
-  if(rig.eyes)for(let eye=0;eye<rig.eyes.length;eye++){const blink=Math.pow(Math.max(0,Math.cos(FP.clock*(.7+individualMood*.08)+c.phase+eye*2.7)),36);rig.eyes[eye].scale.y=1-blink*.78;}
-  if(rig.body){
-   rig.body.rotation.x=c.state==="feeding"?.18+Math.sin(FP.clock*3+c.phase)*.08:c.state==="hunting"?-.12:moving?Math.sin(c.phase)*.035:Math.sin(FP.clock*1.3+c.phase)*.025;
-   rig.body.scale.y=(c.state==="resting"?.78:1)*(1+Math.sin(FP.clock*2+c.phase)*.025);
+  const gait=Math.sin((c.phase||0)*rate),idle=FP.clock*(.65+individualMood*.07)+c.phase;
+  const curious=temperament===0,alert=temperament===6,playful=temperament===4,patient=temperament===5;
+  if(rig.headPivot){
+   rig.headPivot.rotation.y=Math.sin(idle*(curious?1.8:.8))*(curious?.34:alert?.2:.1);
+   rig.headPivot.rotation.x=c.state==="feeding"?.24+Math.sin(FP.clock*4+c.phase)*.12:c.state==="hunting"?-.18:Math.sin(idle*(patient?.35:1))*(playful?.12:.045);
+   rig.headPivot.rotation.z=Math.sin(idle*.7)*(temperament===1?.12:.045);
+  }else if(rig.head)rig.head.rotation.y=Math.sin(idle)*.08;
+  if(rig.eyes)for(let eye=0;eye<rig.eyes.length;eye++){
+   const blink=Math.pow(Math.max(0,Math.cos(FP.clock*(alert?1.15:.7+individualMood*.08)+c.phase+eye*2.7)),36);
+   rig.eyes[eye].scale.y=1-blink*.78;
   }
-  if(rig.head)rig.head.rotation.x=c.state==="feeding"?.32+Math.sin(FP.clock*4+c.phase)*.12:c.state==="watching"?.16+Math.sin(FP.clock*2+c.phase)*.04:c.state==="hunting"?-.2:Math.sin(FP.clock*1.5+c.phase)*.035;
-  if(rig.tail)rig.tail.rotation.x=Math.sin(FP.clock*2.4+c.phase)*.13+(c.state==="fleeing"?.18:0);
+  if(rig.brows)for(let i=0;i<rig.brows.length;i++)rig.brows[i].position.y=(rig.brows[i].userData.baseY||rig.brows[i].position.y)+Math.sin(idle+i)*.008;
+  const breath=1+Math.sin(FP.clock*(patient?.8:1.6)+c.phase)*.018;
+  if(rig.body){rig.body.scale.y=(c.state==="resting"?.78:breath)*(1+Math.sin(FP.clock*2+c.phase)*.012);rig.body.rotation.x=c.state==="feeding"?.12:c.state==="hunting"?-.1:moving?gait*.025:Math.sin(idle)*.018}
+  if(rig.chest)rig.chest.scale.y=breath;
+  if(rig.rump)rig.rump.scale.y=breath;
+  if(rig.neck)rig.neck.rotation.x=c.state==="feeding"?.14+Math.sin(FP.clock*4+c.phase)*.08:Math.sin(idle*.8)*.025;
+  if(rig.tailPivot)rig.tailPivot.rotation.y=Math.sin(FP.clock*(playful?3.4:1.8)+c.phase)*(playful?.48:.2)+(c.state==="fleeing"?.2:0);
+  if(rig.tailPivot)rig.tailPivot.rotation.x=Math.sin(idle*1.3)*.08;
+  if(rig.tailTip)rig.tailTip.rotation.z=Math.sin(idle*1.8)*.12;
+  for(let i=0;i<rig.tailSegments.length;i++)rig.tailSegments[i].rotation.y=Math.sin(idle*1.5-i*.7)*.1;
   for(let i=0;i<rig.legs.length;i++){
-   const leg=rig.legs[i];
-   leg.rotation.x=moving?Math.sin(c.phase*rate+(i%2)*Math.PI)*.48:c.state==="resting"?.05:Math.sin(FP.clock*1.5+c.phase+i)*.025;
+   const leg=rig.legs[i],phase=(i%2)*Math.PI+(i>=4?Math.PI*.5:0);
+   leg.rotation.x=moving?Math.sin(c.phase*rate+phase)*.48:c.state==="resting"?.05:Math.sin(idle+i)*.018;
+   if(rig.knees?.[i])rig.knees[i].rotation.x=moving?Math.max(0,Math.sin(c.phase*rate+phase))*-.55:c.state==="resting"?.12:Math.sin(idle+i)*.012;
   }
-  if(rig.wings)rig.wings.rotation.z=Math.sin(FP.clock*(c.state==="fleeing"?14:8)+c.phase)*(flight.airborne?.24:.035);
-  if(rig.shell)rig.shell.rotation.x=Math.sin(FP.clock*1.4+c.phase)*.025;
-  if(rig.jaw)rig.jaw.rotation.x=c.state==="feeding"?.18+Math.sin(FP.clock*5+c.phase)*.09:c.state==="hunting"?.06:Math.sin(FP.clock*1.7+c.phase)*.012;
-  for(let i=0;i<(rig.antennae||[]).length;i++)rig.antennae[i].rotation.z=Math.sin(FP.clock*2.2+c.phase+i)*.12;
-  for(let i=0;i<(rig.dorsal||[]).length;i++)rig.dorsal[i].rotation.x=Math.sin(FP.clock*1.8+c.phase+i*.6)*.035;
+  if(rig.wings)rig.wings.rotation.z=Math.sin(FP.clock*(c.state==="fleeing"?14:flight.airborne?8:1.4)+c.phase)*(flight.airborne?.34:.035);
+  if(rig.wingMembranes)for(let i=0;i<rig.wingMembranes.length;i++)rig.wingMembranes[i].rotation.y=Math.sin(FP.clock*8+c.phase+i)*.035;
+  if(rig.shell)rig.shell.rotation.x=Math.sin(idle*1.4)*.025;
+  if(rig.jaw)rig.jaw.rotation.x=c.state==="feeding"?.2+Math.sin(FP.clock*5+c.phase)*.1:c.state==="hunting"?.08:Math.sin(idle*1.7)*.012;
+  for(let i=0;i<(rig.antennae||[]).length;i++)rig.antennae[i].rotation.z=Math.sin(FP.clock*(curious?3.2:2.2)+c.phase+i)*.16;
+  for(let i=0;i<(rig.ears||[]).length;i++)rig.ears[i].rotation.z=Math.sin(idle*1.5+i)*.08+(alert?.12:0);
+  for(let i=0;i<(rig.dorsal||[]).length;i++)rig.dorsal[i].rotation.x=Math.sin(idle*1.8+i*.6)*.035;
   for(let i=0;i<(rig.fins||[]).length;i++)rig.fins[i].rotation.x=Math.sin(FP.clock*4+c.phase+i)*.16;
   if(c.state==="feeding")c.hunger=Math.max(0,(Number(c.hunger)||0)-dt*5);
   else c.hunger=Math.min(100,(Number(c.hunger)||20)+dt*.08);
