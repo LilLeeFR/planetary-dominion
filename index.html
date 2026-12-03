@@ -3147,6 +3147,35 @@ fpSavePosition=function(saveNow=true){
 };
 // ---- main loop
 let last=performance.now(),acc=0,autoSaveAcc=0,simAcc=0,backgroundAcc=0,planetEnvAcc=0,perfWindow=performance.now(),perfFrames=0,adaptiveScale=cfg.hq?Math.min(devicePixelRatio||1,renderPixelCap()):1;
+function planetaryDayNightState(seconds,periodSeconds=480){
+ const period=Number.isFinite(Number(periodSeconds))?Math.max(120,Number(periodSeconds)):480;
+ const elapsed=((Number(seconds)||0)%period+period)%period;
+ const phase=elapsed/period,angle=phase*Math.PI*2-Math.PI/2,sunAltitude=Math.sin(angle);
+ const daylight=Math.max(0,Math.min(1,(sunAltitude+.12)/1.12));
+ const hours=phase*24,hour=Math.floor(hours)%24,minute=Math.floor((hours-hour)*60);
+ const label=daylight>.72?"DAY":daylight>.08?(phase<.5?"DAWN":"DUSK"):"NIGHT";
+ return{elapsed,phase,angle,sunAltitude,daylight,hour,minute,label};
+}
+function updatePlanetaryDayNight(dt){
+ if(!S||!Number.isFinite(dt)||dt<=0)return;
+ if(!Number.isFinite(Number(S.dayCycleSeconds)))S.dayCycleSeconds=240;
+ S.dayCycleSeconds=(Math.max(0,Number(S.dayCycleSeconds))+Math.min(.25,dt))%480;
+ const state=planetaryDayNightState(S.dayCycleSeconds,480);
+ FP.daylight=state.daylight;
+ planetSun.position.set(Math.cos(state.angle)*34,Math.sin(state.angle)*34,18);
+ planetSun.intensity=.035+state.daylight*1.18;
+ planetSun.color.setRGB(1,.64+.31*state.daylight,.48+.48*state.daylight);
+ planetAmbient.intensity=.16+state.daylight*.52;
+ planetAmbient.color.setRGB(.34+.22*state.daylight,.43+.24*state.daylight,.62+.24*state.daylight);
+ let indicator=document.getElementById("fpDayNight");
+ if(!indicator){
+  indicator=document.createElement("div");indicator.id="fpDayNight";
+  indicator.style.cssText="position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:12;padding:7px 10px;border:1px solid #78cce977;border-radius:9px;background:#041321d9;color:#e5f7ff;font:700 10px system-ui;letter-spacing:.09em;pointer-events:none;box-shadow:0 4px 18px #0007";
+  document.body.appendChild(indicator);
+ }
+ indicator.textContent=state.label+" · "+String(state.hour).padStart(2,"0")+":"+String(state.minute).padStart(2,"0")+" · "+Math.round(state.daylight*100)+"% DAYLIGHT";
+ indicator.style.display=(view==="pl"||view==="fp")?"block":"none";
+}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 if(document.hidden){requestAnimationFrame(loop);return}
 pollController(dt);
@@ -3156,7 +3185,7 @@ if(world&&!menuOpen&&!S.startingSelection){
  if(MP.role!=="client"){
   if(!equipmentSimulationPaused()){
    simAcc+=dt;
-   if(simAcc>=.08){const step=simAcc;simAcc=0;tick(step);planetEnvAcc+=step;if(planetEnvAcc>=1){planetaryTick(planetEnvAcc);planetEnvAcc=0}stage7Tick(step);tickFactions(step);tickWarfare(step)}
+   if(simAcc>=.08){const step=simAcc;simAcc=0;tick(step);updatePlanetaryDayNight(step);planetEnvAcc+=step;if(planetEnvAcc>=1){planetaryTick(planetEnvAcc);planetEnvAcc=0}stage7Tick(step);tickFactions(step);tickWarfare(step)}
    backgroundAcc+=dt;
    if(backgroundAcc>=.5){const step=backgroundAcc;backgroundAcc=0;tickBackgroundColonies(step)}
   }else{simAcc=0;backgroundAcc=0;planetEnvAcc=0}
