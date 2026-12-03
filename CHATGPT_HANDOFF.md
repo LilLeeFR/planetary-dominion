@@ -1000,3 +1000,34 @@ Render deployment `dep-dc8r1lauplac73csp21g` for the documented main commit was 
 - `cba110b44daa61479fb0fefebcbf08cfe9445418` — update acceptance report.
 
 The next handoff update will record final CI and Render status after the current commit is verified.
+
+
+## Stage 78 — Final bug audit and acceptance testing
+
+**Scope:** Master-prompt Requirement 27, final acceptance testing and release-readiness audit.
+
+### Audit and automated gate
+- Added `scripts/test-final-acceptance-audit.js`.
+- Registered it in `.github/workflows/validate-game.yml` after the 30-section traceability test.
+- The gate checks:
+  - `index.html` and downloadable `index.html.html` are byte-for-byte identical.
+  - Every inline game script parses successfully.
+  - Every Node test/validation script referenced by CI exists and is not duplicated.
+  - Browser smoke, PostgreSQL integration, universal controls, WebSocket heartbeat, performance, acceptance, and traceability tests remain in the workflow.
+  - All 30 original master-prompt sections have explicit status classifications.
+  - Physical-device, human visual, two-device multiplayer, and production database blockers remain disclosed.
+  - Node runtime, backend server, Render configuration, and handoff documentation are present.
+- Clarified that the condensed acceptance matrix has 28 functional topics, while `MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md` is the authoritative one-to-one checklist for all 30 numbered prompt sections.
+
+### External acceptance still required
+- Full human desktop playthrough and visual review.
+- Physical iPad Safari testing, including touch, performance, memory and long-session behavior.
+- Physical Xbox controller testing across gameplay and menus.
+- Real two-device multiplayer disconnect/reconnect and host-recovery testing.
+- Production PostgreSQL, account and cloud-save round-trip testing.
+
+These external checks are not simulated or marked complete by the new automated gate.
+
+### Verification
+- The prior Stage 26 commit `be2044b8d29b93acbfe1b6443a24dd1b5fa7d0bd` is confirmed Live on Render; its GitHub Actions run #665 passed both validation and backend-integration jobs.
+- Stage 78 acceptance-gate CI and the deployment triggered by its final documentation commit must be checked before claiming this stage is verified and deployed.
