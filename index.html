@@ -626,7 +626,7 @@ if(curP.owner==="player") add("Colony<small>manage settlement</small>",()=>colon
 else if(!curP.owner) add("Colonize<small>establish settlement</small>",()=>colonize(curP.id));
 else if(soloAIEnabled()&&typeof curP.owner==="string"&&curP.owner.startsWith("ai:"))add("Faction<small>Diplomacy / warfare</small>",()=>factionForPlanet(curP.id));
 }
-if(curP&&!PT[curP.type]?.gas)add("Exploration Loadout<small>Weapons / vehicles / upgrades</small>",openExplorationLoadout);if(S&&S.tutorial&&S.tutorial.active)add("Tutorial Guide<small>lesson "+(S.tutorial.step+1)+"/10</small>",tutorialPanel);add("Spaceship<small>ship & cargo</small>",shipPanel);add("Multiplayer<small>Stage 9</small>",mpPanel);
+if(curP&&!PT[curP.type]?.gas)add("Exploration Loadout<small>Weapons / vehicles / upgrades</small>",openExplorationLoadout);if(S&&S.tutorial&&S.tutorial.active)add("Tutorial Guide<small>lesson "+(S.tutorial.step+1)+"/"+TUTORIAL_LESSONS.length+"</small>",tutorialPanel);add("Spaceship<small>ship & cargo</small>",shipPanel);add("Multiplayer<small>Stage 9</small>",mpPanel);
 add("Solar system<small>Tab</small>",leavePlanet);add("CONTROLS GUIDE<small>Touchscreen · Xbox · Computer</small>",()=>controlsPanel("touch"));add("Menu<small>Esc</small>",openMenu)}
 function researchLevelClamp(level){return Math.max(0,Math.min(2,Math.floor(Number(level)||0)))}
 function vehicleResearchSpeedMultiplier(level){return 1+researchLevelClamp(level)*.05}
