@@ -26,7 +26,7 @@ assert.ok(uiStart>=0&&uiEnd>uiStart,'in-game action bar builder is present');
 assert.ok(html.slice(uiStart,uiStart+500).includes('e.onclick=f'),'in-game action buttons receive click callbacks');
 assert.ok(html.includes('function tutorialObjective(step)'),'guided tutorial has a per-lesson objective verifier');
 assert.ok(html.includes('window.tutorialSkip=function()'),'players can skip a blocked or unavailable lesson without getting trapped');
-assert.ok(html.includes('objective.done?\'\' :\'disabled\'' )||html.includes('(objective.done?\'\':\'disabled\')'),'Next lesson is gated by verified objective completion');
+assert.ok(html.includes("objective.done?'':'disabled'"),'Next lesson is gated by verified objective completion');
 for(const key of ['planetViewed','colonyViewed','researchViewed','shipViewed','tradeViewed','aiModeViewed','victoryViewed','wildlifeScanned','biologicalSampled','garageViewed','equipmentViewed','mapViewed','multiplayerViewed','savesViewed'])assert.ok(html.includes(key),'tutorial objective tracks '+key);
 assert.ok(html.includes('has("wind")')&&html.includes('has("farm")&&has("res")')&&html.includes('hasMine'),'tutorial verifies actual construction actions rather than panel visits');
 assert.ok(html.includes('function tutorialVictoryGuide()')&&html.includes('Federation')&&html.includes('Prosperity'),'tutorial explains the long-term victory types and Solo AI restriction');
