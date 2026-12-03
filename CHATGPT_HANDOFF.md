@@ -524,6 +524,18 @@ Merged into `main`, full CI-validated, and confirmed Live on Render.
 - This restores the party signaling channel after transient network/server interruption. It does **not** migrate the authoritative game host or resurrect a peer-to-peer session after the host has ended it; guests must receive a fresh party invitation from an active host.
 - Added `scripts/test-online-socket-reconnect.js` to validate retry, duplicate prevention, party re-watch, backoff reset, and logout safety.
 
+### Stage 61 — Party WebRTC Session Recovery
+
+Implemented on a feature branch; this stage is not complete until CI passes, it is merged, and Render is confirmed Live.
+
+- When a party guest's WebRTC data channel closes unexpectedly, the client retains its session identity and schedules bounded reconnect requests (1, 2, 4, 8, and 16 seconds).
+- Requests are sent over the authenticated party signaling WebSocket to the original host.
+- A still-active host validates the current session, creates a replacement peer connection, and sends a fresh WebRTC offer.
+- The guest accepts the replacement offer only for the same session, answers it, and resumes the existing host-authoritative snapshot flow.
+- Reconnect retries stop when the replacement channel opens; the multiplayer panel also exposes a manual reconnect action.
+- Stale-session requests are rejected. This does not migrate authority if the host application or browser has shut down; that requires a separately designed authoritative host-migration system.
+- Added `scripts/test-party-webrtc-recovery.js` to exercise host offer response, guest identity/session preservation, and stale-session rejection.
+
 ## Remaining stage roadmap
 
 - **Stages 37–60 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
