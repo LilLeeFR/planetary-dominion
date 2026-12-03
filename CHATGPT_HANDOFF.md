@@ -508,6 +508,7 @@ Merged into main, fully CI-validated, and confirmed Live on the existing Render 
 - Render deployment dep-dc8bhk2jnfac73f34750 is confirmed live for this merge commit.
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
+- Full 30-section requirement traceability: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md
 
 ### Stage 60 — Online Party Signaling Reconnection
 
