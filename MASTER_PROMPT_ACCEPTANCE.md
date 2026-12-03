@@ -167,3 +167,13 @@ Status: Merged and deployed.
 - The gate checks exact source/downloadable HTML parity, JavaScript syntax, existence and uniqueness of every CI script, coverage of the key browser/PostgreSQL/control/multiplayer/performance/acceptance suites, all 30 traceability classifications, external blockers, and backend/Render delivery configuration.
 - The audit does not misrepresent emulated browser coverage as physical-device acceptance. Manual desktop visual review, physical iPad Safari, physical Xbox, real two-device multiplayer, and production PostgreSQL/account round trips remain outstanding.
 - GitHub Actions run #672 (`47174616426`) passed both jobs, including the final acceptance gate, PostgreSQL integration, and desktop/touch-emulated browser smoke tests. Commit `7612164a35ba137968afbec068ef065ab519fdd4` is confirmed Live on Render as deployment `dep-dc8rakhm348s739s0jig`.
+
+
+## Stage 79 — Final delivery package (Requirement 28)
+
+- Added `DELIVERY_MANIFEST.md` as the single index for the complete repository ZIP, live game, standalone HTML, local run instructions, deployment/data safety notes, handoff guide, acceptance matrix, and 30-section traceability checklist.
+- Updated `README.md` to replace stale Stage 74 release notes with the latest verified release information and current documentation/download links.
+- The complete source package is downloadable from the current main-branch GitHub archive. The repository includes the existing game, backend, database integration, tests, CI, Render configuration, and project documentation. No production secrets are packaged.
+- The standalone HTML copy/download behavior remains covered by the existing HTML-delivery regression test; exact parity is enforced by the final acceptance audit.
+- Stage 78 code commit `0f84a8d5020ef440318f67e91ebd297b86a97d7e` passed Actions run #675 (both jobs) and Render deployment `dep-dc8rbbehg3cs73dr3no0` is Live.
+- Remaining physical-device, manual visual, two-device multiplayer, and production account/database checks remain open. Delivery is packaged; external sign-off is not falsely claimed.
