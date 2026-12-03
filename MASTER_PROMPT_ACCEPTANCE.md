@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 70 main merge commit `0b23543de981e2d8b0afcc31da9770cd9697764c`.
+**Audit baseline:** Stage 71 main merge commit `20198ec5452083febe05117744f3fb7f91047cd9`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -86,7 +86,7 @@ Status: Merged and deployed.
 - The visual animation follows the active simulation delta, so it pauses when the simulation is paused and resumes when live. Building production/unlock state remains immediate and unchanged; this is a visual construction sequence, not a new resource timer.
 - Added scripts/test-building-construction.js and CI registration. Pre-CI source/runtime checks verify pending-build tracking, scaffold creation, drone motion, scale interpolation, pause behavior, cleanup, and final scale.
 - Refreshed index.html.html after the code change; the existing HTML delivery test enforces exact parity with index.html.
-- Stage 71 is pending full CI, merge, and Render deployment.
+- PR #64 merged as 20198ec5452083febe05117744f3fb7f91047cd9. Main CI run #511 (47145399955) passed both validation and PostgreSQL/browser integration. Render deployment dep-dc8p405g1s2s73egva30 confirmed Live.
 
 ## Stage 72 — Biological gallery detail and full requirement traceability
 
@@ -99,7 +99,7 @@ Status: Merged and deployed.
 
 ## Stage and source-of-truth notes
 
-- Stages **34–70** are recorded complete. Stage 71 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
+- Stages **34–71** are recorded complete. Stage 72 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
 - Stages **1–33** are not individually documented in the current handoff. Do not infer their stage-by-stage status; inspect the source and original records if those historical stage numbers matter.
 - A feature listed as implemented above is not a claim of physical-device visual verification.
 - Stage 60 restores the authenticated signaling WebSocket after transient interruption. Stage 61 requests a replacement peer connection from the still-active host after a guest's WebRTC data channel closes. Stage 62 broadcasts multi-tab-aware online/offline party presence. Stage 63 introduced best-effort guest snapshot succession. Stage 67 adds a PostgreSQL-backed, party-row-serialized host claim so only one authenticated WebSocket tab can promote itself for a given party/game session; the claim expires after 12 seconds to permit retry if abandoned. The election still depends on online party presence in the current Render signaling process, does not recover unsynchronized host changes, and cannot elect a host when no eligible member is online. Stage 64 and Stage 67 run isolated PostgreSQL 16 integration coverage in CI; they do not test or alter the production Render database.
