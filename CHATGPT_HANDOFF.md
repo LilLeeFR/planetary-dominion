@@ -936,7 +936,7 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 
 ## Stage 76 — Saves and multiplayer reliability
 
-**Status: implementation committed; automated verification and deployment confirmation pending.**
+**Status: implementation committed and deployed Live. The dedicated heartbeat regression, full `validate` job, and PostgreSQL backend integration step passed. The desktop/touch-emulated Playwright smoke test remains in progress in GitHub Actions run #657 (`47171042728`).**
 
 The existing account, cloud-save, friends, party, signaling, reconnect, presence, and database-coordinated host-election systems were audited. Their existing PostgreSQL integration and focused regression suites were retained.
 
@@ -962,7 +962,7 @@ The existing account, cloud-save, friends, party, signaling, reconnect, presence
 - `65c6ad105f4bc9b9f08bbf6c89ce67469a4551d8` — update requirement traceability.
 - `995e95e7c826203387977e1690c4088df4f9287d` — update acceptance report.
 
-The final handoff update will be committed after checking the latest GitHub Actions run and Render deployment.
+Render deployment `dep-dc8r1lauplac73csp21g` for the documented main commit was confirmed **Live**. GitHub Actions run #657 (`47171042728`) has passed the full `validate` job and PostgreSQL backend integration; its separate Playwright desktop/touch browser smoke step was still installing Chromium at the time of this handoff update.
 
 ### Remaining external validation
 
