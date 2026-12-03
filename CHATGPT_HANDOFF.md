@@ -932,3 +932,40 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 - Render deployment `dep-dc8quou7bikc73b5facg` for commit `660e357d58a7aab43a4c73d705da9d510af0f201` was confirmed **Live**.
 - Source correction and regression coverage were committed to GitHub; the standalone HTML copy was verified byte-for-byte equal to the source HTML.
 - Human visual review of environmental effects, physical iPad Safari and Xbox tests, and full manual playthrough remain outstanding.
+
+
+## Stage 76 — Saves and multiplayer reliability
+
+**Status: implementation committed; automated verification and deployment confirmation pending.**
+
+The existing account, cloud-save, friends, party, signaling, reconnect, presence, and database-coordinated host-election systems were audited. Their existing PostgreSQL integration and focused regression suites were retained.
+
+### Reliability improvement
+
+- Added a server-side WebSocket heartbeat every 30 seconds.
+- Each connection is marked as awaiting a pong before a ping is sent. A connection that failed to answer the preceding heartbeat is terminated on the next sweep.
+- Ping exceptions also terminate the affected socket.
+- The existing socket close handler removes the connection and publishes offline presence when the terminated socket was the user's last connection. This prevents silently dead sockets from indefinitely appearing online or being selected as live host-recovery candidates.
+- The heartbeat timer is unreferenced and cleared when the HTTP server closes.
+
+### New regression coverage
+
+- Added `scripts/test-websocket-heartbeat.js`.
+- Covers pong acknowledgement, stale connection termination, ping failure cleanup, periodic heartbeat scheduling, and timer lifecycle.
+- Added the test to `.github/workflows/validate-game.yml`.
+
+### GitHub commits
+
+- `edd10bede4ff1a0a214f9f819d70591a56284bd8` — add heartbeat regression test.
+- `4e763f278349507d697d0d9232f5514a79672c66` — implement heartbeat and stale connection cleanup.
+- `18c4c4af079945b674a398529a20d9494f967fe4` — run heartbeat test in CI.
+- `65c6ad105f4bc9b9f08bbf6c89ce67469a4551d8` — update requirement traceability.
+- `995e95e7c826203387977e1690c4088df4f9287d` — update acceptance report.
+
+The final handoff update will be committed after checking the latest GitHub Actions run and Render deployment.
+
+### Remaining external validation
+
+- Real two-device host disconnect/reconnect and gameplay continuity.
+- Production PostgreSQL/account/cloud-save round trip.
+- Physical iPad Safari and Xbox controller tests remain separate project sign-off blockers.
