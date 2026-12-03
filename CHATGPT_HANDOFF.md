@@ -832,3 +832,21 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 **Verification basis:** These are existing regression suites in the main validation workflow: `scripts/test-biological-research.js`, `scripts/test-vehicle-garage.js`, `scripts/test-vehicle-physics.js`, `scripts/test-deployment-map.js`, `scripts/test-arrival-city-center.js`, and the master-prompt acceptance/traceability tests. The most recent previously confirmed complete CI run was #640 on commit `80e3e70c5fe28d2da542e4bfd6b90d7e9f5c6c32`, with both validation and backend-integration jobs passing. The batch 3 documentation commit's run #641 was still in progress at the last recorded check; recheck current main CI and Render status before making any new release claim.
 
 **Limitations:** No physical Xbox controller, physical iPad Safari, or hands-on vehicle feel/visual test is claimed. Automated tests establish code contracts and persistence behavior, not real-device handling quality. No gameplay code was changed in this audit because the existing implementation and regression coverage already satisfy these requirements.
+
+
+## Development batch 5 — master-prompt requirements 13–15 audit
+
+**Audit baseline:** `6fa6ba36b1cc9d546f17d3096abc3128bb0dbeed` (main).
+
+**Audit result:** All three requirements are present in the existing game implementation. No duplicate gameplay rewrite or save migration was needed.
+
+- **Requirement 13 — Equipment menu and simulation pause rules:** The existing equipment/loadout menu uses the `equipmentPauseActive` flag and `equipmentSimulationPaused()` guard. The pause is permitted only when `S.gameMode === "solo"` and there is no multiplayer role (`!MP.role`), preventing one player's menu from pausing shared multiplayer simulation. The master-prompt acceptance regression checks this guard and the main validation suite parses the complete inline scripts.
+- **Requirement 14 — Exploration equipment upgrades:** The saved `EXPLORATION_UPGRADES` catalog includes movement, jump, scanner, vehicle speed, vehicle armor, life support, environmental protection, radiation shielding, and Field Salvage Reclaimer. The purchase path checks research-point affordability, enforces per-upgrade caps, deducts costs, saves levels, refreshes the UI, and applies effects in gameplay. The Field Salvage regression covers reward scaling, level caps, invalid inputs, purchase persistence, and duplicate-claim protection; integrated research tests cover the exploration-upgrade research branch.
+- **Requirement 15 — Personal weapons:** The personal armory is separate from ship weapons and includes a weapon catalog, compatible modifications, stats, per-weapon heat/cooling, visible projectile meshes, travel, creature collision, impact effects, and damage. The validation suite checks the 13-weapon catalog, modification compatibility, firing/armory integration, and modification effects on accuracy/recoil. The master-prompt acceptance test checks the projectile update path and projectile collection integration. Human firing/impact presentation and balance review remain outstanding.
+
+**Verification evidence:**
+- GitHub Actions push run #642 (`47167179989`) on the audited baseline completed successfully: `validate` and `backend-integration` both passed.
+- Relevant registered checks include `scripts/test-master-prompt-acceptance.js`, `scripts/test-resource-recovery-upgrades.js`, `scripts/test-integrated-research.js`, and `scripts/validate-game.js`.
+- Render service `planetary-dominion` is configured for automatic deployment from `main`. Deployment `dep-dc8qo98jo6nc73fen8hg` for baseline commit `6fa6ba36b1cc9d546f17d3096abc3128bb0dbeed` is confirmed `live` at https://planetary-dominion.onrender.com.
+
+**Limitations:** No physical Xbox controller, physical iPad Safari, or human visual firing/impact playtest is claimed. Automated source-contract and regression tests do not certify visual polish, balance, or real-device input feel. No runtime code was changed in this audit because the existing systems and available tests already cover the requirements; this commit records the verified audit in the handoff.
