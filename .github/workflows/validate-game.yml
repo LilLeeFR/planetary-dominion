@@ -91,6 +91,8 @@ jobs:
         run: node scripts/test-master-prompt-traceability.js
       - name: Run final delivery and master-prompt acceptance audit
         run: node scripts/test-final-acceptance-audit.js
+      - name: Validate planetary building art and graphics systems
+        run: node scripts/test-graphics-quality.js
       - name: Validate UI action wiring, tutorial coverage, and wildlife personality
         run: node scripts/test-ui-tutorial-personality.js
       - name: Validate backend JavaScript
