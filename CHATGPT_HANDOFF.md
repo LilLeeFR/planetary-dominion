@@ -440,7 +440,7 @@ Merged into `main`, validated, and deployed.
 - Render deployment: `dep-dc8baauk1f9s73a4k470` — `live`.
 - Close planetary zoom now enters first-person exploration directly when the Pioneer is docked at the selected solid planet; it blocks entry if the ship is missing, elsewhere, or in transit.
 - The equipment loadout remains separately accessible from planetary view and no longer requires a separate Deploy button.
-- Adds an optional starting-waystone preference, limited to discovered waystones. The last saved position takes priority on return visits; City Center remains the first-deployment default.
+- Adds optional starting-point selection for Last Saved Position (default), City Center, or a previously discovered waystone. The last saved position is restored unless the player explicitly chooses City Center or a discovered waystone, which overrides the saved coordinates on the next visit. Undiscovered waystones cannot be selected.
 - The first validation attempt exposed a stale acceptance assertion that required the removed Deploy button. The assertion was corrected to check the preserved legacy handler and optional map confirmation while explicitly forbidding the old button. The subsequent complete CI run passed all 20 validation steps.
 
 ### Stage 55 — Standalone HTML Copy and Download
@@ -701,7 +701,7 @@ Merged into `main` via PR #63: https://github.com/LilLeeFR/planetary-dominion/pu
 Implemented on `stage-71-arrival-city-and-map-exit-routing`; CI verification, PR merge, and Render deployment are pending.
 
 - Added a deterministic biome-accented planetary City Center with a circular plaza, central beacon, three exterior service structures, lights, a terrain-following walkway, and a separate Pioneer landing pad.
-- First-time exploration starts within the City Center. Saved player coordinates and a deliberately selected discovered waystone remain higher priority on later visits.
+- First-time exploration starts within the City Center. On later visits saved coordinates are the default; an explicitly selected City Center or discovered waystone overrides them. The loadout selector has separate Last Saved Position, City Center, and discovered-waystone choices.
 - Random terrain decoration, caches, waystones, and wildlife are kept outside the City Center's protected area.
 - The City Center is an approved physical return building. It has no interior and still requires proximity plus the existing hold-to-interact action.
 - Both small and fullscreen exploration maps now route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Return eligibility is persisted from the physical object's `returnPoint` flag; undiscovered locations are not exposed.
