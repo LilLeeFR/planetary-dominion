@@ -55,7 +55,7 @@ Open `http://localhost:3000`. If no TURN environment variables are set, STUN-onl
 
 ## Current project continuation status
 
-Stages 34–61 are recorded complete. Stage 61 is the latest verified release; it adds bounded recovery of guest WebRTC peer connections through the original still-active host after transient disconnects. Authoritative host migration remains unsupported. Before further work, inspect the actual main HEAD, Actions, and Render deployment. The master-prompt acceptance matrix records implemented systems and outstanding physical-device/live-database verification.
+Stages 34–62 are recorded complete. Stage 62 is the latest verified release; it adds multi-tab-aware party online/offline presence and disables game invitations to offline party members. Stage 61's bounded guest WebRTC recovery remains available through the original still-active host. Authoritative host migration remains unsupported. Before further work, inspect the actual main HEAD, Actions, and Render deployment. The master-prompt acceptance matrix records implemented systems and outstanding physical-device/live-database verification.
 
 - [Download the full project ZIP](https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip)
 - [Continue from the ChatGPT handoff guide](https://github.com/LilLeeFR/planetary-dominion/blob/main/CHATGPT_HANDOFF.md)
