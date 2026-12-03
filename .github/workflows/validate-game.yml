@@ -35,6 +35,8 @@ jobs:
         run: node scripts/test-building-construction.js
       - name: Validate orbital station and planetary defense models
         run: node scripts/test-warfare-visuals.js
+      - name: Validate replayable 3D tactical space battles
+        run: node scripts/test-tactical-space-battles.js
       - name: Validate vehicle physics, suspension, damage, and persistence
         run: node scripts/test-vehicle-physics.js
       - name: Validate points of interest, discovery, and persistent rewards
