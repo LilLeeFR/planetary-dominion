@@ -21,7 +21,7 @@ function extractFunction(name){
 const context=vm.createContext({
  Date,Math,Number,String,Object,Array,Set,Map,FP_BIO_RESEARCH_VERSION:2,
  fpSpeciesDef(id){const defs={grazer:{id:"grazer",name:"Meadow Grazer",role:"herbivore",desc:"A gentle grazer.",food:"grass",size:1,color:123},flyer:{id:"flyer",name:"Meadow Kite",role:"flying",desc:"A flying hunter.",food:"insects",size:1,color:456},predator:{id:"predator",name:"Longgrass Fang",role:"rare",desc:"A rare predator.",food:"herbivores",size:1,color:789}};return defs[id]||null},
- fpSavePosition(){},fpUpdateBioMissions(){},save(){},hud(){},say(){},uiTone(){},cfg:{audio:false},
+ fpSavePosition(){},fpUpdateBioMissions(){},tutorialMark(){},save(){},hud(){},say(){},uiTone(){},cfg:{audio:false},
  PT:{grass:{n:"Grassland"}},curP:{id:1,name:"Test Planet",type:"grass"}
 });
 const names=["fpBioResearchRecordNormalize","fpBioRecords","fpBioMissionStore","fpBioUniqueDiscoveredSpecies","fpBioMigrateLegacyMissionClaims","fpBioMissionCatalog","fpBioMissionStatus","fpBioSampleEligibility","fpCollectBiologicalSample","fpUpdateBioMissions"];
