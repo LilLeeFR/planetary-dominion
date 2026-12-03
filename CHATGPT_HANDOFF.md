@@ -588,7 +588,12 @@ Merged into `main`, full CI-validated, and confirmed Live on Render.
 
 ### Stage 65 — Accessible Account Password Visibility Controls
 
-Implemented on the feature branch and submitted for full CI validation. This stage closes the account-form presentation gap without changing authentication APIs, password storage, account records, or session behavior.
+Merged into `main`, validated by GitHub Actions, and confirmed Live on Render. This stage closes the account-form presentation gap without changing authentication APIs, password storage, account records, or session behavior.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/53
+- Main merge commit: `1b6d5d3cd51b9f03a8f6c3f2c8fc5c7ac648680c`
+- GitHub Actions PR run #345 and main push run #349 both passed the game validation and PostgreSQL integration jobs.
+- Render deployment: `dep-dc8nsqsipgvc73cakfrg` — `live`.
 
 - Replaced the text-only Show/Hide password control with inline eye and eye-off SVG icons.
 - Added accessible dynamic labels, a title, and `aria-pressed` state for assistive technology.
@@ -633,17 +638,17 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 ## Instructions for the next ChatGPT conversation
 
 At the time this handoff was finalized, the latest release is Stage 65:
-- Main merge commit: d27a9d5ab8de61f8368f618ac3c165c7240b6c58
-- GitHub Actions PR run #323 (47126130607): success; game validation and PostgreSQL integration jobs passed.
-- GitHub Actions main push run #324 (47126317635): success; game validation and PostgreSQL integration jobs passed.
-- Render deployment dep-dc8nn7dg1s2s73eec210: live.
+- Main merge commit: 1b6d5d3cd51b9f03a8f6c3f2c8fc5c7ac648680c
+- GitHub Actions PR run #345 (47128436108): success; game validation and PostgreSQL integration jobs passed.
+- GitHub Actions main push run #349 (47128605013): success; game validation and PostgreSQL integration jobs passed.
+- Render deployment dep-dc8nsqsipgvc73cakfrg: live.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–64 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–65 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the verified Stage 64 baseline, not a substitute for checking whether a newer release has landed.
 
