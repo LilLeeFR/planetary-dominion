@@ -63,7 +63,7 @@ jobs:
         run: node scripts/test-party-presence.js
       - name: Validate deterministic party host recovery
         run: node scripts/test-party-host-migration.js
-      - name: Validate master-prompt acceptance matrix and CI coverage
+      - name: Validate accessible password visibility controls\n        run: node scripts/test-password-visibility.js\n      - name: Validate master-prompt acceptance matrix and CI coverage
         run: node scripts/test-master-prompt-acceptance.js
       - name: Validate backend JavaScript
         run: node --check server.js
