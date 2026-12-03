@@ -8,7 +8,7 @@ for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html 
 const lessonsMatch=html.match(/const TUTORIAL_LESSONS=\[([\s\S]*?)\n\];\nfunction tutorialPanel/);
 assert.ok(lessonsMatch,'guided tutorial lesson catalog exists');
 const lessons=vm.runInNewContext('['+lessonsMatch[1]+']');
-assert.equal(lessons.length,16,'guided tutorial covers the core game and advanced exploration systems');
+assert.equal(lessons.length,19,'guided tutorial covers the core game and advanced exploration systems');
 for(const term of ['wildlife','biological samples','vehicle','equipment','map','multiplayer'])assert.ok(lessons.some(x=>(x.title+' '+x.task+' '+x.why).toLowerCase().includes(term)), 'guided tutorial includes '+term);
 for(const chapter of ['14. Wildlife encounters and field scanning','15. Biological samples, research, and missions','16. Planetary vehicles and exploration equipment','17. Personal equipment and energy weapons','18. Maps, points of interest, and planetary conditions','19. Multiplayer, friends, and saved worlds','20. Controls, accessibility, and recovery'])assert.ok(html.includes(chapter),'field guide includes '+chapter);
 assert.ok(html.includes('function fpSpeciesPersonality(sp)'),'species have deterministic temperament profiles');
@@ -33,4 +33,4 @@ assert.ok(html.includes('function tutorialVictoryGuide()')&&html.includes('Feder
 assert.ok(html.includes('window.tutorialNext=function()')&&html.includes('window.tutorialHide=function()'),'guided tutorial next and hide actions are wired');
 assert.ok(html.includes('if(S&&S.startingSelection){if(S.tutorial&&S.tutorial.active)add("Tutorial Guide'),'tutorial remains accessible during homeworld selection');
 assert.ok(!html.includes('(S.tutorial.step+1)+"/10</small>'),'lesson counter is not hard-coded to the old ten-lesson total');
-console.log('UI/tutorial/wildlife personality audit passed: 16 guided lessons, 20 field-guide chapters, species temperament and individual idle animation, and enabled menu/action-bar callback wiring.');
+console.log('UI/tutorial/wildlife personality audit passed: 19 guided lessons, 20 field-guide chapters, species temperament and individual idle animation, and enabled menu/action-bar callback wiring.');
