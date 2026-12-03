@@ -969,3 +969,34 @@ Render deployment `dep-dc8r1lauplac73csp21g` for the documented main commit was 
 - Real two-device host disconnect/reconnect and gameplay continuity.
 - Production PostgreSQL/account/cloud-save round trip.
 - Physical iPad Safari and Xbox controller tests remain separate project sign-off blockers.
+
+
+## Stage 77 — Requirement 26: performance and optimization
+
+**Status: implementation and regression coverage committed; CI and Render verification pending.**
+
+### Issue identified and corrected
+- The main animation loop previously continued scheduling requestAnimationFrame callbacks while the browser document was hidden. Rendering and simulation were skipped, but the callback chain still woke repeatedly in the background.
+- Added a guarded scheduler that tracks the pending animation-frame ID and prevents duplicate scheduling.
+- When the document becomes hidden, the game cancels its pending frame and stops scheduling. Existing input clearing, first-person save, and local save behavior are retained.
+- When the document becomes visible, the frame timestamp is reset and a single animation frame is scheduled. This avoids a large resumed frame delta and duplicate animation loops.
+
+### Performance regression coverage
+- Added `scripts/test-performance-optimization.js` and registered it in `.github/workflows/validate-game.yml`.
+- The test checks adaptive pixel-ratio caps, reduced touch-device decoration instance budget, distance-based planetary LOD, disposal of replaced LOD geometry, scene cleanup disposal, throttled simulation/background updates, and hidden-tab animation suspension/resume.
+- Existing Playwright desktop and touch-emulated smoke tests remain in the backend integration workflow.
+
+### Hardware validation still required
+- Physical iPad Safari memory use, frame-time, thermal behavior, and long-session profiling have not been measured.
+- A touch-emulated browser test is not equivalent to real iPad hardware testing.
+- Physical Xbox and other previously listed project sign-off blockers remain.
+
+### Commits
+- `2fbffe4dd8477b82f13bd1526a8d40a18fc8cc7f` — pause the game animation loop while the tab is hidden.
+- `38b243e5025f207909548bfd3d0358da0591c115` — synchronize the standalone HTML copy.
+- `6c55fff82f46f100b110b9c6fdff3ff540a0b8a8` — add performance regression tests.
+- `a0b87900f63366134226129493182cf22a567c59` — run performance regressions in CI.
+- `b76bd62ab1050ee5116bb7e2575ac2ba4763243c` — update requirement traceability.
+- `cba110b44daa61479fb0fefebcbf08cfe9445418` — update acceptance report.
+
+The next handoff update will record final CI and Render status after the current commit is verified.
