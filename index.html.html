@@ -4129,102 +4129,133 @@ fpCreatureModel=function(sp){
  const g=new T.Group(),role=sp.role,id=String(sp.id||"");
  const main=new T.MeshLambertMaterial({color:sp.color});
  const dark=new T.MeshLambertMaterial({color:0x20252a});
- const accent=new T.MeshLambertMaterial({color:new T.Color(sp.color).multiplyScalar(1.24)});
+ const accent=new T.MeshLambertMaterial({color:new T.Color(sp.color).multiplyScalar(1.18)});
  const pale=new T.MeshLambertMaterial({color:0xe8e5d5});
- const profile=fpWildlifeVisualProfile(sp);
- const add=(geometry,material,x,y,z,sx=1,sy=1,sz=1,rotationZ=0)=>{
-  const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.z=rotationZ;g.add(mesh);return mesh;
+ const profile=fpWildlifeVisualProfile(sp),small=role==="small",flying=role==="flying",predator=role==="predator";
+ const add=(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{
+  const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.set(rx,ry,rz);parent.add(mesh);return mesh;
  };
- const body=add(new T.SphereGeometry(.48,12,8),main,0,.72,0,...profile.bodyScale);
- const head=add(new T.SphereGeometry(.27,10,7),main,0,.9,.62,...profile.headScale);
- const snout=add(new T.SphereGeometry(.17,8,6),main,0,.79,.84,role==="predator"?1.18:.9,.72,1.2);
- const jaw=add(new T.SphereGeometry(.17,8,6),main,0,.65,.82,1.08,.44,.82);
- add(new T.SphereGeometry(.12,8,5),dark,0,.72,.955,1.05,.34,.28);
+ const sphere=(parent,material,x,y,z,sx,sy,sz,detail=14)=>add(parent,new T.SphereGeometry(.5,detail,Math.max(8,Math.floor(detail*.65))),material,x,y,z,sx,sy,sz);
+ const bodyY=small?.57:flying?.68:predator?.66:.72;
+ const body=sphere(g,main,0,bodyY,0,.78*profile.bodyScale[0],.52*profile.bodyScale[1],1.05*profile.bodyScale[2],20);
+ const chest=sphere(g,main,0,bodyY+.02,.38,.55*profile.bodyScale[0],.55*profile.bodyScale[1],.52,16);
+ const rump=sphere(g,main,0,bodyY-.015,-.39,.62*profile.bodyScale[0],.55*profile.bodyScale[1],.58,16);
+ const neckLength=predator?.28:role==="herbivore"?.42:small?.13:.24;
+ const neck=sphere(g,main,0,bodyY+.14,.48,.27,neckLength,.34,16);
+ const headPivot=new T.Group();headPivot.position.set(0,bodyY+.23,.67);g.add(headPivot);
+ const head=sphere(headPivot,main,0,neckLength*.56,.1,.29*profile.headScale[0],.27*profile.headScale[1],.34*profile.headScale[2],18);
+ const muzzleLength=predator?.34:role==="herbivore"?.32:small?.2:.26;
+ const snout=sphere(headPivot,main,0,neckLength*.43,.37,.22,muzzleLength*.52,.32,16);
+ const jaw=sphere(headPivot,main,0,neckLength*.12,.36,.2,.105,.27,14);
+ const nose=sphere(headPivot,dark,0,neckLength*.42,.62,.105,.075,.07,12);
+ const nostrils=[];
+ for(const side of [-1,1])nostrils.push(sphere(headPivot,dark,side*.105,neckLength*.46,.59,.035,.03,.035,8));
  const mouthFeatures=[];
  if(profile.mouthType==="fang"){
-  for(const side of [-1,1])mouthFeatures.push(add(new T.ConeGeometry(.035,.13,5),pale,side*.07,.69,.98,1,1,1,Math.PI));
- }else if(profile.mouthType==="grazing"){
-  mouthFeatures.push(add(new T.BoxGeometry(.17,.055,.075),pale,0,.69,.99));
- }else{
-  const beak=add(new T.ConeGeometry(.075,.18,5),pale,0,.7,.99,1,1,1,Math.PI/2);beak.rotation.x=Math.PI/2;mouthFeatures.push(beak);
- }
- const eyes=[];
- for(const side of [-1,1]){
-  add(new T.SphereGeometry(.075,8,6),accent,side*.19,.99,.82,1,1,.72);
-  const pupil=add(new T.SphereGeometry(.043,7,5),dark,side*.19,.99,.872,.9,.9,.7);
-  add(new T.SphereGeometry(.016,6,4),pale,side*.205,1.01,.905,1,1,1);
-  eyes.push(pupil);
-  add(new T.SphereGeometry(.025,6,4),dark,side*.075,.82,1.005,.8,.8,.7);
- }
- const legs=[],legCount=role==="small"?6:role==="flying"?2:4;
- for(let i=0;i<legCount;i++){
-  const side=i%2===0?-1:1,along=legCount===6?-.34+Math.floor(i/2)*.34:(i<2?-.34:.34);
-  const limb=new T.Group();limb.position.set(side*(role==="small"?.28:.23),.25,along);
-  const shin=new T.Mesh(new T.CylinderGeometry(role==="small"?.035:.055,role==="small"?.045:.08,.48,7),main);
-  shin.position.y=-.02;limb.add(shin);
-  const footGeometry=profile.footStyle==="hoof"?new T.BoxGeometry(.16,.11,.24):new T.SphereGeometry(.105,7,5);
-  const foot=new T.Mesh(footGeometry,accent);foot.position.set(0,-.25,.1);foot.scale.set(1,.72,1.25);limb.add(foot);
-  if(role==="predator"){
-   for(let claw=0;claw<2;claw++){const toe=new T.Mesh(new T.ConeGeometry(.035,.17,5),pale);toe.position.set((claw-.5)*.07,-.28,.2);toe.rotation.x=Math.PI;limb.add(toe)}
+  for(const side of [-1,1]){
+   mouthFeatures.push(add(headPivot,new T.ConeGeometry(.035,.16,7),pale,side*.115,neckLength*.12,.57,1,1,1,Math.PI,0,0));
+   add(headPivot,new T.ConeGeometry(.025,.09,6),pale,side*.16,neckLength*.2,.48,1,1,1,Math.PI,0,0);
   }
-  g.add(limb);limb.userData.baseZ=along;legs.push(limb);
+ }else if(profile.mouthType==="grazing"){
+  mouthFeatures.push(sphere(headPivot,pale,0,neckLength*.13,.56,.16,.045,.045,10));
+ }else{
+  const beak=add(headPivot,new T.ConeGeometry(.11,.28,8),accent,0,neckLength*.24,.48,1,1,1,Math.PI/2,0,0);
+  mouthFeatures.push(beak);
  }
- const tail=add(new T.ConeGeometry(id.includes("shard")?.2:.14,profile.tailLength,7),accent,0,.66,-.82,1,1,1,-Math.PI/2);
- add(new T.SphereGeometry(.105,7,5),profile.crystalline?pale:accent,0,.66,-.82-profile.tailLength*.42,1.25,.72,1.35);
+ const eyes=[],brows=[],ears=[];
+ for(const side of [-1,1]){
+  sphere(headPivot,accent,side*.225,neckLength*.68,.28,.105,.11,.075,12);
+  const eye=sphere(headPivot,dark,side*.23,neckLength*.69,.335,.052,.064,.038,12);
+  sphere(headPivot,pale,side*.245,neckLength*.72,.366,.019,.021,.014,8);
+  eyes.push(eye);
+  const brow=sphere(headPivot,main,side*.225,neckLength*.82,.31,.11,.035,.06,10);brow.userData.baseY=brow.position.y;brows.push(brow);
+  if(!flying&&!small){
+   const ear=sphere(headPivot,accent,side*.28,neckLength*.96,.02,.075,.13,.055,10);
+   ear.rotation.z=side*-.22;ears.push(ear);
+  }
+  if(small)for(let whisk=0;whisk<2;whisk++)add(headPivot,new T.CylinderGeometry(.006,.01,.2,5),pale,side*.15,neckLength*.25,.5+whisk*.06,1,1,1,Math.PI/2,0,side*.25);
+ }
+ const legs=[],knees=[],feet=[];
+ const legCount=small?6:flying?2:4;
+ for(let i=0;i<legCount;i++){
+  const side=i%2===0?-1:1,along=legCount===6?-.34+Math.floor(i/2)*.34:(i<2?.36:-.38);
+  const hip=new T.Group();hip.position.set(side*(small?.29:.3),bodyY-.17,along);g.add(hip);
+  const upperLength=small?.2:predator?.32:.3,lowerLength=small?.17:predator?.3:.27;
+  add(hip,new T.CylinderGeometry(small?.045:.075,small?.055:.095,upperLength,9),main,0,-upperLength*.48,0,1,1,1,0,0,side*-.12);
+  sphere(hip,accent,0,-upperLength*.9,.015,small?.065:.1,small?.065:.1,small?.07:.11,10);
+  const knee=new T.Group();knee.position.set(0,-upperLength*.88,.015);hip.add(knee);knees.push(knee);
+  add(knee,new T.CylinderGeometry(small?.035:.05,small?.045:.065,lowerLength,8),main,0,-lowerLength*.48,.015);
+  sphere(knee,accent,0,-lowerLength,.07,small?.06:.085,.05,.09,10);
+  const hoof=profile.footStyle==="hoof";
+  const foot=sphere(knee,hoof?accent:main,0,-lowerLength-.035,.14,hoof?.12:.1,hoof?.065:.07,hoof?.18:.14,12);
+  if(hoof){add(knee,new T.BoxGeometry(.08,.06,.13),dark,0,-lowerLength-.05,.22)}
+  else if(predator){
+   for(let claw=0;claw<3;claw++)add(knee,new T.ConeGeometry(.025,.12,6),pale,(claw-1)*.055,-lowerLength-.035,.25,1,1,1,Math.PI,0,0);
+  }else{
+   for(let toe=0;toe<2;toe++)sphere(knee,accent,(toe-.5)*.09,-lowerLength-.04,.23,.045,.035,.085,8);
+  }
+  g.add(hip);hip.userData.baseZ=along;hip.userData.side=side;hip.userData.knee=knee;legs.push(hip);feet.push(foot);
+ }
+ const tailPivot=new T.Group();tailPivot.position.set(0,bodyY-.02,-.55);g.add(tailPivot);
+ const tail=sphere(tailPivot,accent,0,0,-profile.tailLength*.38,.16,.15,profile.tailLength*.75,14);
+ const tailTip=add(tailPivot,new T.ConeGeometry(.12,profile.tailLength*.4,8),profile.crystalline?pale:accent,0,0,-profile.tailLength*.78,1,1,1,Math.PI,0,0);
+ const tailSegments=[];
+ for(let seg=0;seg<3;seg++)tailSegments.push(sphere(tailPivot,accent,0,0,-.22-seg*.2,.12-seg*.018,.12-seg*.018,.22,10));
  const dorsal=[];
  for(let i=0;i<profile.crestCount;i++){
   const z=-.42+i*.19;
-  dorsal.push(add(new T.ConeGeometry(.085,.25+(i%2)*.07,5),accent,0,1.08,z,1,1,1));
+  dorsal.push(add(g,new T.ConeGeometry(.075,.22+(i%2)*.06,7),accent,0,bodyY+.34,z,1,1,1,0,0,0));
  }
  for(let i=0;i<profile.markingCount;i++){
   const side=i%2===0?-1:1,along=-.32+Math.floor(i/2)*.28;
-  add(new T.SphereGeometry(.075,6,4),accent,side*.39,.84,along,.72,.25,.9);
+  sphere(g,accent,side*.39,bodyY+.12,along,.075,.035,.12,10);
  }
  let shell=null;
  if(profile.armor){
-  shell=add(new T.SphereGeometry(.43,10,7),accent,0,1.02,-.05,1.25,.72,1.18);
-  for(const side of [-1,1])for(let plate=0;plate<2;plate++)
-   add(new T.OctahedronGeometry(.105,0),profile.crystalline?pale:accent,side*(.29+plate*.04),1.08,-.28+plate*.34,.9,1.15,1.1);
+  shell=sphere(g,accent,0,bodyY+.25,-.05,.56,.28,.68,16);
+  for(const side of [-1,1])for(let plate=0;plate<3;plate++)
+   add(g,new T.OctahedronGeometry(.105,0),profile.crystalline?pale:accent,side*(.29+plate*.035),bodyY+.33,-.32+plate*.25,.9,1.15,1.1);
  }
+ const horns=[];
  for(let horn=0;horn<profile.hornCount;horn++){
   const side=horn%2===0?-1:1,back=horn>=2;
-  add(new T.ConeGeometry(.075,.38+(horn%2)*.12,6),accent,side*(back?.3:.22),1.18,back?.34:.16,1,1,1,side*-.22);
+  horns.push(add(headPivot,new T.ConeGeometry(.065,.34+(horn%2)*.1,8),accent,side*(back?.25:.18),neckLength*.94,back?-.08:.02,1,1,1,0,0,side*-.22));
  }
  const antennae=[];
  for(let i=0;i<profile.antennaCount;i++){
   const side=i%2===0?-1:1;
-  antennae.push(add(new T.ConeGeometry(.03,.38+(i%2)*.12,5),accent,side*.13,1.17,.72,1,1,1,side*-.22));
+  antennae.push(add(headPivot,new T.ConeGeometry(.025,.32+(i%2)*.1,7),accent,side*.13,neckLength*1.02,.12,1,1,1,0,0,side*-.22));
  }
  const fins=[];
  if(profile.gillCount){
   for(const side of [-1,1]){
-   const fin=new T.Group();fin.position.set(side*.43,.68,.08);
-   const membrane=new T.Mesh(new T.SphereGeometry(.28,8,5),accent);membrane.scale.set(.32,.22,1.12);membrane.position.x=side*.07;fin.add(membrane);
-   for(let gill=0;gill<profile.gillCount;gill++){
-    const slit=new T.Mesh(new T.BoxGeometry(.025,.09,.07),dark);slit.position.set(side*.02,.03,.18-gill*.15);fin.add(slit);
-   }
+   const fin=new T.Group();fin.position.set(side*.48,bodyY,.04);
+   sphere(fin,accent,side*.05,0,0,.11,.2,.3,12);
+   for(let gill=0;gill<profile.gillCount;gill++)add(fin,new T.BoxGeometry(.025,.09,.07),dark,side*.02,.03,.18-gill*.15);
    g.add(fin);fins.push(fin);
   }
  }
- let wings=null;
- if(role==="flying"){
+ let wings=null,wingMembranes=[];
+ if(flying){
   wings=new T.Group();
   for(const side of [-1,1]){
-   const membrane=new T.Mesh(new T.SphereGeometry(.48,9,6),accent);
-   membrane.scale.set(profile.wingSpan,.075,1.28);membrane.position.set(side*.56,.86,-.02);membrane.rotation.z=side*-.2;wings.add(membrane);
-   const spar=new T.Mesh(new T.CylinderGeometry(.025,.04,1.05,6),dark);
-   spar.position.set(side*.58,.88,-.08);spar.rotation.z=side*Math.PI/2;wings.add(spar);
-   const tip=new T.Mesh(new T.ConeGeometry(.09,.3,5),pale);tip.position.set(side*1.02,.9,-.08);tip.rotation.z=side*Math.PI/2;wings.add(tip);
+   const shoulder=new T.Group();shoulder.position.set(side*.34,bodyY+.2,-.02);wings.add(shoulder);
+   const membrane=sphere(shoulder,accent,side*.45,.015,-.03,profile.wingSpan*.82,.045,.48,16);membrane.rotation.z=side*-.12;wingMembranes.push(membrane);
+   const spar=add(shoulder,new T.CylinderGeometry(.018,.032,profile.wingSpan*1.65,7),dark,side*.48,.02,-.02,1,1,1,0,0,side*Math.PI/2);
+   for(let feather=0;feather<4;feather++){
+    const vane=add(shoulder,new T.ConeGeometry(.065,.42,7),accent,side*(.35+feather*.19),-.015,-.08-feather*.12,1,1,1,Math.PI/2,0,side*-.12);
+    wingMembranes.push(vane);
+   }
   }
   g.add(wings);
  }
  if(profile.crystalline){
-  add(new T.OctahedronGeometry(.19,0),pale,0,1.4,-.05);
-  add(new T.OctahedronGeometry(.11,0),accent,-.23,1.2,-.16,.8,1.2,.8);
-  add(new T.OctahedronGeometry(.11,0),accent,.23,1.2,-.16,.8,1.2,.8);
+  add(g,new T.OctahedronGeometry(.17,1),pale,0,bodyY+.58,-.05);
+  add(g,new T.OctahedronGeometry(.1,0),accent,-.23,bodyY+.38,-.16,.8,1.2,.8);
+  add(g,new T.OctahedronGeometry(.1,0),accent,.23,bodyY+.38,-.16,.8,1.2,.8);
  }
  g.scale.setScalar(sp.size);
- g.userData.wildlifeRig={body,head,jaw,snout,mouthFeatures,tail,legs,wings,shell,antennae,dorsal,eyes,fins,profile};
+ g.userData.wildlifeRig={body,chest,rump,neck,head,headPivot,snout,jaw,nose,nostrils,mouthFeatures,tail,tailPivot,tailTip,tailSegments,legs,knees,feet,wings,wingMembranes,shell,antennae,dorsal,eyes,brows,ears,horns,fins,profile};
  return{g,legs,wings};
 };
 const fpSpawnCreaturesStage45=fpSpawnCreatures;
@@ -4258,8 +4289,7 @@ function fpWildlifeAnimate(dt){
    c.ageScale=Math.min(1,.58+(c.ageSeconds/300)*.42);
    const species=fpSpeciesDef(c.species);if(species)c.mesh.scale.setScalar(species.size*c.ageScale);
    if(c.ageSeconds>=300)c.age="adult";
-  }else{c.age="adult";c.ageSeconds=Math.max(0,Number(c.ageSeconds)||0);c.ageScale=1;}
-
+  }else{c.age="adult";c.ageSeconds=Math.max(0,Number(c.ageSeconds)||0);}
   if(c.alive===false||!c.mesh)continue;
   const rig=c.mesh.userData?.wildlifeRig;if(!rig)continue;
   const moving=["roaming","hunting","fleeing"].includes(c.state);
@@ -4270,26 +4300,41 @@ function fpWildlifeAnimate(dt){
    c.mesh.position.copy(fpGlobePoint(c.x,c.z,fpHeight(c.x,c.z,curP)+flight.altitude+bob,curP));
   }
   fpWildlifeOrientModel(c.mesh,c.x,c.z,c.surfaceYaw||0);
-  const speciesMood=hashStr(c.species)%8,individualMood=hashStr(c.id)%7;
+  const temperament=hashStr(c.species)%8,individualMood=hashStr(c.id)%7;
   const rate=c.state==="fleeing"?1.8:c.state==="hunting"?1.35:1;
-  const gait=Math.sin((c.phase||0)*rate);
-  if(rig.head)rig.head.rotation.y=Math.sin(FP.clock*(.55+speciesMood*.09)+c.phase+individualMood)*(.035+speciesMood*.009);
-  if(rig.eyes)for(let eye=0;eye<rig.eyes.length;eye++){const blink=Math.pow(Math.max(0,Math.cos(FP.clock*(.7+individualMood*.08)+c.phase+eye*2.7)),36);rig.eyes[eye].scale.y=1-blink*.78;}
-  if(rig.body){
-   rig.body.rotation.x=c.state==="feeding"?.18+Math.sin(FP.clock*3+c.phase)*.08:c.state==="hunting"?-.12:moving?Math.sin(c.phase)*.035:Math.sin(FP.clock*1.3+c.phase)*.025;
-   rig.body.scale.y=(c.state==="resting"?.78:1)*(1+Math.sin(FP.clock*2+c.phase)*.025);
+  const gait=Math.sin((c.phase||0)*rate),idle=FP.clock*(.65+individualMood*.07)+c.phase;
+  const curious=temperament===0,alert=temperament===6,playful=temperament===4,patient=temperament===5;
+  if(rig.headPivot){
+   rig.headPivot.rotation.y=Math.sin(idle*(curious?1.8:.8))*(curious?.34:alert?.2:.1);
+   rig.headPivot.rotation.x=c.state==="feeding"?.24+Math.sin(FP.clock*4+c.phase)*.12:c.state==="hunting"?-.18:Math.sin(idle*(patient?.35:1))*(playful?.12:.045);
+   rig.headPivot.rotation.z=Math.sin(idle*.7)*(temperament===1?.12:.045);
+  }else if(rig.head)rig.head.rotation.y=Math.sin(idle)*.08;
+  if(rig.eyes)for(let eye=0;eye<rig.eyes.length;eye++){
+   const blink=Math.pow(Math.max(0,Math.cos(FP.clock*(alert?1.15:.7+individualMood*.08)+c.phase+eye*2.7)),36);
+   rig.eyes[eye].scale.y=1-blink*.78;
   }
-  if(rig.head)rig.head.rotation.x=c.state==="feeding"?.32+Math.sin(FP.clock*4+c.phase)*.12:c.state==="watching"?.16+Math.sin(FP.clock*2+c.phase)*.04:c.state==="hunting"?-.2:Math.sin(FP.clock*1.5+c.phase)*.035;
-  if(rig.tail)rig.tail.rotation.x=Math.sin(FP.clock*2.4+c.phase)*.13+(c.state==="fleeing"?.18:0);
+  if(rig.brows)for(let i=0;i<rig.brows.length;i++)rig.brows[i].position.y=(rig.brows[i].userData.baseY||rig.brows[i].position.y)+Math.sin(idle+i)*.008;
+  const breath=1+Math.sin(FP.clock*(patient?.8:1.6)+c.phase)*.018;
+  if(rig.body){rig.body.scale.y=(c.state==="resting"?.78:breath)*(1+Math.sin(FP.clock*2+c.phase)*.012);rig.body.rotation.x=c.state==="feeding"?.12:c.state==="hunting"?-.1:moving?gait*.025:Math.sin(idle)*.018}
+  if(rig.chest)rig.chest.scale.y=breath;
+  if(rig.rump)rig.rump.scale.y=breath;
+  if(rig.neck)rig.neck.rotation.x=c.state==="feeding"?.14+Math.sin(FP.clock*4+c.phase)*.08:Math.sin(idle*.8)*.025;
+  if(rig.tailPivot)rig.tailPivot.rotation.y=Math.sin(FP.clock*(playful?3.4:1.8)+c.phase)*(playful?.48:.2)+(c.state==="fleeing"?.2:0);
+  if(rig.tailPivot)rig.tailPivot.rotation.x=Math.sin(idle*1.3)*.08;
+  if(rig.tailTip)rig.tailTip.rotation.z=Math.sin(idle*1.8)*.12;
+  for(let i=0;i<rig.tailSegments.length;i++)rig.tailSegments[i].rotation.y=Math.sin(idle*1.5-i*.7)*.1;
   for(let i=0;i<rig.legs.length;i++){
-   const leg=rig.legs[i];
-   leg.rotation.x=moving?Math.sin(c.phase*rate+(i%2)*Math.PI)*.48:c.state==="resting"?.05:Math.sin(FP.clock*1.5+c.phase+i)*.025;
+   const leg=rig.legs[i],phase=(i%2)*Math.PI+(i>=4?Math.PI*.5:0);
+   leg.rotation.x=moving?Math.sin(c.phase*rate+phase)*.48:c.state==="resting"?.05:Math.sin(idle+i)*.018;
+   if(rig.knees?.[i])rig.knees[i].rotation.x=moving?Math.max(0,Math.sin(c.phase*rate+phase))*-.55:c.state==="resting"?.12:Math.sin(idle+i)*.012;
   }
-  if(rig.wings)rig.wings.rotation.z=Math.sin(FP.clock*(c.state==="fleeing"?14:8)+c.phase)*(flight.airborne?.24:.035);
-  if(rig.shell)rig.shell.rotation.x=Math.sin(FP.clock*1.4+c.phase)*.025;
-  if(rig.jaw)rig.jaw.rotation.x=c.state==="feeding"?.18+Math.sin(FP.clock*5+c.phase)*.09:c.state==="hunting"?.06:Math.sin(FP.clock*1.7+c.phase)*.012;
-  for(let i=0;i<(rig.antennae||[]).length;i++)rig.antennae[i].rotation.z=Math.sin(FP.clock*2.2+c.phase+i)*.12;
-  for(let i=0;i<(rig.dorsal||[]).length;i++)rig.dorsal[i].rotation.x=Math.sin(FP.clock*1.8+c.phase+i*.6)*.035;
+  if(rig.wings)rig.wings.rotation.z=Math.sin(FP.clock*(c.state==="fleeing"?14:flight.airborne?8:1.4)+c.phase)*(flight.airborne?.34:.035);
+  if(rig.wingMembranes)for(let i=0;i<rig.wingMembranes.length;i++)rig.wingMembranes[i].rotation.y=Math.sin(FP.clock*8+c.phase+i)*.035;
+  if(rig.shell)rig.shell.rotation.x=Math.sin(idle*1.4)*.025;
+  if(rig.jaw)rig.jaw.rotation.x=c.state==="feeding"?.2+Math.sin(FP.clock*5+c.phase)*.1:c.state==="hunting"?.08:Math.sin(idle*1.7)*.012;
+  for(let i=0;i<(rig.antennae||[]).length;i++)rig.antennae[i].rotation.z=Math.sin(FP.clock*(curious?3.2:2.2)+c.phase+i)*.16;
+  for(let i=0;i<(rig.ears||[]).length;i++)rig.ears[i].rotation.z=Math.sin(idle*1.5+i)*.08+(alert?.12:0);
+  for(let i=0;i<(rig.dorsal||[]).length;i++)rig.dorsal[i].rotation.x=Math.sin(idle*1.8+i*.6)*.035;
   for(let i=0;i<(rig.fins||[]).length;i++)rig.fins[i].rotation.x=Math.sin(FP.clock*4+c.phase+i)*.16;
   if(c.state==="feeding")c.hunger=Math.max(0,(Number(c.hunger)||0)-dt*5);
   else c.hunger=Math.min(100,(Number(c.hunger)||20)+dt*.08);
