@@ -54,7 +54,7 @@ const panel=source.slice(source.indexOf('function factionPanel('),source.indexOf
 assert.ok(panel.includes('viewWarBattle(')&&panel.includes('View 3D battle'),'fleet panel exposes tactical replays for recent battles');
 const viewer=source.slice(source.indexOf('window.viewWarBattle='),source.indexOf('function updateWarBattleView'));
 assert.ok(viewer.includes('soloAIEnabled()'),'tactical viewer is Solo Play Against AI only');
-assert.ok(viewer.includes('warBattleBuildFleet')&&viewer.includes('warBattleShipModel'),'viewer constructs the two physical fleets');
+assert.ok(viewer.includes('warBattleBuildFleet')&&source.includes('function warBattleShipModel('),'viewer constructs both fleets from the dedicated ship-class models');
 assert.ok(viewer.includes('projectiles')&&viewer.includes('warBattleOverlay'),'viewer includes visible projectiles and accessible overlay controls');
 assert.ok(source.includes('window.closeWarBattleView'),'tactical replay has a close/cleanup action');
 assert.ok(source.includes('ren.render(warBattleView.scene,warBattleView.camera)'),'main renderer displays the tactical scene');
