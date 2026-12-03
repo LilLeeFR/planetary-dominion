@@ -4168,7 +4168,7 @@ fpCreatureModel=function(sp){
   const eye=sphere(headPivot,dark,side*.23,neckLength*.69,.335,.052,.064,.038,12);
   sphere(headPivot,pale,side*.245,neckLength*.72,.366,.019,.021,.014,8);
   eyes.push(eye);
-  const brow=sphere(headPivot,main,side*.225,neckLength*.82,.31,.11,.035,.06,10);brows.push(brow);
+  const brow=sphere(headPivot,main,side*.225,neckLength*.82,.31,.11,.035,.06,10);brow.userData.baseY=brow.position.y;brows.push(brow);
   if(!flying&&!small){
    const ear=sphere(headPivot,accent,side*.28,neckLength*.96,.02,.075,.13,.055,10);
    ear.rotation.z=side*-.22;ears.push(ear);
