@@ -136,7 +136,7 @@ async function stopServer() {
   assert.ok(ownerOffline.party.members.some(member=>member.username===ownerName&&member.online===false));
   const guestWs3=await connectSocket(guest.data.token);
   guestWs3.send(JSON.stringify({type:'party-watch',code}));
-  await waitForMessage(guestWs3,message=>message.type==='party-presence'&&message.party.code===code&&message.party.members.every(member=>member.online===true),'second guest tab online presence');
+  await waitForMessage(guestWs3,message=>message.type==='party-presence'&&message.party.code===code&&message.party.members.some(member=>member.username===guestName&&member.online===true)&&message.party.members.some(member=>member.username===ownerName&&member.online===false),'second guest tab online presence');
   const election={type:'party-host-election',code,session:'integration-party-session',host:ownerName};
   guestWs2.send(JSON.stringify(election));
   guestWs3.send(JSON.stringify(election));
