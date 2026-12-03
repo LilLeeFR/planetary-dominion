@@ -68,6 +68,26 @@ async function stopServer(){
   assert.ok(scene.topItems>0,'game HUD is rendered');
   assert.ok(scene.barButtons>0,'game action bar is rendered');
   assert.equal(scene.menuDisplay,'none','starting a game closes the main menu');
+  const shipFollow=await page.evaluate(()=>{
+   const destination=world.planets.find(p=>p.id!==S.ship.location);
+   if(!destination)throw new Error('Pioneer follow test requires another planet');
+   S.ship.transit={from:S.ship.location,to:destination.id,elapsed:0,duration:10,distance:100,fuel:1,startedAt:Date.now()};
+   updateShipMarker();SC.follow=-1;SC.tt.set(0,0,0);
+   window.togglePioneerCameraFollow();
+   camSysUpdate(1);
+   const firstDistance=SC.tt.distanceTo(SC.shipMesh.position),first=SC.shipMesh.position.clone();
+   S.ship.transit.elapsed=8;updateShipMarker();camSysUpdate(1);
+   const moved=SC.shipMesh.position.distanceTo(first),trackedDistance=SC.tt.distanceTo(SC.shipMesh.position);
+   shipPanel();
+   const hasButton=[...document.querySelectorAll('#pan button')].some(b=>b.textContent.includes('Stop following Pioneer'));
+   window.togglePioneerCameraFollow();S.ship.transit=null;updateShipMarker();
+   return {firstDistance,moved,trackedDistance,hasButton,followReset:SC.follow!==-2};
+  });
+  assert.ok(shipFollow.firstDistance<.1,'solar camera target follows the travelling Pioneer');
+  assert.ok(shipFollow.moved>1,'Pioneer marker advances along its physical route');
+  assert.ok(shipFollow.trackedDistance<.1,'camera continues tracking the moving ship');
+  assert.equal(shipFollow.hasButton,true,'ship panel exposes a working stop-follow control');
+  assert.equal(shipFollow.followReset,true,'camera follow can be disabled cleanly');
   const avatar=await page.evaluate(()=>{
    const home=world.planets[world.home];
    S.ship=S.ship||{};
@@ -151,7 +171,7 @@ async function stopServer(){
   await touch.getByRole('button',{name:'Play Offline · Use Local Saves'}).click();
   assert.ok(await touch.locator('#menu button').count()>5,'touch main menu renders its actions');
   assert.equal(errors.length,0,'browser pages have no uncaught JavaScript exceptions: '+errors.join(' | '));
-  console.log('Stage 65 browser smoke tests passed: password reveal/confirmation, controls center tabs, WebGL solar-system startup/HUD, and touch-viewport layout. This is headless Chromium emulation, not physical iPad Safari or Xbox hardware testing.');
+  console.log('Browser smoke tests passed: authentication visibility, controls center, solar-system WebGL/HUD, Pioneer camera follow, first-person avatar, warfare visuals, tactical replay, and touch-emulated layout. This is headless Chromium emulation, not physical iPad Safari or Xbox hardware testing.');
  }finally{
   if(browser)await browser.close();
   await stopServer();
