@@ -1060,3 +1060,10 @@ These external checks are not simulated or marked complete by the new automated 
 - Do not replace the existing Render service/database or reset player saves.
 - Physical iPad Safari, physical Xbox, human desktop visual playthrough, real two-device multiplayer recovery, and production account/cloud-save round-trip tests remain open.
 - The multiplayer simulation is peer-to-peer with browser-host authority; backend services provide accounts, persistence, party coordination, and signaling, not a server-authoritative game world.
+
+
+## Stage 80 — Requirement 29: final completion rule
+
+- Audited all 30 master-prompt requirement sections and confirmed each section has an explicit status.
+- Strengthened `scripts/test-final-acceptance-audit.js` to assert that Requirement 29 explicitly requires complete traceability, disclosure of limitations/blockers, and conditional final sign-off. The same gate checks Requirement 30's exact START CODING restriction and continuity of the existing repository.
+- Final sign-off remains blocked by physical iPad Safari testing, physical Xbox testing, human desktop visual review, real two-device multiplayer recovery, and production account/PostgreSQL/cloud-save round-trip verification. Do not claim full acceptance until these are completed.
