@@ -446,6 +446,12 @@ const TECH={
  exobiology:{n:"Exobiology",tree:"civilization",cost:180,fx:"Science generation +10%",req:"bioinformatics",ok:1},
  quantumComputing:{n:"Quantum Computing",tree:"civilization",cost:320,fx:"Research generation +15%; unlocks advanced civilization tier",req:"exobiology",ok:1},
  stellarEngineering:{n:"Stellar Engineering",tree:"civilization",cost:500,fx:"Pioneer fuel efficiency +20% and ship capacity +20; rare technology",req:"quantumComputing",rare:1,ok:1},
+ vehicleEngineering:{n:"Planetary Vehicle Engineering",tree:"vehicles",cost:130,fx:"Vehicle speed and acceleration +5% per level",req:"tactical",max:2,ok:1},
+ vehicleDynamics:{n:"Adaptive Suspension",tree:"vehicles",cost:220,fx:"Vehicle steering and terrain traction +5% per level",req:"vehicleEngineering",max:2,ok:1},
+ surveyArray:{n:"Advanced Survey Array",tree:"exploration",cost:90,fx:"Animal scanner range and scan speed +12% per level",req:"bioinformatics",max:2,ok:1},
+ exosuitMobility:{n:"Exosuit Mobility Systems",tree:"exploration",cost:160,fx:"On-foot movement speed +4% per level",req:"surveyArray",max:2,ok:1},
+ xenogenomics:{n:"Xenogenomics",tree:"biology",cost:130,fx:"Biological sample research rewards +10% per level",req:"exobiology",max:2,ok:1},
+ adaptiveEcology:{n:"Adaptive Ecology",tree:"biology",cost:240,fx:"Food-supported wildlife reproduction +8% per level",req:"xenogenomics",max:2,ok:1},
  off:{n:"Offshore Wind Park",tree:"unknown",cost:0,fx:"Tier 3 requirement documented; full unlock conditions UNKNOWN",ok:0},
  dys:{n:"Dyson Swarm",tree:"unknown",cost:0,fx:"Developer update confirms technology; prerequisites UNKNOWN",ok:0},
  warp:{n:"Warp Gate",tree:"unknown",cost:0,fx:"Developer update confirms technology; prerequisites UNKNOWN",ok:0}
@@ -511,19 +517,26 @@ else if(soloAIEnabled()&&typeof curP.owner==="string"&&curP.owner.startsWith("ai
 }
 if(curP&&!PT[curP.type]?.gas)add("Exploration Loadout<small>Weapons / vehicles / upgrades</small>",openExplorationLoadout);if(S&&S.tutorial&&S.tutorial.active)add("Tutorial Guide<small>lesson "+(S.tutorial.step+1)+"/10</small>",tutorialPanel);add("Spaceship<small>ship & cargo</small>",shipPanel);add("Multiplayer<small>Stage 9</small>",mpPanel);
 add("Solar system<small>Tab</small>",leavePlanet);add("CONTROLS GUIDE<small>Touchscreen · Xbox · Computer</small>",()=>controlsPanel("touch"));add("Menu<small>Esc</small>",openMenu)}
+function researchLevelClamp(level){return Math.max(0,Math.min(2,Math.floor(Number(level)||0)))}
+function vehicleResearchSpeedMultiplier(level){return 1+researchLevelClamp(level)*.05}
+function vehicleResearchHandlingMultiplier(level){return 1+researchLevelClamp(level)*.05}
+function scannerResearchMultiplier(level){return 1+researchLevelClamp(level)*.12}
+function exosuitResearchMultiplier(level){return 1+researchLevelClamp(level)*.04}
+function biologyResearchReward(basePoints,level){return Math.max(0,Math.round((Number(basePoints)||0)*(1+researchLevelClamp(level)*.1)))}
+function adaptiveEcologyMultiplier(level){return 1+researchLevelClamp(level)*.08}
 function techLevel(key){return Math.max(0,Number(S?.techLevels?.[key]||0),S?.done?.[key]?1:0)}
-function techPool(tree){return ["military","shipweapons","defense"].includes(tree)||(tree==="shared"&&S.orient==="Mechanics")?Number(S.mil)||0:Number(S.sci)||0}
+function techPool(tree){return ["military","shipweapons","defense","vehicles"].includes(tree)||(tree==="shared"&&S.orient==="Mechanics")?Number(S.mil)||0:Number(S.sci)||0}
 function rpan(){
  S.techLevels=S.techLevels||{};
  const role=S.orient;
  let h="<h3>Technology Research Tree</h3><p>Specialization: <b>"+(role||"Not selected")+"</b> · Science: "+(S.sci||0).toFixed(1)+" · Military: "+(S.mil||0).toFixed(1)+"</p>";
  if(!role)h+="<p>Upgrade a full Worker residence to choose Developers or Mechanics. Shared technologies are available after specialization; science and military branches require their matching path.</p>";
- const groups=[["Spaceship Engines & Speed","engines","science"],["Spaceship Weapons","shipweapons","military"],["PERSONAL ARMORY · Planetary Weapons","armory","military"],["Buildings & Construction","buildings","science"],["Colonization","science","science"],["Resource Production","production","science"],["Defenses","defense","military"],["Advanced Civilization","civilization","science"],["Industry & Core Systems","shared","science"],["Science Specialization","science","science"],["Military Specialization","military","military"],["Unverified Reference Technologies","unknown","science"]];
+ const groups=[["Spaceship Engines & Speed","engines","science"],["Spaceship Weapons","shipweapons","military"],["PERSONAL ARMORY · Planetary Weapons","armory","military"],["Buildings & Construction","buildings","science"],["Colonization","science","science"],["Resource Production","production","science"],["Defenses","defense","military"],["Advanced Civilization","civilization","science"],["Industry & Core Systems","shared","science"],["Science Specialization","science","science"],["Military Specialization","military","military"],["Vehicle Engineering","vehicles","military"],["Exploration Equipment","exploration","science"],["Biological Research","biology","science"],["Unverified Reference Technologies","unknown","science"]];
  for(const [label,tree,pool] of groups){
   h+="<h3>"+label+"</h3>";
-  for(const k in TECH){const t=TECH[k];if(t.tree!==tree)continue;
+  for(const k in TECH){const t=TECH[k];if(t.tree!==tree||(tree==="vehicles"&&k.startsWith("vehicle_")))continue;
    const lvl=techLevel(k),max=t.max||1,done=lvl>=max,reqLevel=t.req?techLevel(t.req):0;
-   const pathOK=tree==="shared"||(tree==="vehicles"&&!!role)||(pool==="science"&&role==="Developers")||(pool==="military"&&role==="Mechanics");
+   const pathOK=tree==="shared"||(tree==="vehicles"&&role==="Mechanics")||((tree==="exploration"||tree==="biology")&&role==="Developers")||(pool==="science"&&role==="Developers")||(pool==="military"&&role==="Mechanics");
    const prereq=!t.req||reqLevel>=(TECH[t.req]?.max||1),locked=!t.ok||!pathOK||!role||!prereq;
    const nextCost=t.cost?Math.round(t.cost*(t.max>1?Math.pow(1.65,lvl):1)):0;
    const active=S.cur===k,available=!locked&&!done&&!active;
@@ -1854,7 +1867,7 @@ function fpCreateCorpseMesh(record,animate=false){const sp=fpSpeciesDef(record.s
 function fpRestoreRemains(p){FP.corpses=[];const now=Date.now();FP.explore.remains=Array.isArray(FP.explore.remains)?FP.explore.remains:[];FP.explore.remains=FP.explore.remains.filter(r=>r&&r.expiresAt>now&&fpSpeciesDef(r.species));for(const r of FP.explore.remains)fpCreateCorpseMesh(r,false)}
 function fpKillCreature(c,cause='weapon'){if(!c||c.alive===false)return;const e=FP.ecosystem?.species.find(x=>x.id===c.species);if(e)e.population=Math.max(0,e.population-1);c.alive=false;c.health=0;c.deathCause=cause;fpRemoveLivingCreature(c);const now=Date.now(),record={id:c.id+'-'+now,creatureId:c.id,species:c.species,x:c.x,z:c.z,createdAt:now,expiresAt:now+FP_REMAINS_LIFETIME,sampled:false,fallSide:(Math.sin(c.seed||1)>=0?1:-1),yaw:c.mesh.rotation.y};FP.explore.remains=Array.isArray(FP.explore.remains)?FP.explore.remains:[];FP.explore.remains.push(record);const corpse=fpCreateCorpseMesh(record,true);if(c.mesh?.parent){fpGrp.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}if(cause==='weapon'){S.armory.kills=(S.armory.kills||0)+1;say('Wildlife defeated · remains available for field sampling')}else say('Predator kill observed · biological remains detected');fpDrawMap();save()}
 function fpCorpseUpdate(dt){const now=Date.now();for(let i=FP.corpses.length-1;i>=0;i--){const c=FP.corpses[i];if(c.fallProgress<1){c.fallProgress=Math.min(1,c.fallProgress+dt/1.35);const t=c.fallProgress,ease=1-Math.pow(1-t,3);c.mesh.rotation.z=c.fallSide*Math.PI*.5*ease;c.mesh.position.y=fpHeight(c.x,c.z,curP)+.48*(1-ease)+.12;if(c.legs)for(const leg of c.legs)leg.rotation.x*=1-ease*.08}else c.mesh.rotation.z=c.fallSide*Math.PI*.5;if(c.expiresAt<=now){fpGrp.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});if(c.object){const oi=FP.objects.indexOf(c.object);if(oi>=0)FP.objects.splice(oi,1)}FP.corpses.splice(i,1);FP.explore.remains=FP.explore.remains.filter(r=>r.id!==c.id);save()}}}
-function fpCollectBiologicalSample(c){const records=fpBioRecords(),sp=fpSpeciesDef(c.species);if(!sp)return say('Unknown remains · no usable species record');if(!(FP.explore.scannedCreatures||[]).includes(c.record?.creatureId))return say('Sample unavailable · scan this exact animal before collecting its biological sample');if(records.some(r=>r.species===c.species))return say('This species has already been biologically researched');const points=sp.role==='rare'?50:25,entry={species:c.species,name:sp.name,planetId:curP.id,planetName:curP.name,biome:PT[curP.type]?.n||curP.type,role:sp.role,description:sp.desc,sampleCollectedAt:Date.now(),researchPoints:points,discoveryTime:FP.ecosystem?.species.find(x=>x.id===c.species)?.firstSeen||null};records.push(entry);S.bioResearchPoints+=points;c.sampled=true;if(c.record)c.record.sampled=true;FP.explore.remains=FP.explore.remains.map(r=>r.id===c.id?{...r,sampled:true}:r);fpSavePosition();fpUpdateBioMissions();save();hud();say('Biological sample secured: '+sp.name+' · +'+points+' biological research points');if(cfg.audio)uiTone(880,.2)}
+function fpCollectBiologicalSample(c){const records=fpBioRecords(),sp=fpSpeciesDef(c.species);if(!sp)return say('Unknown remains · no usable species record');if(!(FP.explore.scannedCreatures||[]).includes(c.record?.creatureId))return say('Sample unavailable · scan this exact animal before collecting its biological sample');if(records.some(r=>r.species===c.species))return say('This species has already been biologically researched');const points=biologyResearchReward(sp.role==='rare'?50:25,techLevel('xenogenomics')),entry={species:c.species,name:sp.name,planetId:curP.id,planetName:curP.name,biome:PT[curP.type]?.n||curP.type,role:sp.role,description:sp.desc,sampleCollectedAt:Date.now(),researchPoints:points,discoveryTime:FP.ecosystem?.species.find(x=>x.id===c.species)?.firstSeen||null};records.push(entry);S.bioResearchPoints+=points;c.sampled=true;if(c.record)c.record.sampled=true;FP.explore.remains=FP.explore.remains.map(r=>r.id===c.id?{...r,sampled:true}:r);fpSavePosition();fpUpdateBioMissions();save();hud();say('Biological sample secured: '+sp.name+' · +'+points+' biological research points');if(cfg.audio)uiTone(880,.2)}
 function fpCreatureUpdate(dt){
  const herbivores=FP.creatures.filter(x=>x.alive!==false&&x.role==='herbivore');
  for(const c of FP.creatures){if(c.alive===false)continue;const dx=FP.x-c.x,dz=FP.z-c.z,pd=Math.hypot(dx,dz);c.stateTime-=dt;let prey=null,preyDistSq=225;
@@ -1932,9 +1945,9 @@ function fpInteract(){if(!FP.active)return;let nearest=null,dist=5.25;for(const 
  S.inv[resource]=(Number(S.inv[resource])||0)+amount;FP.explore.claimedPOIs.push(nearest.id);d.claimed=true;if(nearest.mesh){nearest.mesh.userData.claimed=true;nearest.mesh.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(0x101719)})}fpMapRecordLocation(nearest);fpSavePosition();save();hud();say((d.name||'Site')+' searched: +'+amount+' '+resource+'. Rewards are saved and cannot be claimed twice.');
  }else{const d=nearest.data;say((d.resource||"Resource")+" deposit · remaining "+Math.round(d.remaining??d.quantity??0)+". Surface inspection only.")}}
 // STAGE 14 — scanner only recognizes living animal entities in the player's forward view.
-function fpScannerTarget(){if(!FP.active||FP.vehicle||!FP.creatures.length)return null;const dir=new T.Vector3();camPl.getWorldDirection(dir);let best=null,bestScore=Infinity;for(const c of FP.creatures){if(c.alive===false||!c.mesh||!c.mesh.visible)continue;const aim=new T.Vector3(c.x,fpHeight(c.x,c.z,curP)+(c.role==="flying"?2.1:.85),c.z),to=aim.sub(camPl.position),distance=to.length();const scanRange=34*(1+explorationUpgradeLevel("scanner")*.20);if(distance>scanRange||distance<1.4)continue;const dot=dir.dot(to.normalize());if(dot<.965)continue;const score=distance+(1-dot)*90;if(score<bestScore){bestScore=score;best=c}}return best}
+function fpScannerTarget(){if(!FP.active||FP.vehicle||!FP.creatures.length)return null;const dir=new T.Vector3();camPl.getWorldDirection(dir);let best=null,bestScore=Infinity;for(const c of FP.creatures){if(c.alive===false||!c.mesh||!c.mesh.visible)continue;const aim=new T.Vector3(c.x,fpHeight(c.x,c.z,curP)+(c.role==="flying"?2.1:.85),c.z),to=aim.sub(camPl.position),distance=to.length();const scanRange=34*(1+explorationUpgradeLevel("scanner")*.20)*scannerResearchMultiplier(techLevel("surveyArray"));if(distance>scanRange||distance<1.4)continue;const dot=dir.dot(to.normalize());if(dot<.965)continue;const score=distance+(1-dot)*90;if(score<bestScore){bestScore=score;best=c}}return best}
 function fpScannerUi(target,progress,scanning){if(!fpScanner||!FP.active)return;if(!target){fpScanTarget.textContent="NO ANIMAL TARGET";fpScanStatus.textContent="Aim at a living animal within 34 m";fpScanFill.style.width="0%";return}const sp=fpSpeciesDef(target.species),name=sp?.name||"Unknown fauna",individualScanned=(FP.explore?.scannedCreatures||[]).includes(target.id);fpScanTarget.textContent=name.toUpperCase();if(individualScanned){fpScanStatus.textContent="THIS ANIMAL ALREADY SCANNED · biological sample still required";fpScanFill.style.width="100%"}else{fpScanStatus.textContent=scanning?"SCANNING BIOLOGICAL SIGNATURE · "+Math.round(progress*100)+"%":"Target acquired · hold SCAN to begin";fpScanFill.style.width=(progress*100)+"%"}}
-function fpScannerTick(dt){if(!FP.active)return;const scan=FP.scan||(FP.scan={targetId:null,progress:0,active:false,lastNotice:0,lastUi:0}),target=fpScannerTarget(),held=!menuOpen&&!!(scan.active||keys.r),scannedIndividuals=new Set(FP.explore?.scannedCreatures||[]);if(!target||!held||scannedIndividuals.has(target?.id)){scan.targetId=null;scan.progress=0;fpScannerUi(target,0,false);if(held&&!target&&performance.now()-scan.lastNotice>1400){scan.lastNotice=performance.now();say("Scanner requires a living animal centered in view")};return}if(scan.targetId!==target.id){scan.targetId=target.id;scan.progress=0}const scanSeconds=Math.max(1.6,3.2*(1-explorationUpgradeLevel("scanner")*.12));scan.progress=Math.min(1,scan.progress+dt/scanSeconds);fpScannerUi(target,scan.progress,true);if(scan.progress>=1){FP.explore.scannedSpecies=Array.isArray(FP.explore.scannedSpecies)?FP.explore.scannedSpecies:[];FP.explore.scannedCreatures=Array.isArray(FP.explore.scannedCreatures)?FP.explore.scannedCreatures:[];if(!FP.explore.scannedSpecies.includes(target.species))FP.explore.scannedSpecies.push(target.species);if(!FP.explore.scannedCreatures.includes(target.id)){FP.explore.scannedCreatures.push(target.id);fpSavePosition();const sp=fpSpeciesDef(target.species);say("Individual animal scanned: "+(sp?.name||target.species)+". Biological sample still required.");if(cfg.audio)uiTone(760,.16);fpUpdateBioMissions();save()}scan.targetId=null;scan.progress=0;scan.active=false;fpScannerUi(target,1,false)}}
+function fpScannerTick(dt){if(!FP.active)return;const scan=FP.scan||(FP.scan={targetId:null,progress:0,active:false,lastNotice:0,lastUi:0}),target=fpScannerTarget(),held=!menuOpen&&!!(scan.active||keys.r),scannedIndividuals=new Set(FP.explore?.scannedCreatures||[]);if(!target||!held||scannedIndividuals.has(target?.id)){scan.targetId=null;scan.progress=0;fpScannerUi(target,0,false);if(held&&!target&&performance.now()-scan.lastNotice>1400){scan.lastNotice=performance.now();say("Scanner requires a living animal centered in view")};return}if(scan.targetId!==target.id){scan.targetId=target.id;scan.progress=0}const scanSeconds=Math.max(1.2,3.2*(1-explorationUpgradeLevel("scanner")*.12)/scannerResearchMultiplier(techLevel("surveyArray")));scan.progress=Math.min(1,scan.progress+dt/scanSeconds);fpScannerUi(target,scan.progress,true);if(scan.progress>=1){FP.explore.scannedSpecies=Array.isArray(FP.explore.scannedSpecies)?FP.explore.scannedSpecies:[];FP.explore.scannedCreatures=Array.isArray(FP.explore.scannedCreatures)?FP.explore.scannedCreatures:[];if(!FP.explore.scannedSpecies.includes(target.species))FP.explore.scannedSpecies.push(target.species);if(!FP.explore.scannedCreatures.includes(target.id)){FP.explore.scannedCreatures.push(target.id);fpSavePosition();const sp=fpSpeciesDef(target.species);say("Individual animal scanned: "+(sp?.name||target.species)+". Biological sample still required.");if(cfg.audio)uiTone(760,.16);fpUpdateBioMissions();save()}scan.targetId=null;scan.progress=0;scan.active=false;fpScannerUi(target,1,false)}}
 // STAGE 17 — research-gated physical planetary vehicles.
 const VEHICLE_DEFS={
  rover:{name:"Six-Wheel Exploration Rover",tech:"vehicle_rover",speed:12,accel:6.8,turn:1.35,durability:180,terrain:1.45,storage:42,hover:false,desc:"A six-wheel scientific rover with independent suspension, protected cockpit, headlights and rear equipment lockers. Stable on rough ground."},
@@ -2140,26 +2153,26 @@ function fpCanJump(grounded,coyoteTime,jumpBuffer){
 function fpVehicleMoveToward(value,target,maxDelta){return value<target?Math.min(target,value+maxDelta):Math.max(target,value-maxDelta)}
 function fpVehiclePhysicsUpdate(v,dt,forward,steer){
  const def=VEHICLE_DEFS[v.type];if(!def){fpExitVehicle();return}
- const maxSpeed=def.speed*(1+explorationUpgradeLevel("vehicle")*.06),reverseSpeed=maxSpeed*.42;
+ const maxSpeed=def.speed*(1+explorationUpgradeLevel("vehicle")*.06)*vehicleResearchSpeedMultiplier(techLevel("vehicleEngineering")),reverseSpeed=maxSpeed*.42;
  const throttle=fpVehicleClamp(forward,-1,1),turn=fpVehicleClamp(steer,-1,1),brake=fpVehicleClamp(FP.driveBrake||0,0,1);
  const opposing=throttle!==0&&v.speed!==0&&Math.sign(throttle)!==Math.sign(v.speed);
  const braking=brake>0||opposing;
  if(braking)v.speed=fpVehicleMoveToward(v.speed,0,(def.accel*2.4+8)*dt*Math.max(brake,opposing?1:0));
  else if(Math.abs(throttle)>.025){
   const target=throttle>=0?throttle*maxSpeed:throttle*reverseSpeed;
-  v.speed=fpVehicleMoveToward(v.speed,target,def.accel*dt);
+  v.speed=fpVehicleMoveToward(v.speed,target,def.accel*vehicleResearchSpeedMultiplier(techLevel("vehicleEngineering"))*dt);
  }else v.speed*=Math.exp(-dt*(def.hover?1.05:1.55));
  const oldX=FP.x,oldZ=FP.z,oldGround=fpHeight(oldX,oldZ,curP);
  const speedRatio=Math.min(1,Math.abs(v.speed)/Math.max(1,maxSpeed));
  const steeringGrip=def.hover ? .92 :fpVehicleClamp(1-(Number(v.record.damage)||0)/170,.45,1);
- FP.vehicleYaw+=turn*def.turn*(.12+speedRatio*.92)*Math.sign(v.speed||1)*steeringGrip*dt;
+ FP.vehicleYaw+=turn*def.turn*(.12+speedRatio*.92)*Math.sign(v.speed||1)*steeringGrip*vehicleResearchHandlingMultiplier(techLevel("vehicleDynamics"))*dt;
  const frame=fpGlobeFrame(FP.x,FP.z,curP);
  const forwardVector=frame.east.clone().multiplyScalar(-Math.sin(FP.vehicleYaw)).addScaledVector(frame.north,Math.cos(FP.vehicleYaw)).multiplyScalar(v.speed);
  const chart=fpWorldToChart(FP.x,FP.z,forwardVector,curP);
  let nx=FP.x+chart.x*dt,nz=FP.z+chart.z*dt;
  const nextGround=fpHeight(nx,nz,curP),travel=Math.max(.001,fpSurfaceDistance(oldX,oldZ,nx,nz,curP));
  const grade=(nextGround-oldGround)/travel,wet=nextGround<FP.waterY+.08;
- let traction=def.hover?1:fpVehicleClamp(1.08-Math.abs(grade)*(def.terrain<1?2.1:.8),.34,1.08);
+ let traction=def.hover?1:fpVehicleClamp(fpVehicleClamp(1.08-Math.abs(grade)*(def.terrain<1?2.1:.8),.34,1.08)*vehicleResearchHandlingMultiplier(techLevel("vehicleDynamics")),.34,1.12);
  if(wet&&!def.hover)traction*=.42;
  if(!def.hover&&Math.abs(throttle)>.02){
   const uphill=Math.max(0,grade*Math.sign(v.speed||1));
@@ -2232,7 +2245,7 @@ function fpUpdate(dt){
   const v=FP.vehicle;if(v.disabled||v.health<=0){v.speed=0;FP.vehicleSpeed=0;FP.driveTrigger=0;FP.vehicleYaw=v.yaw;fpVehiclePhysicsUpdate(v,dt,0,0)}
   else fpVehiclePhysicsUpdate(v,dt,forward,side);
  }else{
-  const moveBonus=1+explorationUpgradeLevel("movement")*.08,speed=(run?10:5.2)*moveBonus,hasInput=Math.hypot(mx,mz)>.001;
+  const moveBonus=1+explorationUpgradeLevel("movement")*.08,speed=(run?10:5.2)*moveBonus*exosuitResearchMultiplier(techLevel("exosuitMobility")),hasInput=Math.hypot(mx,mz)>.001;
   const response=1-Math.exp(-dt*(FP.grounded?(hasInput?13:10):3.6));
   FP.vx+=(mx*speed-FP.vx)*response;FP.vz+=(mz*speed-FP.vz)*response;
   let nx=FP.x+FP.vx*dt,nz=FP.z+FP.vz*dt;
@@ -3617,7 +3630,7 @@ function fpWildlifeReproductionTick(ecosystem,seed=1){
  ecosystem.reproductionGeneration=generation;
  const random=rng(((Number(ecosystem.seed)||Number(seed)||1)^Math.imul(generation,0x45d9f3b))>>>0);
  const soil=Math.max(0,Math.min(1,Number(curP?.env?.soil??.2))),water=Math.max(0,Math.min(1,Number(curP?.env?.water??.1)));
- const food=soil*.55+water*.45;
+ const food=Math.min(1,(soil*.55+water*.45)*adaptiveEcologyMultiplier(techLevel("adaptiveEcology")));
  const prey=ecosystem.species.reduce((total,entry)=>total+(fpSpeciesDef(entry.id)?.role==="herbivore"?Math.max(0,Number(entry.population)||0):0),0);
  const born=[];
  for(const entry of ecosystem.species){
