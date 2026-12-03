@@ -136,7 +136,7 @@ This document expands the high-level acceptance matrix into a numbered checklist
 ## 21. Space and planetary warfare
 
 - [PASS] Fleet classes/composition, strategic battle resolution, ship losses, retreat, blockade, invasion, defense ratings, orbital-station levels, capture, and AI-versus-AI conflict are implemented in Solo Play Against AI.
-- [CODED] Physical orbital station models and planetary defense turrets are now rendered from player/AI station and defense levels; station orbit and turret-head tracking animate in planet view.
+- [CODED] Physical orbital station models and planetary defense turrets are now rendered from player/AI station and defense levels; station orbit and turret-head tracking animate in planet view. Rendering is capped at three station models and four turrets per planet for performance; higher strategic levels remain represented in the strategic ratings.
 - [LIMIT] Fleet battles, ship losses, retreat, blockades, and invasions remain strategic simulation outcomes; full real-time 3D tactical ship-vs-ship battle scenes are not implemented.
 - [PASS] AI warfare is not enabled in multiplayer or standard modes.
 
