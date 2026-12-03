@@ -88,6 +88,15 @@ Status: Merged and deployed.
 - Refreshed index.html.html after the code change; the existing HTML delivery test enforces exact parity with index.html.
 - Stage 71 is pending full CI, merge, and Render deployment.
 
+## Stage 72 — Biological gallery detail and full requirement traceability
+
+- Added an explicit behavior summary to every researched animal gallery entry, with role-aware descriptions for predators, herbivores, flyers, small species, large species, rare species, and other fauna.
+- The gallery's procedural creature silhouette is now labelled as the species appearance image for assistive technology; description, size, diet, origin, biome, research, and sample information remain visible.
+- Extended the wildlife anatomy regression suite to validate behavior descriptions and gallery appearance/behavior fields.
+- Added MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md with explicit classifications for all 30 numbered sections of the user's master prompt, including known limitations and external test blockers.
+- Added scripts/test-master-prompt-traceability.js and registered it in CI to enforce all 30 section headings and status classifications.
+- Stage 72 is pending full CI, merge, and Render deployment.
+
 ## Stage and source-of-truth notes
 
 - Stages **34–70** are recorded complete. Stage 71 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
