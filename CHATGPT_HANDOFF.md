@@ -648,22 +648,35 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 - Save schema, planetary simulation tick, weather gameplay modifiers, and existing rendering scenes remain unchanged.
 - Physical desktop/iPad visual review remains outstanding; automated state tests do not replace it.
 
+## Stage 67 — PostgreSQL-coordinated multiplayer host election
+
+**Merged into `main` via PR #60:** https://github.com/LilLeeFR/planetary-dominion/pull/60
+
+- Added `party_host_claims`, keyed by party code and game session, with a 12-second expiry.
+- Authenticated signaling clients request an election through the existing party WebSocket.
+- The server serializes claims by locking the party row, retains the original host as target while online, and otherwise selects the earliest online party member.
+- Only one WebSocket connection can receive the claim for a session; separate tabs under the same account cannot both promote themselves.
+- Clients require the server grant before host promotion; followers use the existing WebRTC reconnect-offer path.
+- PostgreSQL integration test opens two simultaneous sockets for the same guest account and asserts exactly one claim is granted.
+- Updated the Stage 63 host migration test and Stage 51 backend contract test.
+- CI PR run #386 (`47134923838`) passed both complete game validation and PostgreSQL 16 integration.
+- This is coordinated election within the current Render signaling process, not server-authoritative simulation. If no eligible party member remains online, no successor can be elected; unsynchronized host changes may still be lost. Real two-device recovery remains outstanding.
+
 ## Instructions for the next ChatGPT conversation
 
-At the time this handoff was finalized, the latest release is Stage 66:
-- Main merge commit: 50c7b2490fdb61e5f7e61112cace390c0176ff54
-- GitHub Actions PR run #361 (47131909380): success; game validation and PostgreSQL integration jobs passed.
-- GitHub Actions branch push run #360 (47131898945): success; game validation and PostgreSQL integration jobs passed.
-- Render deployment dep-dc8o574s728c738fshs0: build in progress at the time of this documentation update; verify Live status before claiming deployment completion.
+At the time this handoff was finalized, the latest release is Stage 67:
+- Main merge commit: d839c0d532291f595ee6fc55dd16a19e93b2b7d5
+- GitHub Actions PR run #386 (47134923838): success; game validation and PostgreSQL 16 integration jobs passed.
+- Render deployment dep-dc8oc6m7bikc73b7vl9g: build in progress at the time of this documentation update; verify Live status before claiming deployment completion.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–66 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–67 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
-Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 66 release baseline; always verify the latest status before making a release claim.
+Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 67 release baseline; always verify the latest status before making a release claim.
 
 Preserve the existing account/security, cloud/local saves, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night/weather, standalone HTML delivery, and solo-only AI warfare systems.
 
