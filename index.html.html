@@ -3200,7 +3200,7 @@ addEventListener("keyup",e=>{const k=e.key.toLowerCase();delete keys[k];if(k==="
 addEventListener("blur",()=>{for(const k in keys)delete keys[k];FP.driveBrake=0;FP.driveTouch=0;FP.driveTrigger=0;fpReturnHoldStop()});
 function resizeGame(){ren.setSize(innerWidth,innerHeight);camSys.aspect=camPl.aspect=innerWidth/innerHeight;camSys.updateProjectionMatrix();camPl.updateProjectionMatrix();GP.x=Math.min(innerWidth,Math.max(0,GP.x));GP.y=Math.min(innerHeight,Math.max(0,GP.y))}
 addEventListener("resize",resizeGame);addEventListener("orientationchange",()=>setTimeout(resizeGame,120));
-document.addEventListener("visibilitychange",()=>{if(document.hidden){for(const k in keys)delete keys[k];pt.clear();fpReturnHoldStop();if(FP.active)fpSavePosition(false);if(world&&!S?.startingSelection)save()}else{last=performance.now();say("Simulation resumed")}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(gameLoopFrame)cancelAnimationFrame(gameLoopFrame);gameLoopFrame=0;for(const k in keys)delete keys[k];pt.clear();fpReturnHoldStop();if(FP.active)fpSavePosition(false);if(world&&!S?.startingSelection)save()}else{last=performance.now();say("Simulation resumed");scheduleGameLoop()}});
 // ---- controller support: standard Xbox / PlayStation mapping through the browser Gamepad API
 const gcursor=document.getElementById("gcursor"),ghelp=document.getElementById("ghelp");
 const GP={connected:false,index:-1,prev:[],x:innerWidth/2,y:innerHeight/2,uiFocus:false,root:null,focusIndex:0,navAt:0};
@@ -3844,7 +3844,8 @@ fpSavePosition=function(saveNow=true){
  if(record&&FP.explore){record.surfaceVersion=2;record.chunkStateVersion=1;FP.explore=record}
 };
 // ---- main loop
-let last=performance.now(),acc=0,autoSaveAcc=0,simAcc=0,backgroundAcc=0,planetEnvAcc=0,perfWindow=performance.now(),perfFrames=0,adaptiveScale=cfg.hq?Math.min(devicePixelRatio||1,renderPixelCap()):1;
+let last=performance.now(),acc=0,autoSaveAcc=0,simAcc=0,backgroundAcc=0,planetEnvAcc=0,perfWindow=performance.now(),perfFrames=0,adaptiveScale=cfg.hq?Math.min(devicePixelRatio||1,renderPixelCap()):1,gameLoopFrame=0;
+function scheduleGameLoop(){if(!gameLoopFrame&&!document.hidden)gameLoopFrame=requestAnimationFrame(loop)}
 function planetaryDayNightState(seconds,periodSeconds=480){
  const period=Number.isFinite(Number(periodSeconds))?Math.max(120,Number(periodSeconds)):480;
  const elapsed=((Number(seconds)||0)%period+period)%period;
@@ -3871,8 +3872,8 @@ function updatePlanetaryDayNight(dt){
  indicator.textContent=state.label+" · "+String(state.hour).padStart(2,"0")+":"+String(state.minute).padStart(2,"0")+" · "+Math.round(state.daylight*100)+"% DAYLIGHT";
  indicator.style.display=(view==="pl"||view==="fp")?"block":"none";
 }
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-if(document.hidden){requestAnimationFrame(loop);return}
+function loop(now){gameLoopFrame=0;const dt=Math.min(.05,(now-last)/1000);last=now;
+if(document.hidden)return
 pollController(dt);
 // Adapt resolution only occasionally; simulation and geometry remain unchanged.
 perfFrames++;if(now-perfWindow>4500){const fps=perfFrames*1000/(now-perfWindow);let next=adaptiveScale;if(!cfg.hq)next=1;else if(fps<28)next=Math.max(1,adaptiveScale*.82);else if(fps>52&&cfg.hq)next=Math.min(Math.min(devicePixelRatio||1,renderPixelCap()),adaptiveScale*1.08);if(Math.abs(next-adaptiveScale)>.08){adaptiveScale=next;ren.setPixelRatio(adaptiveScale);ren.setSize(innerWidth,innerHeight)}perfWindow=now;perfFrames=0;}
@@ -3897,7 +3898,7 @@ if(warBattleView){updateWarBattleView(dt);ren.render(warBattleView.scene,warBatt
 requestAnimationFrame(loop)}
 window.addEventListener("pagehide",()=>{if(FP.active)fpSavePosition(false);if(world&&S&&!S.startingSelection){const pending=save();if(ONLINE.token&&ONLINE.ready)Promise.resolve(pending).then(()=>flushCloudSaves()).catch(e=>console.warn("Final cloud sync deferred",e))}});
 (async()=>{const keys=['planetz3','planetz2','planetz3_slot_1','planetz3_slot_2','planetz3_slot_3'];for(const key of keys){if(await readBrowserSave(key)){window.__pdHasLocalSave=true;break}}const c=[...menu.querySelectorAll('button')].find(b=>b.textContent.startsWith('Continue'));if(c&&hasSave()){c.disabled=false;c.onclick=()=>continueGame()}})().catch(e=>console.warn('Local save index check failed',e));
-restoreAuthSession();requestAnimationFrame(loop);
+restoreAuthSession();scheduleGameLoop();
 
 
 // ================================================================
