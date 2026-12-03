@@ -177,3 +177,11 @@ Status: Merged and deployed.
 - The standalone HTML copy/download behavior remains covered by the existing HTML-delivery regression test; exact parity is enforced by the final acceptance audit.
 - Stage 78 code commit `0f84a8d5020ef440318f67e91ebd297b86a97d7e` passed Actions run #675 (both jobs) and Render deployment `dep-dc8rbbehg3cs73dr3no0` is Live.
 - Remaining physical-device, manual visual, two-device multiplayer, and production account/database checks remain open. Delivery is packaged; external sign-off is not falsely claimed.
+
+
+## Stage 80 — Requirement 29: final completion rule
+
+- Audited the complete 30-section master-prompt traceability document and confirmed every numbered section carries an explicit status.
+- Confirmed known limitations and external sign-off blockers remain visible and are not represented as completed tests.
+- Strengthened the final acceptance audit to check the explicit Requirement 29 statements and verify that final sign-off remains conditional on real-device, production, and human visual validation.
+- The outstanding physical iPad Safari, physical Xbox, human desktop visual, two-device multiplayer recovery, and production account/PostgreSQL/cloud-save checks remain open.
