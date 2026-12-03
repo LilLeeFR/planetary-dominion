@@ -586,6 +586,16 @@ Merged into `main`, full CI-validated, and confirmed Live on Render.
 - The test uses an isolated CI database only; it does not connect to or modify the production Render database.
 - Added `scripts/test-postgres-integration.js`; the existing static/contract suites remain intact.
 
+### Stage 65 — Desktop Browser and Touch-Viewport Smoke Tests
+
+Implemented on a feature branch; not complete until CI passes, merge is complete, and Render is confirmed Live.
+
+- Added a Playwright Chromium smoke suite to the isolated PostgreSQL CI job.
+- Exercises the real server-served game page, password reveal/hide and confirmation fields, Touchscreen/Xbox/Computer controls-center pages, Solo Play Against AI startup, WebGL renderer canvas, planet labels, HUD, and action bar.
+- Opens a second touch-emulated 1024×768 viewport and checks touch support, authentication panel fit, no horizontal overflow, and main-menu actions.
+- This is automated desktop Chromium and touch emulation only; it is not physical iPad Safari, a physical Xbox controller, or human visual gameplay testing.
+- Added `scripts/test-browser-smoke.js`.
+
 ## Remaining stage roadmap
 
 - **Stages 37–64 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
