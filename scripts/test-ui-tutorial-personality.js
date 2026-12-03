@@ -15,7 +15,7 @@ assert.ok(html.includes('function fpSpeciesPersonality(sp)'),'species have deter
 for(const trait of ['curious','cautious','social','territorial','playful','patient','alert','solitary'])assert.ok(html.includes('"'+trait+'"'),'personality catalog includes '+trait);
 assert.ok(html.includes('fpBioEsc(fpSpeciesPersonality(sp))'),'research gallery exposes species temperament');
 assert.ok(html.includes('rig.head.rotation.y=')&&html.includes('rig.eyes[eye].scale.y='),'wildlife idle animation includes individual gaze and blinking');
-assert.ok(html.includes('const speciesMood=hashStr(c.species)%8,individualMood=hashStr(c.id)%7'),'species and individual identities vary idle animation');
+assert.ok(html.includes('const temperament=hashStr(c.species)%8,individualMood=hashStr(c.id)%7'),'species and individual identities vary idle animation');
 const menuStart=html.indexOf('function menuPage(pg){'),menuEnd=html.indexOf('function buildStandaloneGameHTML()',menuStart);
 assert.ok(menuStart>=0&&menuEnd>menuStart,'main menu builder is present');
 const menu=html.slice(menuStart,menuEnd);
