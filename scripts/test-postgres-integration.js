@@ -134,6 +134,20 @@ async function stopServer() {
   await closeSocket(ownerWs);
   const ownerOffline=await waitForMessage(guestWs2,message=>message.type==='party-presence'&&message.party.code===code&&message.party.members.some(member=>member.username===ownerName&&member.online===false),'owner offline presence');
   assert.ok(ownerOffline.party.members.some(member=>member.username===ownerName&&member.online===false));
+  const guestWs3=await connectSocket(guest.data.token);
+  guestWs3.send(JSON.stringify({type:'party-watch',code}));
+  await waitForMessage(guestWs3,message=>message.type==='party-presence'&&message.party.code===code&&message.party.members.every(member=>member.online===true),'second guest tab online presence');
+  const election={type:'party-host-election',code,session:'integration-party-session',host:ownerName};
+  guestWs2.send(JSON.stringify(election));
+  guestWs3.send(JSON.stringify(election));
+  const [claimOne,claimTwo]=await Promise.all([
+    waitForMessage(guestWs2,message=>message.type==='party-host-election'&&message.session===election.session,'first tab host election result'),
+    waitForMessage(guestWs3,message=>message.type==='party-host-election'&&message.session===election.session,'second tab host election result')
+  ]);
+  assert.equal(claimOne.target,guestName,'offline original host elects the online successor');
+  assert.equal(claimTwo.target,guestName,'all tabs receive the same deterministic successor');
+  assert.equal([claimOne.granted,claimTwo.granted].filter(Boolean).length,1,'only one tab receives the database-backed host claim');
+  await closeSocket(guestWs3);
   await closeSocket(guestWs2);
   const leave=await request('/api/party/leave','POST',{code},guest.data.token);
   assert.equal(leave.status,200,'party member can leave');
@@ -143,6 +157,6 @@ async function stopServer() {
   assert.equal(logout.status,200,'logout revokes the session');
   const revoked=await request('/api/saves','GET',undefined,owner.data.token);
   assert.equal(revoked.status,401,'revoked session cannot access cloud saves');
-  console.log('Stage 64 PostgreSQL integration tests passed: case-insensitive accounts, login/logout, versioned cloud saves, friends, party membership, live presence, WebSocket signaling, and access control.');
+  console.log('Stage 64 PostgreSQL integration tests passed: case-insensitive accounts, login/logout, versioned cloud saves, friends, party membership, live presence, WebSocket signaling, single-winner concurrent host election, and access control.');
  } finally { await stopServer(); }
 })().catch(error=>{console.error(error);console.error(serverOutput);process.exitCode=1});
