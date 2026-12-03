@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(Boolean);
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
-const lessonsMatch=html.match(/const TUTORIAL_LESSONS=\[([\s\S]*?)\n\];\nfunction tutorialPanel/);
+const lessonsMatch=html.match(/const TUTORIAL_LESSONS=\[([\s\S]*?)\n\];\nfunction tutorialMark/);
 assert.ok(lessonsMatch,'guided tutorial lesson catalog exists');
 const lessons=vm.runInNewContext('['+lessonsMatch[1]+']');
 assert.equal(lessons.length,19,'guided tutorial covers the core game and advanced exploration systems');
