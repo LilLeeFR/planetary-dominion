@@ -48,9 +48,10 @@ async function stopServer(){
   await page.getByRole('button',{name:'Play Offline · Use Local Saves'}).click();
   await page.locator('#menu button').filter({hasText:'CONTROLS GUIDE · Touch / Xbox / Computer'}).click();
   await page.getByText('CONTROLS CENTER').waitFor();
-  await page.getByRole('button',{name:'XBOX CONTROLLER'}).click({force:true});
+  assert.equal(await page.locator('#menu').evaluate(el=>getComputedStyle(el).display),'none','controls center closes the main-menu overlay');
+  await page.getByRole('button',{name:'XBOX CONTROLLER'}).click();
   await page.getByText('CONTROLLER LAYOUT').waitFor();
-  await page.getByRole('button',{name:'COMPUTER'}).click({force:true});
+  await page.getByRole('button',{name:'COMPUTER'}).click();
   await page.getByText('PIONEER SHIP').waitFor();
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForSelector('#authUser');
