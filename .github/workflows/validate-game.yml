@@ -23,6 +23,8 @@ jobs:
         run: node scripts/test-exit-restrictions.js
       - name: Validate first-person movement, collision, and controls
         run: node scripts/test-movement-controls.js
+      - name: Validate universal controls and device guide mappings
+        run: node scripts/test-universal-controls.js
       - name: Validate spherical terrain, pole traversal, and chunk persistence
         run: node scripts/test-spherical-terrain.js
       - name: Validate wildlife anatomy, ecosystem behavior, and chunk persistence
