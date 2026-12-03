@@ -105,7 +105,7 @@ Status: Merged and deployed.
 - Stations orbit around the planet in the planet view; surface turret heads track slowly. The planet itself remains stationary unless the user rotates the camera.
 - Visual structures are only rendered in Solo Play Against AI; no AI warfare structures are added to multiplayer or standard modes.
 - Buying a station or defense refreshes the models immediately when viewing that colony; entering a planet rebuilds the saved/AI-owned structures.
-- Added scripts/test-warfare-visuals.js and registered it in CI. It checks model construction, turret head, orbit/tracking animation, solo-only guards, and pause behavior.
+- Added scripts/test-warfare-visuals.js and registered it in CI. It checks model construction, turret head, orbit/tracking animation, solo-only guards, and pause behavior. Playwright also creates one station and two turrets in the real Three.js browser scene and verifies their animation/pause behavior.
 - Stage 73 is pending full CI, merge, and Render deployment.
 
 ## Stage and source-of-truth notes
