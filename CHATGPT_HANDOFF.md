@@ -702,6 +702,7 @@ Implemented on stage-71-building-construction-activity; awaiting CI verification
 - New buildings receive a short, visible assembly sequence: cyan holographic scaffold, support pylons, rotating frame, moving construction drone, and smooth scale-up to the final model size.
 - Existing buildings loaded from saves do not replay construction. The effect follows the live simulation delta and pauses with paused simulation. It is visual only; building production and resource effects remain immediate.
 - Added scripts/test-building-construction.js and registered it in CI. It tests scaffold setup, scale animation, drone motion, pause behavior, and cleanup.
+- Refreshed index.html.html to match the new index.html exactly; the existing HTML delivery test enforces byte-for-byte parity.
 
 ## Instructions for the next ChatGPT conversation
 
