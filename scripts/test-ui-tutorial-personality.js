@@ -44,6 +44,6 @@ assert.ok(actionUi.includes('e.disabled=typeof f!=="function"'),'actions without
 assert.ok(actionUi.includes('e.setAttribute("aria-label",label||"Game action")'),'game action buttons expose accessible names');
 assert.ok(actionUi.includes('if(!e.disabled)e.onclick=f'),'only enabled buttons receive click callbacks');
 assert.ok(actionUi.includes('e.title=label'),'action buttons expose a readable hover/focus title');
-const addCalls=[...actionUi.matchAll(/\\badd\\(/g)].length;
+const addCalls=[...actionUi.matchAll(/\badd\(/g)].length;
 assert.ok(addCalls>=25,'all major conditional action-bar branches are registered for coverage');
 console.log('Action-bar accessibility and callback-safety checks passed across '+addCalls+' registrations.');
