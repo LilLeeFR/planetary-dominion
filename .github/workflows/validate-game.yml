@@ -47,5 +47,7 @@ jobs:
         run: node scripts/test-continuous-exploration-entry.js
       - name: Validate standalone HTML copy and download delivery
         run: node scripts/test-html-delivery.js
+      - name: Validate spherical rivers, lakes, and water terrain
+        run: node scripts/test-spherical-hydrology.js
       - name: Validate backend JavaScript
         run: node --check server.js

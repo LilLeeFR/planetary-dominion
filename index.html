@@ -1582,11 +1582,12 @@ function fpHeight(x,z,p){
  if(p.type==="ocean")h+=Math.sin(sx*.028+seed)*1.05+Math.cos(sz*.035)*.95;
  if(p.type==="forest")h+=Math.sin(sx*.035+sz*.018)*.65;
  if(p.type==="grass"||p.type==="agri")h+=Math.sin(sx*.026)*.42+Math.cos(sz*.024)*.36;
+ const hydrology=fpHydrologyAt(x,z,p);if(hydrology)h=fpHydrologyChannelHeight(h,hydrology.distance,hydrology.width,hydrology.kind);
  return h;
 }
 function fpTerrainColor(p,h,x,z){
  const c=new T.Color(PT[p.type].a),alt=new T.Color(PT[p.type].b),water=new T.Color(PT[p.type].wc||0x245a83);
- const wet=p.type==="ocean"?h<-.25:(p.type==="grass"||p.type==="forest"||p.type==="agri")&&h<-.95;
+ const wet=p.type==="ocean"?h<-.25:["grass","forest","agri","frozen"].includes(p.type)&&h<-.95;
  if(wet)return water;
  const elevation=Math.max(0,Math.min(1,(h+1.8)/10));
  c.lerp(alt,elevation*.82);
@@ -2678,6 +2679,48 @@ function fpGlobeDirection(x,z,p){
  return u.clone().multiplyScalar(Math.cos(c.lat)*Math.cos(c.lon))
   .add(e.clone().multiplyScalar(Math.cos(c.lat)*Math.sin(c.lon)))
   .add(n.clone().multiplyScalar(-Math.sin(c.lat))).normalize();
+}
+function fpHydrologyProfile(p){
+ if(!p._pdHydrology){
+  const q=rng((p.seed^0x71D0A9)>>>0);
+  const unit=()=>{const y=q()*2-1,a=q()*Math.PI*2,r=Math.sqrt(Math.max(0,1-y*y));return new T.Vector3(r*Math.cos(a),y,r*Math.sin(a))};
+  const rivers=[];
+  for(let i=0;i<2;i++){
+   const normal=unit();let start=unit();start.addScaledVector(normal,-start.dot(normal));
+   if(start.lengthSq()<.01)start=unit().cross(normal);
+   start.normalize();
+   const tangent=new T.Vector3().crossVectors(normal,start).normalize();
+   rivers.push({normal,start,tangent,width:7+q()*5,halfLength:.85+q()*.55});
+  }
+  const lakes=[];
+  for(let i=0;i<2;i++)lakes.push({center:unit(),radius:24+q()*24});
+  p._pdHydrology={rivers,lakes,seed:p.seed};
+ }
+ return p._pdHydrology;
+}
+function fpHydrologyChannelHeight(baseHeight,distance,width,kind="river"){
+ const span=Math.max(.001,Number(width)||1),ratio=Math.max(0,Math.min(1,(Number(distance)||0)/span));
+ if(ratio>=1)return baseHeight;
+ if(kind==="dry-river")return Math.min(baseHeight,-.3+ratio*.5);
+ if(kind==="lake")return Math.min(baseHeight,-1.72+ratio*.48);
+ return Math.min(baseHeight,-1.48+ratio*.43);
+}
+function fpHydrologyAt(x,z,p){
+ if(!p||!["grass","forest","agri","frozen","desert"].includes(p.type)||!FP?.basis)return null;
+ const profile=fpHydrologyProfile(p),c=fpGlobeCoordinates(x,z,p),cl=Math.cos(c.lat),sl=Math.sin(c.lat),co=Math.cos(c.lon),si=Math.sin(c.lon);
+ const u=FP.basis.up,e=FP.basis.east,n=FP.basis.north;
+ const dx=u.x*cl*co+e.x*cl*si-n.x*sl,dy=u.y*cl*co+e.y*cl*si-n.y*sl,dz=u.z*cl*co+e.z*cl*si-n.z*sl;
+ const dot=v=>dx*v.x+dy*v.y+dz*v.z,R=fpGlobeRadius(p);
+ for(const river of profile.rivers){
+  const cross=Math.abs(Math.asin(Math.max(-1,Math.min(1,dot(river.normal)))))*R;
+  const along=Math.atan2(dot(river.tangent),dot(river.start));
+  if(Math.abs(along)<river.halfLength&&cross<river.width)return{kind:p.type==="desert"?"dry-river":"river",distance:cross,width:river.width};
+ }
+ for(const lake of profile.lakes){
+  const distance=Math.acos(Math.max(-1,Math.min(1,dot(lake.center))))*R;
+  if(distance<lake.radius)return{kind:p.type==="desert"?"dry-river":"lake",distance,width:lake.radius};
+ }
+ return null;
 }
 function fpGlobePoint(x,z,height=0,p=curP){
  const c=fpGlobeCoordinates(x,z,p),u=FP.basis.up,e=FP.basis.east,n=FP.basis.north;
