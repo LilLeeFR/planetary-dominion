@@ -667,7 +667,8 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 At the time this handoff was finalized, the latest release is Stage 67:
 - Main merge commit: d839c0d532291f595ee6fc55dd16a19e93b2b7d5
 - GitHub Actions PR run #386 (47134923838): success; game validation and PostgreSQL 16 integration jobs passed.
-- Render deployment dep-dc8oc6m7bikc73b7vl9g: build in progress at the time of this documentation update; verify Live status before claiming deployment completion.
+- Render deployment dep-dc8oc6m7bikc73b7vl9g: Live for the Stage 67 code release.
+- Latest documentation deployment dep-dc8ocgib05ps73citoq0: Live.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
