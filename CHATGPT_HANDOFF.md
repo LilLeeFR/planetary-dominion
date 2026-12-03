@@ -556,6 +556,17 @@ Merged into `main`, full CI-validated, and confirmed Live on Render.
 - Offline friends are shown as offline and disabled in the party game-invite selector.
 - Added `scripts/test-party-presence.js` for online/offline derivation, broadcast payload, first-connect/last-disconnect behavior, and offline invite filtering.
 
+### Stage 63 — Deterministic Party Host Recovery
+
+Implemented on a feature branch; this stage is not complete until CI passes, merge is complete, and Render is confirmed Live.
+
+- If the original game host remains online, clients continue requesting a replacement peer connection from that host.
+- If the original host is offline, all connected party clients select the same successor deterministically from the server-ordered list of online party members.
+- The elected client promotes its already-synchronized local world snapshot to host authority while preserving the shared session, player identity, and latest snapshot revision.
+- Other guests request new WebRTC offers from the elected successor and reconnect through the existing signaling flow.
+- This is best-effort client-side migration based on the latest replicated snapshot; it cannot recover unsynchronized changes after abrupt host loss, guarantee recovery if no party member remains online, or coordinate multiple simultaneous tabs under the same account. Those conditions remain explicit limitations.
+- Added `scripts/test-party-host-migration.js` for live-host preference, deterministic election, snapshot-preserving promotion, and follower reconnection.
+
 ## Remaining stage roadmap
 
 - **Stages 37–62 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.

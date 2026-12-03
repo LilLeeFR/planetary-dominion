@@ -1067,7 +1067,7 @@ function mpRefreshPanel(){mpPanel()}
 function mpEnsureRtc(){if(!window.RTCPeerConnection||!window.RTCSessionDescription)return say("This browser does not support WebRTC multiplayer");if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.protocol!=="file:")say("WebRTC may require a secure HTTPS page")}
 function mpWaitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==="complete")return resolve();let done=false;const finish=()=>{if(done)return;done=true;pc.removeEventListener("icegatheringstatechange",check);resolve()};const check=()=>{if(pc.iceGatheringState==="complete")finish()};pc.addEventListener("icegatheringstatechange",check);setTimeout(finish,9000)})}
 function mpNewPc(){const ice=Array.isArray(window.PD_ICE_SERVERS)&&window.PD_ICE_SERVERS.length?window.PD_ICE_SERVERS:[{urls:"stun:stun.l.google.com:19302"}];return new RTCPeerConnection({iceServers:ice})}
-function mpSetupChannel(ch,id,isHost){MP.peers.set(id,ch);ch.onopen=()=>{if(isHost){mpSend(ch,{type:"WELCOME",hostId:MP.playerId,session:MP.session,revision:MP.revision});mpSend(ch,mpSnapshot())}else{MP.connected=true;MP.reconnectAttempts=0;MP.reconnectPending=false;if(MP.reconnectTimer){clearTimeout(MP.reconnectTimer);MP.reconnectTimer=null}mpSend(ch,{type:"HELLO",id:MP.playerId,name:MP.name,session:MP.session});say("Connected to multiplayer host");mpPanel()}};ch.onmessage=e=>{try{mpReceive(id,JSON.parse(e.data))}catch(err){console.warn("Multiplayer packet rejected",err)}};ch.onclose=()=>{const active=MP.peers.get(id)===ch;if(active)MP.peers.delete(id);if(isHost){if(!active)return;MP.players=MP.players.filter(x=>x.id!==(ch._pdPlayerId||id));mpBroadcast({type:"PLAYERS",players:MP.players});say("A guest disconnected")}else{if(!active)return;MP.connected=false;MP.role="disconnected";MP.closedReason="Host connection lost";say(MP.closedReason);mpSchedulePartyReconnect()}if(pan.style.display==="block")mpPanel()};ch.onerror=()=>say("A multiplayer connection reported an error")}
+function mpSetupChannel(ch,id,isHost){MP.peers.set(id,ch);ch.onopen=()=>{if(isHost){mpSend(ch,{type:"WELCOME",hostId:MP.playerId,session:MP.session,revision:MP.revision});mpSend(ch,mpSnapshot())}else{MP.connected=true;MP.reconnectAttempts=0;MP.reconnectPending=false;if(MP.reconnectTimer){clearTimeout(MP.reconnectTimer);MP.reconnectTimer=null}mpSend(ch,{type:"HELLO",id:MP.playerId,name:MP.name,session:MP.session});say("Connected to multiplayer host");mpPanel()}};ch.onmessage=e=>{try{mpReceive(id,JSON.parse(e.data))}catch(err){console.warn("Multiplayer packet rejected",err)}};ch.onclose=()=>{const active=MP.peers.get(id)===ch;if(active)MP.peers.delete(id);if(isHost){if(!active)return;MP.players=MP.players.filter(x=>x.id!==(ch._pdPlayerId||id));mpBroadcast({type:"PLAYERS",players:MP.players});say("A guest disconnected")}else{if(!active||MP.role==="host")return;MP.connected=false;MP.role="disconnected";MP.closedReason="Host connection lost";say(MP.closedReason);mpSchedulePartyReconnect()}if(pan.style.display==="block")mpPanel()};ch.onerror=()=>say("A multiplayer connection reported an error")}
 function mpSend(ch,obj){if(ch&&ch.readyState==="open")try{ch.send(JSON.stringify(obj))}catch(e){console.warn("Multiplayer send failed",e)}}
 function mpBroadcast(obj,except){for(const [id,ch] of MP.peers)if(id!==except)mpSend(ch,obj)}
 function mpAddPlayer(id,name){let p=MP.players.find(x=>x.id===id);if(!p){p={id,name:name||"Guest",joined:Date.now()};MP.players.push(p)}else if(name)p.name=name;MP.players=MP.players.slice(0,8);mpBroadcast({type:"PLAYERS",players:MP.players});}
@@ -1124,6 +1124,33 @@ async function mpAcceptAnswer(){if(MP.role!=="host"||!MP.pendingHost)return say(
 async function mpJoinLobby(){mpEnsureRtc();if(!window.RTCPeerConnection)return;try{const offer=JSON.parse(document.getElementById("mpOfferIn").value);if(offer.type!=="PD_OFFER"||!offer.sdp)throw Error("Invalid host invitation");MP.role="client";MP.revision=0;MP.name=(document.getElementById("mpName")?.value||ONLINE.user?.username||"Player").trim().slice(0,24)||"Player";MP.playerId="player-"+Math.random().toString(36).slice(2,10);MP.session=offer.session;MP.hostId=offer.hostId;MP.players=[{id:offer.hostId,name:"Host",host:true}];const pc=mpNewPc();MP.connectionPc=pc;pc.ondatachannel=e=>mpSetupChannel(e.channel,"host",false);pc.onconnectionstatechange=()=>{if(["failed","closed"].includes(pc.connectionState)){MP.connected=false;MP.closedReason="Connection failed or closed";if(pan.style.display==="block")mpPanel()}};await pc.setRemoteDescription(new RTCSessionDescription(offer.sdp));const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await mpWaitIce(pc);document.getElementById("mpAnswerOut").value=JSON.stringify({type:"PD_ANSWER",session:MP.session,guestId:MP.playerId,name:MP.name,sdp:pc.localDescription});say("Answer ready. Send it to the host");mpPanel();const out=document.getElementById("mpAnswerOut");if(out)out.value=JSON.stringify({type:"PD_ANSWER",session:MP.session,guestId:MP.playerId,name:MP.name,sdp:pc.localDescription})}catch(e){say("Could not join lobby: "+e.message)}}
 const MP_PARTY_PCS=new Map();
 function partySignal(to,signal){if(!ONLINE.ws||ONLINE.ws.readyState!==1||!ONLINE.party)throw Error('Party presence is not connected. Reopen Friends Party and retry.');ONLINE.ws.send(JSON.stringify({type:'signal',code:ONLINE.party.code,to,signal}))}
+function mpPartyReconnectTarget(){
+ if(!ONLINE.party||!Array.isArray(ONLINE.party.members)||!MP.hostName)return MP.hostName||"";
+ const original=String(MP.hostName).toLowerCase();
+ const originalMember=ONLINE.party.members.find(member=>String(member.username||"").toLowerCase()===original);
+ if(originalMember&&originalMember.online!==false)return originalMember.username;
+ const successor=ONLINE.party.members.find(member=>member.online!==false&&String(member.username||"").toLowerCase()!==original);
+ return successor?successor.username:MP.hostName;
+}
+function mpPromotePartyHost(){
+ if(MP.role!=="disconnected"||!world||!S||!ONLINE.party)return false;
+ if(MP.reconnectTimer){clearTimeout(MP.reconnectTimer);MP.reconnectTimer=null}
+ MP.role="host";
+ MP.hostName=ONLINE.user?.username||MP.name||"Player";
+ MP.hostId=MP.playerId;
+ MP.connected=true;
+ MP.closedReason="";
+ MP.reconnectPending=false;
+ MP.reconnectAttempts=0;
+ MP.revision=Math.max(1,Number(MP.revision)||0);
+ MP.players=[{id:MP.playerId,name:MP.name||MP.hostName,host:true,joined:Date.now()}];
+ MP.lastHash=mpStateHash();
+ MP.lastProposalHash="";
+ MP.lastSync=0;
+ say("The previous host is offline. You are now hosting the recovered party session.");
+ if(pan.style.display==="block")mpPanel();
+ return true;
+}
 function mpSchedulePartyReconnect(){
  if(MP.role!=="disconnected"||!ONLINE.party||!MP.hostName||MP.reconnectPending||MP.reconnectTimer||MP.reconnectAttempts>=5)return;
  const delay=Math.min(16000,1000*Math.pow(2,MP.reconnectAttempts));
@@ -1131,10 +1158,14 @@ function mpSchedulePartyReconnect(){
  MP.reconnectTimer=setTimeout(()=>{
   MP.reconnectTimer=null;
   if(MP.role!=="disconnected"||!ONLINE.party)return;
+  const target=mpPartyReconnectTarget();
+  if(target&&String(target).toLowerCase()===String(ONLINE.user?.username||"").toLowerCase()&&String(target).toLowerCase()!==String(MP.hostName||"").toLowerCase()){
+   if(mpPromotePartyHost())return;
+  }
   try{
-   partySignal(MP.hostName,{kind:"reconnect-request",session:MP.session,playerId:MP.playerId});
+   partySignal(target||MP.hostName,{kind:"reconnect-request",session:MP.session,playerId:MP.playerId});
    MP.reconnectPending=true;
-   say("Requesting a fresh multiplayer connection…");
+   say("Requesting a fresh multiplayer connection from "+(target||MP.hostName)+"…");
    MP.reconnectTimer=setTimeout(()=>{MP.reconnectTimer=null;MP.reconnectPending=false;mpSchedulePartyReconnect()},5000);
   }catch(error){
    MP.reconnectPending=false;
