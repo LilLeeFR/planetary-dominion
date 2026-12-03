@@ -803,3 +803,19 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 - Existing Render service baseline was confirmed Live at `dep-dc8qhaqths7c73e6lsfg` before this documentation update.
 
 **Limitations:** These automated tests do not replace human visual review of waystone/POI art, full-circumference play on real hardware, physical iPad Safari performance testing, or physical Xbox controller testing. No new runtime behavior was introduced in this batch because the audited implementation already met the recorded automated acceptance scope.
+
+
+## Development batch 3 — master-prompt stages 7–9 audit
+
+**Audit result:** The three requirements were already implemented on the verified main baseline; no duplicate gameplay rewrite or save migration was necessary.
+
+- **Stage 7 — Planetary animal scanner:** The scanner targets active, living animal entities only. It excludes dead or unloaded creatures and non-animal objects. Species identification and individual scan records connect to the biological research and mission systems. The biological research regression suite verifies animal-only targeting and exact-individual scan gating.
+- **Stage 8 — Wildlife and ecosystems:** Existing multi-biome fauna catalog and ecosystem systems include species-specific procedural models, role-based anatomy and animation, spherical-world alignment, hunting/predation, feeding, fleeing, resting, social/behavior states, population changes, reproduction, juveniles, and persisted wildlife across streamed terrain chunks. Automated tests cover the species catalog, deterministic anatomy profiles, creature construction, behavior summaries, flight transitions, spherical corpse placement, ecosystem persistence, chunk restore, and reproduction.
+- **Stage 9 — Biological research and gallery:** Existing flow requires scanning the exact living individual before defeat, then physically approaching its valid, unexpired remains to collect a sample. Research records and gallery entries persist, species rewards are one-time, duplicate or mismatched samples are rejected, and gallery progress is global across planets. Gallery entries include appearance, description, planet, biome, diet, size, research/sample state, and behavior descriptions; undiscovered species remain hidden.
+
+**Verification evidence on main HEAD `80e3e70c5fe28d2da542e4bfd6b90d7e9f5c6c32`:**
+- GitHub Actions push run #640 (`47166259913`) completed successfully; both `validate` and `backend-integration` jobs passed.
+- The validation workflow explicitly runs `scripts/test-biological-research.js`, `scripts/test-wildlife-ecosystem.js`, `scripts/test-wildlife-anatomy.js`, and `scripts/test-wildlife-reproduction.js`, along with the master-prompt acceptance and traceability checks.
+- Render service `planetary-dominion` is configured for automatic deployment from `main`. Deployment `dep-dc8qlvkipgvc739ko720` for this HEAD is confirmed `live` at `https://planetary-dominion.onrender.com`.
+
+**Limitations:** Procedural creature models and gallery presentation still require human visual review in a desktop browser and on physical iPad Safari. Automated model-construction tests do not certify final art quality. Physical Xbox controller testing and real-device iPad performance testing remain outstanding. No real-device manual playthrough was claimed in this audit.
