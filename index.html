@@ -571,22 +571,53 @@ function updateWarfareVisuals(dt){
 function mk(b){
  const d=B[b.t],g=new T.Group(),mat=c=>new T.MeshLambertMaterial({color:c});
  const constructing=pendingBuildingAnimations.has(b.id);pendingBuildingAnimations.delete(b.id);
- const base=new T.Mesh(new T.CylinderGeometry(.34,.38,.10,8),mat(0x555b62));base.position.y=.05;g.add(base);
- const body=new T.Mesh(new T.BoxGeometry(.5,d.h,.5),mat(d.col));body.position.y=.10+d.h/2;g.add(body);
- const roof=new T.Mesh(new T.ConeGeometry(.39,.27,4),mat(b.t=="farm"?0x4c7834:0x713a35));roof.position.y=.10+d.h+.13;roof.rotation.y=Math.PI/4;g.add(roof);
+ const base=new T.Mesh(new T.CylinderGeometry(.34,.38,.10,12),mat(0x555b62));base.position.y=.05;g.add(base);
+ const utility=["wind","solar","port"].includes(b.t);
+ if(!utility){
+  const body=new T.Mesh(new T.BoxGeometry(.5,d.h,.5),mat(d.col));body.position.y=.10+d.h/2;g.add(body);
+  const roof=new T.Mesh(new T.ConeGeometry(.39,.27,4),mat(b.t==="farm"?0x4c7834:b.t==="res"?0x3e6077:0x713a35));roof.position.y=.10+d.h+.13;roof.rotation.y=Math.PI/4;g.add(roof);
+ }
  if(b.t=="center"){const tower=new T.Mesh(new T.CylinderGeometry(.09,.13,.75,8),mat(0xe8d5a5));tower.position.y=.53;g.add(tower);const orb=new T.Mesh(new T.SphereGeometry(.14,10,8),mat(0x70cfff));orb.position.y=.95;g.add(orb)}
  if(b.t=="res"){for(let i=0;i<4;i++){const w=new T.Mesh(new T.BoxGeometry(.08,.09,.015),mat(0x9bdcff));w.position.set(i%2?.17:-.17,.28+Math.floor(i/2)*.2,.258);g.add(w)}}
  if(b.t=="clay"){const pit=new T.Mesh(new T.CylinderGeometry(.23,.28,.08,12),mat(0x9b7049));pit.position.y=.13;g.add(pit);const stack=new T.Mesh(new T.CylinderGeometry(.07,.09,.45,8),mat(0x66534a));stack.position.set(.12,.43,-.12);g.add(stack)}
- if(b.t=="smelt"){const chimney=new T.Mesh(new T.CylinderGeometry(.07,.09,.48,8),mat(0x55413c));chimney.position.set(.16,.58,-.12);g.add(chimney)}
+ if(b.t=="smelt"||b.t=="alloy"){
+  const chimney=new T.Mesh(new T.CylinderGeometry(.07,.1,.58,10),mat(0x55413c));chimney.position.set(.16,.58,-.12);g.add(chimney);
+  const stackBand=new T.Mesh(new T.CylinderGeometry(.105,.105,.055,10),mat(0x9a6b58));stackBand.position.set(.16,.72,-.12);g.add(stackBand);
+  if(b.t==="alloy"){const crucible=new T.Mesh(new T.CylinderGeometry(.18,.22,.2,10),mat(0x333b45));crucible.position.set(-.14,.18,.12);g.add(crucible);const rim=new T.Mesh(new T.TorusGeometry(.16,.025,5,16),mat(0xffa45d));rim.rotation.x=Math.PI/2;rim.position.set(-.14,.29,.12);g.add(rim)}
+ }
  if(["clay","copper","iron","oil","nickel","uranium","coal"].includes(b.t)){const rig=new T.Mesh(new T.CylinderGeometry(.035,.055,.82,7),mat(0x353b43));rig.position.set(.12,.63,-.08);g.add(rig);const arm=new T.Mesh(new T.BoxGeometry(.52,.055,.065),mat(0x59636b));arm.position.set(.12,.94,-.08);g.add(arm);const drill=new T.Mesh(new T.CylinderGeometry(.035,.07,.34,8),mat(0x9ba5ad));drill.position.set(.12,.18,-.08);g.add(drill);if(b.t=="oil"){const pump=new T.Mesh(new T.BoxGeometry(.62,.07,.09),mat(0x292b30));pump.position.set(0,.82,.1);pump.rotation.z=-.18;g.add(pump)}}
- if(b.t=="farm"){for(let i=0;i<3;i++){const row=new T.Mesh(new T.BoxGeometry(.12,.035,.42),mat(0x345d28));row.position.set(-.28+i*.28,.16,0);g.add(row)}}
- if(b.t=="wind"){const mast=new T.Mesh(new T.CylinderGeometry(.035,.055,.9,7),mat(0xdde8f0));mast.position.y=.58;g.add(mast);const rotor=new T.Group();rotor.position.y=1.02;for(let i=0;i<3;i++){const blade=new T.Mesh(new T.BoxGeometry(.055,.48,.045),mat(0xffffff));blade.position.y=.25;blade.rotation.z=i*Math.PI*2/3;rotor.add(blade)}g.add(rotor);g.userData.rot=rotor}
- if(b.t=="ware"){const door=new T.Mesh(new T.BoxGeometry(.14,.24,.025),mat(0x303c49));door.position.set(0,.22,.26);g.add(door)}
- if(b.t=="port"){const pad=new T.Mesh(new T.CylinderGeometry(.58,.58,.08,24),mat(0x4b657d));pad.position.y=.06;g.add(pad);const beacon=new T.Mesh(new T.CylinderGeometry(.06,.06,.5,8),mat(0xff6655));beacon.position.y=.42;g.add(beacon)}
+ if(b.t=="farm"){
+  for(let i=0;i<3;i++){const row=new T.Mesh(new T.BoxGeometry(.12,.035,.42),mat(0x345d28));row.position.set(-.28+i*.28,.16,0);g.add(row)}
+  for(let i=0;i<4;i++){const crop=new T.Mesh(new T.ConeGeometry(.055,.16,5),mat(i%2?0x77a94a:0x9acb58));crop.position.set(-.25+(i%2)*.5,.25,((i>>1)-.5)*.24);g.add(crop)}
+  const frame=new T.Mesh(new T.BoxGeometry(.7,.025,.025),mat(0xb7d3dc));frame.position.set(0,.39,0);g.add(frame);
+ }
+ if(b.t=="wind"){
+  const mast=new T.Mesh(new T.CylinderGeometry(.035,.055,.9,9),mat(0xdde8f0));mast.position.y=.58;g.add(mast);
+  const rotor=new T.Group();rotor.position.y=1.02;
+  for(let i=0;i<3;i++){const blade=new T.Mesh(new T.BoxGeometry(.075,.58,.045),mat(0xf4f8ff));blade.position.y=.3;blade.rotation.z=i*Math.PI*2/3;rotor.add(blade)}
+  const hub=new T.Mesh(new T.SphereGeometry(.09,10,8),mat(0x6e8799));rotor.add(hub);g.add(rotor);g.userData.rot=rotor;
+ }
+ if(b.t=="ware"){
+  const door=new T.Mesh(new T.BoxGeometry(.22,.3,.035),mat(0x263747));door.position.set(0,.25,.268);g.add(door);
+  for(let side=-1;side<=1;side+=2){const vent=new T.Mesh(new T.BoxGeometry(.12,.08,.32),mat(0x566675));vent.position.set(side*.19,d.h+.12,0);g.add(vent)}
+  const dock=new T.Mesh(new T.BoxGeometry(.66,.09,.18),mat(0x64788a));dock.position.set(0,.12,.42);g.add(dock);
+ }
+ if(b.t=="solar"){
+  const mast=new T.Mesh(new T.CylinderGeometry(.035,.05,.24,8),mat(0x657987));mast.position.y=.2;g.add(mast);
+  for(let row=0;row<2;row++)for(let col=0;col<3;col++){const panel=new T.Mesh(new T.BoxGeometry(.28,.025,.34),mat(0x214b72));panel.position.set((col-1)*.31,.34+row*.04,(row-.5)*.38);panel.rotation.x=-.22;g.add(panel)}
+ }
+ if(b.t=="port"){
+  const pad=new T.Mesh(new T.CylinderGeometry(.7,.7,.08,32),mat(0x4b657d));pad.position.y=.06;g.add(pad);
+  const ring=new T.Mesh(new T.TorusGeometry(.55,.018,5,32),mat(0x72c9e8));ring.rotation.x=Math.PI/2;ring.position.y=.11;g.add(ring);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,light=new T.Mesh(new T.BoxGeometry(.055,.035,.055),mat(0x8ce8ff));light.position.set(Math.cos(a)*.61,.12,Math.sin(a)*.61);g.add(light)}
+  const beacon=new T.Mesh(new T.CylinderGeometry(.06,.08,.5,8),mat(0xff6655));beacon.position.y=.42;g.add(beacon);
+ }
  if(["university","academy","researchCenter","ministry","technologyFair","secretLab"].includes(b.t)){
-  const tower=new T.Mesh(new T.CylinderGeometry(.12,.18,d.h*.72,10),mat(d.col));tower.position.y=.12+d.h*.42;g.add(tower);
-  const crown=new T.Mesh(new T.TorusGeometry(.28,.035,6,20),mat(b.t==="academy"||b.t==="ministry"||b.t==="secretLab"?0xffc17a:0x9beaff));crown.position.y=.12+d.h*.78;g.add(crown);
+  const tower=new T.Mesh(new T.CylinderGeometry(.12,.18,d.h*.72,12),mat(d.col));tower.position.y=.12+d.h*.42;g.add(tower);
+  const crown=new T.Mesh(new T.TorusGeometry(.28,.035,6,24),mat(b.t==="academy"||b.t==="ministry"||b.t==="secretLab"?0xffc17a:0x9beaff));crown.position.y=.12+d.h*.78;g.add(crown);
+  for(let side=-1;side<=1;side+=2){const wing=new T.Mesh(new T.BoxGeometry(.16,.34,.38),mat(b.t==="ministry"||b.t==="academy"?0x4c5668:0x477a91));wing.position.set(side*.34,.32,0);g.add(wing)}
   if(b.t==="technologyFair"||b.t==="secretLab"){const dish=new T.Mesh(new T.SphereGeometry(.18,12,8),mat(0xe9f6ff));dish.position.set(.28,d.h+.15,0);g.add(dish)}
+  if(b.t==="researchCenter"||b.t==="secretLab"){const mast=new T.Mesh(new T.CylinderGeometry(.018,.028,.42,7),mat(0xb8d7e8));mast.position.set(-.22,d.h+.28,-.16);g.add(mast)}
  }
  g.userData.b=b;b.g=g;
  const targetScale=1+(Number(b.upgradeLevel)||0)*.055;
