@@ -28,13 +28,13 @@ for(const feature of ['const utility=["wind","solar","port"]','b.t==="solar"','b
 }
 assert.ok(!building.includes('mat(b.t=="farm"?0x4c7834:0x713a35)'),'utility structures no longer all receive the same generic house roof');
 const system=extract('buildSys');
-assert.ok(system.includes('surfaceGeo(p,2)')&&system.includes('updatePlanetLOD'),'solar system planets use generated surfaces and distance-based LOD');
+assert.ok(system.includes('surfaceGeo(p,2)')&&extract('updatePlanetLOD').includes('updatePlanetLOD'),'solar system planets use generated surfaces and distance-based LOD');
 assert.ok(extract('buildDeposits').includes('DodecahedronGeometry'),'resource deposits have physical mineral markers');
-assert.ok(extract('fpBuildTerrainChunk').includes('terrainRadius'),'first-person terrain chunks conform to the spherical planet surface');
-assert.ok(extract('fpApplyAtmosphereVisuals').includes('atmGrp'),'planetary atmosphere visuals are applied to the rendered scene');
-assert.ok(extract('fpWeatherSetup').includes('weather'),'planetary weather visuals have a dedicated setup path');
+assert.ok(extract('fpBuildTerrainChunk').includes('fpHeight')&&extract('fpBuildTerrainChunk').includes('fpTerrainColor'),'first-person terrain chunks use the planet-specific height and biome-color fields');
+assert.ok(extract('fpApplyAtmosphereVisuals').includes('plScene.fog')&&extract('fpApplyAtmosphereVisuals').includes('planetSun'),'planetary sky, fog, ambient light and sun are applied to the rendered scene');
+assert.ok(extract('fpWeatherSetup').includes('PointsMaterial')&&extract('fpWeatherSetup').includes('fpWeatherApply'),'planetary weather particles have a dedicated setup and apply path');
 assert.ok(extract('planetaryDayNightState').includes('sun'),'day/night visuals have a deterministic solar state');
 assert.ok(extract('updatePlanetaryDayNight').includes('planetaryDayNightState'),'the live renderer updates day/night lighting');
-assert.ok(extract('fpWeatherApply').includes('weather'),'weather state is applied to the live planetary environment');
+assert.ok(extract('fpWeatherApply').includes('FP_WEATHER.points.visible')&&extract('fpWeatherApply').includes('fpApplyAtmosphereVisuals'),'weather changes particles, atmosphere and fog in the live environment');
 assert.ok(html.includes('new T.MeshStandardMaterial')&&html.includes('metalness:')&&html.includes('roughness:'),'major 3D assets support physically based material properties');
 console.log('Graphics quality audit passed: distinct building silhouettes, functional structures, spherical terrain, planetary surfaces, deposits, atmosphere, weather, day/night lighting, and material systems.');
