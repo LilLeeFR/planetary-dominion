@@ -33,7 +33,8 @@ vm.runInContext([
  faunaDeclaration,
  extractFunction('fpWildlifeVisualProfile'),
  'globalThis.faunaIds=Object.values(FAUNA).flat().map(row=>({id:row[0],role:row[2]}));',
- 'globalThis.profiles=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));'
+ 'globalThis.profiles=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));',
+ 'globalThis.profilesAgain=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));'
 ].join('\n'),context);
 const ids=context.faunaIds,profiles=context.profiles;
 assert.ok(ids.length>=30,'the fauna catalog contains a broad multi-biome species roster');
@@ -45,8 +46,8 @@ for(let i=0;i<profiles.length;i++){
  assert.ok(p.crestCount>=2&&p.crestCount<=5,'dorsal crest count is bounded');
  assert.ok(p.markingCount>=2&&p.markingCount<=5,'individual species markings are bounded');
  assert.ok(['hoof','claw','pad'].includes(p.footStyle),'creature foot anatomy matches its role');
- assert.equal(JSON.stringify(p),JSON.stringify(context.profiles[i]),'species visual profiles are deterministic');
- if(ids[i].role==='flying')assert.ok(p.wingSpan>=1.08,'flying species receive a defined wing span');
+ assert.equal(JSON.stringify(p),JSON.stringify(context.profilesAgain[i]),'species visual profiles are deterministic');
+ if(ids[i].role==='flying'){assert.ok(p.wingSpan>=1.08,'flying species receive a defined wing span');assert.equal(p.gillCount,0,'flying species do not receive inappropriate aquatic gills')}
  if(ids[i].role==='predator')assert.equal(p.footStyle,'claw','predators receive clawed feet');
 }
 assert.ok(profiles.some(p=>p.gillCount===3),'aquatic and shoreline species receive gill/fin anatomy');
