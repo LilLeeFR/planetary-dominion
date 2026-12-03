@@ -1,0 +1,201 @@
+# PLANETARY DOMINION — MASTER PROMPT REQUIREMENT TRACEABILITY
+
+This document expands the high-level acceptance matrix into a numbered checklist matching all 30 sections of the user's master development prompt. It is intentionally conservative: source presence and automated tests do not prove visual quality or real-device behavior.
+
+## Status legend
+
+- [PASS] Implemented and covered by automated regression/integration tests.
+- [CODED] Implemented in the game; human visual, real-device, or broader end-to-end review remains.
+- [LIMIT] Partially implemented or has a known functional/scope limitation.
+- [BLOCKED] Requires an external device, production credential, or real-world test environment unavailable to this development session.
+- [INTENTIONAL] Excluded because the master prompt explicitly says not to add it.
+
+## 1. Preservation and project continuity
+
+- [PASS] Continue the existing LilLeeFR/planetary-dominion repository and its existing HTML/CSS/JavaScript, backend, database, accounts, saves, multiplayer, and game modes.
+- [PASS] Preserve existing account/save schemas and migration compatibility; regression tests cover legacy save loading and backend contracts.
+- [PASS] Keep AI civilizations and AI warfare behind Solo Play Against AI guards; multiplayer and standard modes do not receive AI factions.
+- [CODED] Keep desktop and iPad Safari compatibility in the implementation; physical iPad review remains outstanding.
+
+## 2. Accounts and passwords
+
+- [PASS] Login and Create Account password visibility toggles, including accessible eye/eye-off states.
+- [PASS] Password confirmation, duplicate-username prevention, clear login/registration errors, and no implicit account creation during login.
+- [PASS] Secure password hashing, authentication/session persistence, and backend account integration tests.
+- [BLOCKED] Final production-account login and cloud-save round-trip require production credentials and a real production account.
+
+## 3. Solar-system, planetary, and first-person camera
+
+- [PASS] Solar-system and planet selection, orbital camera, Pioneer route plotting, travel duration, arrival state, and docked-planet entry gating.
+- [CODED] Planetary view stays still unless the user deliberately rotates it; zoom transitions connect system, planet, and surface exploration.
+- [CODED] Smooth continuous zoom-to-first-person entry is implemented without a separate Explore button.
+- [LIMIT] Pioneer travel is route-and-timer based; direct free-flight piloting is not implemented. The requested physical route journey and arrival gating are implemented.
+- [BLOCKED] Human visual review of all camera transitions is still required.
+
+## 4. First-person planetary exploration
+
+- [PASS] Walking, running, jumping, look controls, collision, slopes, gravity, and saved player coordinates have automated coverage.
+- [PASS] A visible suit avatar now exists in the planetary scene with torso, chest armor, collar, backpack, arms, gloves, legs, and boots; it follows position, heading, jump height, and locomotion gait.
+- [CODED] First-time city-center spawn, saved return position, explored-map persistence, and spherical circumference traversal are implemented.
+- [PASS] Physical return interactions are restricted to nearby valid return points; remote UI bypasses are blocked.
+- [CODED] Avatar/terrain visual alignment and animation quality still need human desktop/iPad review.
+
+## 5. Waystones and return points
+
+- [PASS] Waystone generation, distinct glowing structures, discovery persistence, map markers, and discovered-only starting choices.
+- [PASS] Waystones do not reveal undiscovered map regions and are valid physical return points only when discovered and reached.
+
+## 6. Procedural terrain, chunks, and performance
+
+- [PASS] Deterministic spherical surface generation, streamed chunks, pole/circumference traversal, chunk persistence, rivers/lakes, and biome-aware terrain have automated coverage.
+- [CODED] Mountains, valleys, plains, forests, deserts, rocky/snow/ice terrain, water/coastlines, and alien geological formations are generated through the biome/terrain systems.
+- [CODED] Nearby chunk loading, distant cleanup, caching, and level-of-detail/adaptive rendering controls are implemented.
+- [BLOCKED] No physical iPad Safari profiling has been performed; frame-time, memory, and thermal behavior on actual iPad hardware remain unverified.
+- [CODED] Seam quality and terrain art direction still require human visual review.
+
+## 7. Points of interest and searchable containers
+
+- [PASS] Planetary POI categories, deterministic placement/discovery, persistent rewards, and orbital-marker hiding have automated coverage.
+- [CODED] POI structures use distinct procedural silhouettes/materials; visual quality review remains.
+- [PASS] Searchable containers award their contents once and persist the result.
+- [INTENTIONAL] No POI building interiors are included.
+
+## 8. Planetary animal scanner
+
+- [PASS] Scanner targeting is restricted to living animals; plants, minerals, buildings, vehicles, and other objects are not scan targets.
+- [PASS] Species identification, scan progress, completion records, and scanner feedback are connected to the wildlife/research systems.
+
+## 9. Wildlife and ecosystems
+
+- [PASS] Multi-biome species catalog, deterministic species-specific silhouettes/proportions, role anatomy, facial features, fangs/incisors/beaks, armor, horns, claws/hooves, antennae, fins/gills, and wings have automated model-construction coverage.
+- [PASS] Living creatures and remains align to the spherical surface; flight takeoff/landing, jaw, wing, fin, antenna, limb, body, head, and tail animation are implemented.
+- [CODED] Food chains, hunting, fleeing, feeding, resting, social behavior, population change, reproduction, and juvenile persistence are implemented and regression-tested.
+- [CODED] The procedural creatures are not final hand-authored AAA assets; species-specific visual quality needs human review on desktop and iPad.
+
+## 10. Biological research and animal gallery
+
+- [PASS] Scan, kill, physical corpse approach, sample collection, one-time species research reward, saved research entries, and gallery persistence are covered by tests.
+- [CODED] The gallery includes a creature silhouette image, description, planet, biome, diet, size, research status, discovery/sample information, and explicit behavior descriptions.
+- [PASS] Gallery entries use hidden/unknown counts for undiscovered lifeforms rather than revealing their identities.
+
+## 11. Animal research missions
+
+- [PASS] Missions focus on species discovery, scanning, physical sample collection, research completion, rare species, and planet gallery completion.
+- [INTENTIONAL] No rescue, missing-crew, abandoned-colony rescue, or unrelated mission categories are added.
+
+## 12. Planetary vehicles
+
+- [PASS] Rover, buggy, armored vehicle, and hovercraft classes have research gating, physical deployment/entry/exit, physics, handling, storage, and persistence coverage.
+- [CODED] Vehicle models, suspension/hover behavior, steering, damage, lights, sounds, and transitions are implemented; visual quality and real-device handling still need review.
+- [BLOCKED] Actual Xbox/keyboard/touch driving on physical hardware remains unverified.
+
+## 13. Planetary exploration map
+
+- [PASS] Top-right mini-map, player position/orientation, explored fog, discovered landmarks/waystones/POIs, fullscreen expansion/close, and saved exploration data have regression coverage.
+- [PASS] The dotted exit route is restricted to known/visible valid destinations and updates with player movement.
+
+## 14. Equipment and weapon menu
+
+- [PASS] Equipment menu, exactly two personal weapon slots, research-locked items, costs, unlock deductions, and save persistence are implemented and tested.
+- [PASS] Solo Play Against AI pauses its simulation for equipment selection.
+- [PASS] Multiplayer/shared simulation is not paused by one player's equipment menu.
+
+## 15. Exploration upgrades
+
+- [PASS] Movement, scanning, suit, vehicle, and resource-collection upgrade categories have research costs/levels and gameplay effects.
+- [PASS] Upgrade unlocks and levels persist in saved player progression.
+
+## 16. Personal energy weapons
+
+- [PASS] Separate personal armory, primary/automatic and sidearm/pistol slots, research gates, heat/cooling, and infinite-ammunition behavior.
+- [PASS] Visible projectiles travel through the scene, collide with targets, and apply damage; invisible hitscan is not the primary firing path.
+- [CODED] Distinct weapon models, recoil, charging, cooling, impacts, and sound effects are implemented; weapon art/animation needs human visual review.
+
+## 17. Exploration progression
+
+- [PASS] Species discovery, completed research, points, waystones, landmarks, explored-map data, and progression saves are connected.
+- [INTENTIONAL] No underground cave exploration or unrelated rescue mission categories.
+
+## 18. Research tree
+
+- [PASS] Branching technology categories, prerequisites, costs, unlocks, levels, and gameplay effects are integrated across ships, weapons, buildings, defenses, colonization, vehicles, exploration, and biology.
+- [CODED] Balance and long-run progression pacing still require extended playtesting.
+
+## 19. Planetary buildings and mining
+
+- [PASS] Mines are placed only on valid resource deposits; deposits/resources, mine production, upgrades, building upgrades/repair, and save persistence are implemented.
+- [CODED] Newly placed buildings now assemble visibly using a holographic scaffold, support pylons, moving construction drone, and scale-up animation. The effect pauses with the simulation and clears safely when switching worlds.
+- [LIMIT] The construction sequence is visual; building functionality and production are available immediately rather than waiting on a new resource-consuming construction timer.
+- [CODED] Production balance and visual placement still need extended playtesting.
+
+## 20. AI civilizations and empires
+
+- [PASS] AI factions, personalities, identity, economy, research, colonization, buildings/mines, fleets, expansion, diplomacy, trade, alliances, rivalries, and war decisions are implemented and tested.
+- [PASS] AI factions are restricted to Solo Play Against AI.
+
+## 21. Space and planetary warfare
+
+- [PASS] Fleet classes/composition, strategic battle resolution, ship losses, retreat, blockade, invasion, defense ratings, orbital-station levels, capture, and AI-versus-AI conflict are implemented in Solo Play Against AI.
+- [LIMIT] Space battles and orbital/planetary defenses are strategy-system simulations and ratings; fully detailed real-time 3D battle scenes and hand-authored station/turret models are not claimed as complete.
+- [PASS] AI warfare is not enabled in multiplayer or standard modes.
+
+## 22. Planetary environments
+
+- [PASS] Planet-specific biomes, day/night, gravity, atmosphere, weather/storm effects, and environmental consequences have automated coverage.
+- [CODED] Lighting, weather, and biome visuals still need human review on desktop and iPad.
+
+## 23. Universal controls
+
+- [PASS] Keyboard/mouse, touch, and Gamepad API mappings are implemented across exploration, menus, building, research, vehicles, map, and solar-system interactions.
+- [BLOCKED] Actual Xbox controller testing on a physical console/controller is not available in this environment.
+- [BLOCKED] Actual iPad Safari touch testing is not available in this environment.
+
+## 24. Dedicated controls menu
+
+- [PASS] Touchscreen, Xbox controller, and computer control pages are implemented and reflect the game's current action mappings.
+- [CODED] Physical controller navigation through every menu still needs hardware verification.
+
+## 25. Saves and multiplayer reliability
+
+- [PASS] Account, login, save validation/recovery, autosave, legacy migration, cloud-save contracts, parties, friends, presence, reconnect, retry, and coordinated host-claim logic have automated backend/PostgreSQL coverage.
+- [LIMIT] Multiplayer host recovery remains best-effort; unsynchronized host state can be lost, and no successor can be elected if all eligible members are offline. It is not a server-authoritative simulation.
+- [BLOCKED] A real two-device host-disconnect/reconnect test and production PostgreSQL/cloud-save round-trip have not been performed.
+
+## 26. Performance and optimization
+
+- [CODED] Chunk streaming, LOD, adaptive pixel ratio, culling, update budgets, cleanup/disposal, and reduced background simulation are implemented.
+- [CODED] Automated browser and integration tests pass on the CI environment.
+- [BLOCKED] Actual iPad Safari memory, frame-time, thermal, and long-session profiling remain unverified.
+
+## 27. Final bug audit and acceptance testing
+
+- [PASS] GitHub Actions runs full game validation, browser smoke tests (desktop and touch-emulated), backend/PostgreSQL integration, and system-specific regression suites.
+- [CODED] The Playwright suite now enters first-person and verifies the real Three.js player avatar; visual art-direction review and a full human playthrough remain.
+- [BLOCKED] Full manual desktop playthrough, physical iPad test, physical Xbox test, real multiplayer devices, and production-account tests remain outstanding.
+
+## 28. Final delivery
+
+- [PASS] Complete current index.html, startup-screen copy/download, standalone index.html.html synchronized byte-for-byte, and a regression test enforcing parity.
+- [PASS] Full source repository, backend, GitHub main-branch ZIP, Render deployment, handoff, and acceptance matrix are maintained.
+- [CODED] Final release report and this traceability document are kept current as stages merge.
+
+## 29. Final completion rule
+
+- [PASS] Every numbered section in the master prompt is represented here with an explicit status.
+- [PASS] Known limitations and external blockers are stated instead of being reported as completed.
+- [CODED] Final sign-off remains conditional on the blocked real-device/production tests and human visual review.
+
+## 30. Command restriction
+
+- [PASS] No game implementation began before the exact START CODING command was given.
+- [PASS] Subsequent development has been performed against the existing repository and preserved project history.
+
+## Current external sign-off blockers
+
+1. Physical iPad Safari testing and performance profiling.
+2. Physical Xbox controller testing across gameplay and menus.
+3. Full manual desktop playthrough and visual review of planet, animal, vehicle, weapon, and building art.
+4. Real two-device multiplayer disconnect/reconnect and host-recovery test.
+5. Production PostgreSQL, production account, and cloud-save round-trip verification.
+
+These blockers do not mean the corresponding code is absent; they mean the required real hardware/production validation has not been performed.
