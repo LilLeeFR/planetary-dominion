@@ -48,6 +48,8 @@ const start=extractFunction('startWarBattle');
 assert.ok(start.includes('startedAt')&&start.includes('attackFleet')&&start.includes('defenseFleet'),'battle records timestamp and both fleet snapshots');
 const resolve=extractFunction('resolveWarBattle');
 assert.ok(resolve.includes('attackLosses')&&resolve.includes('defenseLosses')&&resolve.includes('b.winner'),'strategic outcome records actual fleet losses and winner');
+const retreat=source.slice(source.indexOf('window.retreatFleet='),source.indexOf('window.buildPlayerFleet='));
+assert.ok(retreat.includes('b.attackLosses')&&retreat.includes('b.defenseLosses'),'player retreat records casualties for the tactical replay');
 const tick=extractFunction('tickWarfare');
 assert.ok(tick.includes('600000')&&tick.includes('slice(-12)'),'recent resolved battles remain replayable with a bounded history');
 const panel=source.slice(source.indexOf('function factionPanel('),source.indexOf('window.improveRelations'));
@@ -57,6 +59,8 @@ assert.ok(viewer.includes('soloAIEnabled()'),'tactical viewer is Solo Play Again
 assert.ok(viewer.includes('warBattleBuildFleet')&&source.includes('function warBattleShipModel('),'viewer constructs both fleets from the dedicated ship-class models');
 assert.ok(viewer.includes('projectiles')&&viewer.includes('warBattleOverlay'),'viewer includes visible projectiles and accessible overlay controls');
 assert.ok(source.includes('window.closeWarBattleView'),'tactical replay has a close/cleanup action');
+assert.ok(source.includes('event.key==="Escape"'),'keyboard Escape closes the tactical replay');
+assert.ok(source.includes('camera.updateProjectionMatrix()'),'tactical camera follows viewport aspect changes');
 assert.ok(source.includes('ren.render(warBattleView.scene,warBattleView.camera)'),'main renderer displays the tactical scene');
 assert.ok(source.includes('tickWarfare(step)'),'world warfare simulation continues to tick independently of the tactical viewer');
 assert.ok(source.includes('battleRows.map'),'recent and active battles are available for replay');
