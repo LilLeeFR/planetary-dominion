@@ -1149,7 +1149,7 @@ function mpRequestPartyReconnect(){
  mpSchedulePartyReconnect();
 }
 async function mpInvitePartyMember(username){if(MP.role!=='host'||!ONLINE.party)return say('Create a party and host a multiplayer game first');if(!username)return say('Choose a friend to invite');try{if(mpConnectedCount()>=7)return say('The lobby is full');const target=String(username).toLowerCase(),pc=mpNewPc(),id='party-'+Math.random().toString(36).slice(2,10),ch=pc.createDataChannel('planetary-dominion',{ordered:true});mpSetupChannel(ch,id,true);MP_PARTY_PCS.set(target,{pc,id});pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))MP_PARTY_PCS.delete(target)};const offer=await pc.createOffer();await pc.setLocalDescription(offer);await mpWaitIce(pc);partySignal(target,{kind:'offer',sdp:pc.localDescription,guestId:id,session:MP.session});say('Game invitation sent to '+username)}catch(e){say('Could not invite friend: '+e.message)}}
-async async function mpHandlePartySignal(msg){
+async function mpHandlePartySignal(msg){
  if(!msg||!msg.signal||!msg.code)return;
  const sig=msg.signal,from=String(msg.fromKey||msg.from||'').toLowerCase();
  if(sig.kind==='reconnect-request'&&MP.role==='host'){
