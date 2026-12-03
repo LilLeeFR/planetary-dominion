@@ -40,7 +40,7 @@ const T={
  SphereGeometry:FakeGeometry,BoxGeometry:FakeGeometry
 };
 const FP={avatar:null,avatarRig:null,active:true,vehicle:null,x:0,y:1.72,z:5,yaw:0,vx:0,vz:0,run:false,grounded:true,clock:0};
-const fpGrp={children:[],add(mesh){this.children.push(mesh);mesh.parent=this}};
+const fpGrp={children:[],add(mesh){this.children.push(mesh);mesh.parent=this},remove(mesh){const i=this.children.indexOf(mesh);if(i>=0)this.children.splice(i,1);mesh.parent=null}};
 const create=new Function('T','FP','fpGrp',extractFunction('fpCreatePlayerAvatar')+';return fpCreatePlayerAvatar;')(T,FP,fpGrp);
 const update=new Function('FP',extractFunction('fpUpdatePlayerAvatar')+';return fpUpdatePlayerAvatar;')(FP);
 const avatar=create();
@@ -69,4 +69,9 @@ assert.ok(source.includes('FP.clock+=dt;fpUpdatePlayerAvatar(dt);'),'the main ex
 assert.ok(source.includes('if(FP.avatar)FP.avatar.visible=false;'),'vehicle entry hides the on-foot avatar');
 assert.ok(source.includes('if(FP.avatar)FP.avatar.visible=true;'),'vehicle exit restores the on-foot avatar');
 assert.ok(source.includes('FP.active=false;if(FP.avatar)FP.avatar.visible=false;'),'leaving exploration hides the avatar');
+const previousAvatar=FP.avatar;
+const replacement=create();
+assert.notEqual(replacement,previousAvatar,'re-entering exploration creates a fresh avatar rig');
+assert.equal(fpGrp.children.filter(child=>child===previousAvatar).length,0,'re-entering exploration removes the previous rig from the scene');
+assert.equal(fpGrp.children.filter(child=>child===replacement).length,1,'only one active avatar rig remains in the scene');
 console.log('Stage 70 player-avatar tests passed: full suit model construction, scene integration, position/heading synchronization, walk/run/jump animation, and vehicle/exit visibility.');
