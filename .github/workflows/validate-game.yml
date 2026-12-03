@@ -39,5 +39,7 @@ jobs:
         run: node scripts/test-ai-civilizations.js
       - name: Validate backend and cross-system integration contracts
         run: node scripts/test-backend-contracts.js
+      - name: Validate planetary day/night cycle and lighting
+        run: node scripts/test-day-night.js
       - name: Validate backend JavaScript
         run: node --check server.js
