@@ -1,0 +1,90 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const {chromium}=require('playwright');
+const PORT=Number(process.env.PORT||3211);
+const BASE='http://127.0.0.1:'+PORT;
+let server,output='',browser;
+function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function waitForServer(){
+ const deadline=Date.now()+25000;
+ while(Date.now()<deadline){
+  if(server.exitCode!==null)throw new Error('Game server exited: '+output);
+  try{const r=await fetch(BASE+'/health');if(r.ok)return}catch(_){}
+  await sleep(250);
+ }
+ throw new Error('Game server health check timed out: '+output);
+}
+async function stopServer(){
+ if(!server||server.exitCode!==null)return;
+ await new Promise(resolve=>{
+  const timer=setTimeout(()=>{server.kill('SIGKILL');resolve()},5000);
+  server.once('exit',()=>{clearTimeout(timer);resolve()});
+  server.kill('SIGTERM');
+ });
+}
+(async()=>{
+ server=spawn(process.execPath,['server.js'],{cwd:process.cwd(),env:{...process.env,PORT:String(PORT),NODE_ENV:'test'},stdio:['ignore','pipe','pipe']});
+ server.stdout.on('data',c=>output+=c.toString());
+ server.stderr.on('data',c=>output+=c.toString());
+ try{
+  await waitForServer();
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
+  const errors=[];
+  const page=await browser.newPage({viewport:{width:1365,height:900}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(BASE,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.THREE&&document.querySelector('#authUser'),null,{timeout:20000});
+  assert.equal(await page.locator('#authPass').getAttribute('type'),'password','login password is hidden initially');
+  await page.locator('#authPass').fill('browser-test-password');
+  await page.getByRole('button',{name:'Show password'}).click();
+  assert.equal(await page.locator('#authPass').getAttribute('type'),'text','password reveal control works');
+  await page.getByRole('button',{name:/New here/}).click();
+  await page.locator('#authPassConfirm').waitFor({state:'visible'});
+  await page.getByRole('button',{name:'Hide password'}).click();
+  assert.equal(await page.locator('#authPass').getAttribute('type'),'password','password hide control works');
+  assert.equal(await page.locator('#authPassConfirm').getAttribute('type'),'password','confirmation visibility follows password visibility');
+  await page.getByRole('button',{name:/I already have an account/}).click();
+  await page.getByRole('button',{name:'Play Offline · Use Local Saves'}).click();
+  await page.locator('#menu button').filter({hasText:'CONTROLS GUIDE · Touch / Xbox / Computer'}).click();
+  await page.getByText('CONTROLS CENTER').waitFor();
+  assert.equal(await page.locator('#menu').evaluate(el=>getComputedStyle(el).display),'none','controls center closes the main-menu overlay');
+  await page.getByRole('button',{name:'XBOX CONTROLLER'}).click();
+  await page.getByText('CONTROLLER LAYOUT').waitFor();
+  await page.getByRole('button',{name:'COMPUTER'}).click();
+  await page.getByText('MENUS & PIONEER').waitFor();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#authUser');
+  await page.getByRole('button',{name:'Play Offline · Use Local Saves'}).click();
+  await page.locator('#menu button').filter({hasText:'Solo Mode · Play Against AI'}).first().click();
+  await page.waitForFunction(()=>document.querySelectorAll('#labels > div').length>0&&document.querySelectorAll('#bar button').length>0,null,{timeout:30000});
+  const scene=await page.evaluate(()=>{
+   const canvas=document.body.querySelector('canvas');
+   return {canvasWidth:canvas?.width||0,canvasHeight:canvas?.height||0,webgl:!!(canvas&&(canvas.getContext('webgl2')||canvas.getContext('webgl'))),labels:document.querySelectorAll('#labels > div').length,topItems:document.querySelectorAll('#top > span').length,barButtons:document.querySelectorAll('#bar button').length,menuDisplay:getComputedStyle(document.getElementById('menu')).display};
+  });
+  assert.ok(scene.canvasWidth>0&&scene.canvasHeight>0,'3D renderer canvas has a real drawing surface');
+  assert.equal(scene.webgl,true,'WebGL context is available in Chromium');
+  assert.ok(scene.labels>0,'solar-system planet labels are rendered');
+  assert.ok(scene.topItems>0,'game HUD is rendered');
+  assert.ok(scene.barButtons>0,'game action bar is rendered');
+  assert.equal(scene.menuDisplay,'none','starting a game closes the main menu');
+  const touch=await browser.newPage({viewport:{width:1024,height:768},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+  touch.on('pageerror',error=>errors.push(error.message));
+  await touch.goto(BASE,{waitUntil:'domcontentloaded'});
+  await touch.waitForSelector('#authUser');
+  const touchLayout=await touch.evaluate(()=>{
+   const box=document.querySelector('#menu .box'),r=box.getBoundingClientRect();
+   return {touchPoints:navigator.maxTouchPoints,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,left:r.left,right:r.right};
+  });
+  assert.ok(touchLayout.touchPoints>0,'touch-emulated browser exposes touch input');
+  assert.ok(touchLayout.scrollWidth<=touchLayout.width+1,'touch layout has no horizontal page overflow');
+  assert.ok(touchLayout.left>=0&&touchLayout.right<=touchLayout.width+1,'authentication panel fits the touch viewport');
+  await touch.getByRole('button',{name:'Play Offline · Use Local Saves'}).click();
+  assert.ok(await touch.locator('#menu button').count()>5,'touch main menu renders its actions');
+  assert.equal(errors.length,0,'browser pages have no uncaught JavaScript exceptions: '+errors.join(' | '));
+  console.log('Stage 65 browser smoke tests passed: password reveal/confirmation, controls center tabs, WebGL solar-system startup/HUD, and touch-viewport layout. This is headless Chromium emulation, not physical iPad Safari or Xbox hardware testing.');
+ }finally{
+  if(browser)await browser.close();
+  await stopServer();
+ }
+})().catch(error=>{console.error(error);console.error(output);process.exitCode=1});

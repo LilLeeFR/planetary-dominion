@@ -41,7 +41,7 @@
 
 These are **not claimed as completed**:
 
-1. Human visual play-through in a desktop browser, including the new day/night, hydrology, weather, wildlife reproduction, and weapon projectile effects.
+1. Human visual play-through in a desktop browser, including the new day/night, hydrology, weather, wildlife reproduction, and weapon projectile effects. Stage 65 adds automated headless Chromium startup/UI/WebGL checks, but does not replace human visual review.
 2. Physical iPad Safari test: touch input, safe areas, orientation, long sessions, chunk streaming, memory, and frame rate.
 3. Physical Xbox controller test: standard-mapped controller, focus navigation, button prompts, driving, combat, map, and menus.
 4. Live production PostgreSQL test: create/login accounts, existing-account login, cloud save round trip, friends, party join/leave, disconnect/reconnect, and multiplayer session recovery.
