@@ -1751,7 +1751,10 @@ const TUTORIAL_LESSONS=[
  {title:"13 · Explore with a vehicle",task:"Open Vehicles / Garage, inspect the available vehicle research and requirements, then select an unlocked vehicle and review its deployment locations and driving controls.",why:"Vehicles provide faster travel and specialized handling. Weather and terrain can affect traction, and returning on foot requires a valid discovered return point."},
  {title:"14 · Equip exploration gear",task:"Open EQUIPMENT / LOADOUT while on a planet. Review suit upgrades, weapon slots, compatible attachments, purchase costs, and the controls for switching or using equipment.",why:"Equipment and weapons are separate from colony buildings. Research, inventory, and compatibility determine what can be equipped."},
  {title:"15 · Read the planetary map and conditions",task:"Open the local exploration map and full map. Inspect explored terrain, discovered points of interest, waystones, and the current weather and day/night conditions.",why:"Maps reveal only areas you have explored. Weather, wind, terrain, and lighting can change movement, visibility, traction, and scanning."},
- {title:"16 · Review multiplayer and recovery",task:"Open the Multiplayer and Friends panels from the main menu or in-game menu. Review party creation/joining, connection status, account saves, and the three manual save slots.",why:"Multiplayer uses party coordination and peer-hosted sessions. AI civilizations and AI warfare are restricted to Solo Play Against AI; keep a recovery save before major changes."}
+ {title:"16 · Review multiplayer and recovery",task:"Open the Multiplayer and Friends panels from the main menu or in-game menu. Review party creation/joining, connection status, account saves, and the three manual save slots.",why:"Multiplayer uses party coordination and peer-hosted sessions. AI civilizations and AI warfare are restricted to Solo Play Against AI; keep a recovery save before major changes."},
+ {title:"17 · Discover points of interest and Waystones",task:"Explore beyond the landing area. Open the local map and full map, discover a point of interest or Waystone, and review its discovery reward and return-travel use.",why:"Points of interest reward careful exploration. Discovered Waystones and valid return routes provide safe ways to leave remote exploration areas."},
+ {title:"18 · Weather, day/night, and survival",task:"Enter first-person exploration and observe the local sky, weather, lighting, temperature, and survival indicators. Notice how storms, darkness, terrain, and hazards change exploration.",why:"Planetary conditions are active gameplay systems: weather changes visibility and traction, while environmental hazards and survival supplies affect how long you can safely explore."},
+ {title:"19 · Controls and accessibility",task:"Open the Controls Center and review the Touchscreen, Xbox Controller, and Computer pages. Adjust look sensitivity and deadzone settings, then test the controls you use.",why:"Input settings are saved locally. The control guide explains context-specific movement, menus, vehicles, combat, scanning, and safe return actions."}
 ];
 function tutorialMark(key){
  if(!S||!S.tutorial||!S.tutorial.active||!key)return;
@@ -1780,7 +1783,10 @@ function tutorialObjective(step){
   [!!flags.garageViewed,"Open the vehicle Garage and review deployment requirements"],
   [!!flags.equipmentViewed,"Open the exploration equipment/loadout panel"],
   [!!flags.mapViewed,"Open the full planetary exploration map"],
-  [!!flags.multiplayerViewed&&!!flags.savesViewed,"Review Multiplayer and open the save-slot screen"]
+  [!!flags.multiplayerViewed&&!!flags.savesViewed,"Review Multiplayer and open the save-slot screen"],
+  [Object.values(S?.exploration||{}).some(x=>x?.discoveredLocations?.length||x?.discoveredWaystones?.length),"Discover a point of interest or Waystone"],
+  [!!flags.weatherViewed,"Enter planetary exploration and observe the weather and survival environment"],
+  [!!flags.controlsViewed,"Open the Controls Center and review device-specific controls"]
  ];
  const item=checks[Math.max(0,Math.min(checks.length-1,step||0))];
  return {done:!!item[0],instruction:item[1]};
@@ -2824,7 +2830,7 @@ function fpWeatherSetup(){
  const count=(navigator.maxTouchPoints||0)>0?150:260,arr=new Float32Array(count*3);for(let i=0;i<count;i++){arr[i*3]=(Math.random()-.5)*62;arr[i*3+1]=Math.random()*30;arr[i*3+2]=(Math.random()-.5)*62}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(arr,3));const m=new T.PointsMaterial({color:0xffffff,size:.14,transparent:true,opacity:.62,depthWrite:false,sizeAttenuation:true});const pts=new T.Points(g,m);pts.frustumCulled=false;FP_WEATHER.group=new T.Group();FP_WEATHER.group.add(pts);FP_WEATHER.points=pts;FP_WEATHER.geometry=g;FP_WEATHER.material=m;FP_WEATHER.count=count;FP_WEATHER.lastType="";fpGrp.add(FP_WEATHER.group);fpWeatherApply(true)
 }
-function fpWeatherApply(force=false){if(!FP.active||!curP||!FP_WEATHER.group)return;const e=curP.env||{},type=e.weather?.type||"Clear",pal=fpWeatherPalette(type,curP.type);if(force||type!==FP_WEATHER.lastType||curP.type!==FP_WEATHER.lastPlanetType){FP_WEATHER.lastType=type;FP_WEATHER.lastPlanetType=curP.type;FP_WEATHER.flash=0;FP_WEATHER.material.color.setHex(pal.color);FP_WEATHER.material.size=pal.size;FP_WEATHER.material.opacity=type==="Clear"?.0:(type==="Fog"?.22:.66);FP_WEATHER.points.visible=type!=="Clear";fpApplyAtmosphereVisuals(FP.daylight??.5)}
+function fpWeatherApply(force=false){if(!FP.active||!curP||!FP_WEATHER.group)return;tutorialMark("weatherViewed");const e=curP.env||{},type=e.weather?.type||"Clear",pal=fpWeatherPalette(type,curP.type);if(force||type!==FP_WEATHER.lastType||curP.type!==FP_WEATHER.lastPlanetType){FP_WEATHER.lastType=type;FP_WEATHER.lastPlanetType=curP.type;FP_WEATHER.flash=0;FP_WEATHER.material.color.setHex(pal.color);FP_WEATHER.material.size=pal.size;FP_WEATHER.material.opacity=type==="Clear"?.0:(type==="Fog"?.22:.66);FP_WEATHER.points.visible=type!=="Clear";fpApplyAtmosphereVisuals(FP.daylight??.5)}
 }
 function fpWeatherTick(dt){if(!FP.active||!curP||!FP_WEATHER.group)return;const e=curP.env||{},type=e.weather?.type||"Clear",pal=fpWeatherPalette(type,curP.type);if(type!==FP_WEATHER.lastType)fpWeatherApply();FP_WEATHER.group.position.set(FP.x,FP.y,FP.z);if(!FP_WEATHER.points.visible)return;const a=FP_WEATHER.geometry.attributes.position.array;for(let i=0;i<FP_WEATHER.count;i++){const j=i*3;a[j]+=(-Math.sin(FP.yaw)*pal.wind+Math.sin(FP.clock*.7+i)*.35)*dt;a[j+1]-=pal.fall*dt;a[j+2]+=(-Math.cos(FP.yaw)*pal.wind*.35+Math.cos(FP.clock*.5+i)*.25)*dt;if(a[j+1]<-3){a[j+1]=18+Math.random()*14;a[j]=(Math.random()-.5)*62;a[j+2]=(Math.random()-.5)*62}if(Math.abs(a[j])>34)a[j]=-(Math.sign(a[j]))*30;if(Math.abs(a[j+2])>34)a[j+2]=-(Math.sign(a[j+2]))*30}FP_WEATHER.geometry.attributes.position.needsUpdate=true;
  if(type==="Electrical storm"||type==="Blizzard"){FP_WEATHER.flash=Math.max(0,FP_WEATHER.flash-dt);if(FP_WEATHER.flash<=0&&Math.sin(FP.clock*1.7+curP.seed*.0001)>.997)FP_WEATHER.flash=.12}
@@ -3360,6 +3366,7 @@ addEventListener("gamepaddisconnected",()=>{GP.connected=false;GP.index=-1;gcurs
 // ---- STAGE 24: dedicated, device-specific controls center + Stage 23 local input preferences
 // Every listed action below is wired to an existing input handler in this build.
 function controlsPanel(page){
+ tutorialMark("controlsViewed");
  if(menuOpen)closeMenu();
  const pages=["touch","xbox","computer"],p=pages.includes(page)?page:"touch";
  const range=(label,key,min,max,step)=>`<label style="display:block;margin:12px 0;padding:10px;border:1px solid #31536b;border-radius:10px;background:#091a29">${label}: <b id="pref_${key}_value">${INPUT_PREFS[key].toFixed(2)}${key==="deadzone"?"":"×"}</b><input aria-label="${label}" style="display:block;width:100%;margin-top:8px;accent-color:#55c9f2" type="range" min="${min}" max="${max}" step="${step}" value="${INPUT_PREFS[key]}" oninput="setInputPref('${key}',this.value);document.getElementById('pref_${key}_value').textContent=(+this.value).toFixed(2)+'${key==="deadzone"?"":"×"}'"></label>`;
