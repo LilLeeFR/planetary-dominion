@@ -58,14 +58,6 @@ These are **not claimed as completed**:
 
 ## Stage 69 — Species-specific wildlife anatomy and animation detail
 
-- Expanded all 42 fauna species with deterministic body/head silhouettes and proportions, detailed facial anatomy, species markings, crests, armor, horns, role-appropriate feet, antennae, aquatic gills/fins, and wing structures.
-- Added jaw, antenna, dorsal, fin, wing, limb, body, head, and tail animation; flying creatures now transition smoothly between ground and airborne states.
-- Fixed an additional spherical-world integration gap found during the audit: living animals now orient to the local spherical tangent frame, and animal remains are positioned, oriented, and animated on the spherical surface instead of using flat-world coordinates.
-- Updated the field guide to remove stale statements that already-implemented hydrology, weather/atmosphere, and AI planetary capture were unavailable.
-- Added `scripts/test-wildlife-anatomy.js` to validate all species profiles, anatomy, flight transitions, spherical creature orientation, corpse placement, and death-fall integration. Stage 69 remains pending CI, merge, and deployment.
-
-## Stage 69 — Species-specific wildlife anatomy and animation detail
-
 Status: Merged and deployed.
 
 - Expanded all 42 fauna species with deterministic body/head silhouettes and proportions, detailed facial anatomy, species-specific fangs/incisors/beaks, markings, crests, armor, horns, role-appropriate feet, antennae, aquatic gills/fins, and wing structures.
