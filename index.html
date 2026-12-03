@@ -3747,7 +3747,8 @@ function fpWildlifeVisualProfile(sp){
   hornCount,antennaCount,gillCount:aquatic?3:0,
   armor:armored,crystalline,aquatic,
   wingSpan:1.08+((seed>>>15)%5)*.12,
-  footStyle:role==="herbivore"?"hoof":role==="predator"?"claw":"pad"
+  footStyle:role==="herbivore"?"hoof":role==="predator"?"claw":"pad",
+  mouthType:role==="predator"?"fang":role==="herbivore"?"grazing":"beak"
  };
 }
 fpCreatureModel=function(sp){
@@ -3765,6 +3766,14 @@ fpCreatureModel=function(sp){
  const snout=add(new T.SphereGeometry(.17,8,6),main,0,.79,.84,role==="predator"?1.18:.9,.72,1.2);
  const jaw=add(new T.SphereGeometry(.17,8,6),main,0,.65,.82,1.08,.44,.82);
  add(new T.SphereGeometry(.12,8,5),dark,0,.72,.955,1.05,.34,.28);
+ const mouthFeatures=[];
+ if(profile.mouthType==="fang"){
+  for(const side of [-1,1])mouthFeatures.push(add(new T.ConeGeometry(.035,.13,5),pale,side*.07,.69,.98,1,1,1,Math.PI));
+ }else if(profile.mouthType==="grazing"){
+  mouthFeatures.push(add(new T.BoxGeometry(.17,.055,.075),pale,0,.69,.99));
+ }else{
+  const beak=add(new T.ConeGeometry(.075,.18,5),pale,0,.7,.99,1,1,1,Math.PI/2);beak.rotation.x=Math.PI/2;mouthFeatures.push(beak);
+ }
  const eyes=[];
  for(const side of [-1,1]){
   add(new T.SphereGeometry(.075,8,6),accent,side*.19,.99,.82,1,1,.72);
@@ -3841,7 +3850,7 @@ fpCreatureModel=function(sp){
   add(new T.OctahedronGeometry(.11,0),accent,.23,1.2,-.16,.8,1.2,.8);
  }
  g.scale.setScalar(sp.size);
- g.userData.wildlifeRig={body,head,jaw,snout,tail,legs,wings,shell,antennae,dorsal,eyes,fins,profile};
+ g.userData.wildlifeRig={body,head,jaw,snout,mouthFeatures,tail,legs,wings,shell,antennae,dorsal,eyes,fins,profile};
  return{g,legs,wings};
 };
 const fpSpawnCreaturesStage45=fpSpawnCreatures;
