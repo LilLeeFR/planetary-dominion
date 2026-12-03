@@ -128,6 +128,24 @@ async function stopServer(){
   assert.notEqual(avatar.armSwing,0,'avatar arms animate during real first-person movement');
   assert.notEqual(avatar.legSwing,0,'avatar legs animate during real first-person movement');
   assert.equal(avatar.hiddenInVehicle,true,'avatar hides while driving');
+  const wildlife=await page.evaluate(()=>{
+   const original=FP.creatures,definitions=Object.values(FAUNA).flat().map(row=>fpSpeciesDef(row[0]));
+   const models=definitions.map(sp=>({sp,...fpCreatureModel(sp)}));
+   const temporary=models.map((entry,index)=>({id:'visual-smoke-'+entry.sp.id,species:entry.sp.id,role:entry.sp.role,x:2+index*.2,z:4,flightAltitude:.18,state:'roaming',alive:true,age:'adult',phase:index*.37,seed:index+1,speed:entry.sp.speed,hunger:20,energy:90,surfaceYaw:0,mesh:entry.g}));
+   try{
+    FP.creatures=temporary;FP.clock+=.1;fpWildlifeAnimate(1/60);
+    return {count:models.length,allHaveRig:models.every(entry=>!!entry.g.userData.wildlifeRig),allHaveFace:models.every(entry=>!!entry.g.userData.wildlifeRig.headPivot&&entry.g.userData.wildlifeRig.eyes.length===2),allHaveLimbs:models.every(entry=>entry.g.userData.wildlifeRig.legs.length>=2),fliers:models.filter(entry=>entry.sp.role==='flying').every(entry=>entry.g.userData.wildlifeRig.wings.children.length===2),animated:temporary.every(entry=>Number.isFinite(entry.mesh.position.x)&&Number.isFinite(entry.mesh.quaternion.length()))};
+   }finally{
+    FP.creatures=original;
+    for(const entry of models)entry.g.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material){if(Array.isArray(node.material))node.material.forEach(material=>material.dispose());else node.material.dispose()}});
+   }
+  });
+  assert.ok(wildlife.count>=30,'all biome wildlife species can be instantiated in real Three.js');
+  assert.equal(wildlife.allHaveRig,true,'every creature receives a complete animation rig');
+  assert.equal(wildlife.allHaveFace,true,'every creature has articulated head and paired eyes');
+  assert.equal(wildlife.allHaveLimbs,true,'every creature has articulated limbs');
+  assert.equal(wildlife.fliers,true,'every flying species receives paired articulated wings');
+  assert.equal(wildlife.animated,true,'all species complete a real animation update without invalid transforms');
   const warfare=await page.evaluate(()=>{
    const pid=curP.id;
    S.gameMode='solo';MP.role=null;curP.owner='player';world.home=pid;S.activeColony=pid;
