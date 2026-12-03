@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 71 main merge commit `20198ec5452083febe05117744f3fb7f91047cd9`.
+**Audit baseline:** Stage 72 main merge commit `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -27,7 +27,7 @@
 | 17 | Branching research for engines, ship weapons, buildings, production, defense, civilization, armory, vehicles, exploration, biology | **Implemented / automated-tested** | Existing research catalog plus Stage 57 vehicle/exploration/biology branches with prerequisites, levels, specialization, existing currency, and gameplay effects. |
 | 18 | Deposit-bound mining, construction costs/requirements, production, buildings and upgrades | **Implemented / automated-tested; visual review outstanding** | Existing deposit eligibility and mine-placement flow; Stage 71 adds a holographic scaffold, support pylons, moving construction drone, 2.4-second assembly scale-up, pause-aware animation, and safe world-switch cleanup. scripts/test-building-construction.js covers animation and cleanup. |
 | 19 | AI civilizations, identities, economies, research, expansion, diplomacy, trade and rivalries | **Implemented / automated-tested** | Stage 50 AI civilization tests. |
-| 20 | Solo-only space/planetary warfare, fleets, invasions, defenses, AI-vs-AI; no AI warfare in multiplayer | **Implemented / automated-tested** | Stage 50 tests explicitly cover solo-only mode and multiplayer isolation. |
+| 20 | Solo-only space/planetary warfare, fleets, invasions, defenses, AI-vs-AI; no AI warfare in multiplayer | **Partially implemented; automated-tested** | Stage 50 tests cover solo-only mode and multiplayer isolation. Stage 73 adds visible orbital station models and surface defense turrets driven by player/AI station and defense levels. Fleet battles, ship losses, retreat, blockades, and invasions remain strategic simulation outcomes; full real-time 3D tactical ship battles are not implemented. |
 | 21 | Planet environments, gravity, atmosphere/survival, day/night, lighting, weather | **Implemented / automated-tested; visual review outstanding** | Stages 52 and 58 cover day/night and weather gameplay. Stage 66 (PR #55; merge commit `50c7b2490fdb61e5f7e61112cace390c0176ff54`) adds biome-specific sky/fog/ambient profiles blended with saved day/night and weather, including layered storm flashes. PR run #361 (`47131909380`) and push run #360 (`47131898945`) passed game validation and PostgreSQL integration. `scripts/test-atmosphere-visuals.js` and the updated day/night test cover the deterministic visual-state logic. Human browser visual review remains outstanding. |
 | 22 | Touch, keyboard/mouse, and Xbox controller gameplay controls | **Implemented / automated-tested; physical Xbox test outstanding** | Existing input/gamepad polling and movement/control regression suites. Hardware and non-standard controller mappings were not tested. |
 | 23 | Dedicated Touchscreen, Xbox, and Computer controls pages with visual Xbox layout | **Implemented / automated browser-tested** | Stage 68 Playwright smoke tests open the controls center, verify the menu overlay closes correctly, and navigate Xbox and Computer tabs. Physical controller navigation remains untested. |
@@ -95,11 +95,22 @@ Status: Merged and deployed.
 - Extended the wildlife anatomy regression suite to validate behavior descriptions and gallery appearance/behavior fields.
 - Added MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md with explicit classifications for all 30 numbered sections of the user's master prompt, including known limitations and external test blockers.
 - Added scripts/test-master-prompt-traceability.js and registered it in CI to enforce all 30 section headings and status classifications.
-- Stage 72 is pending full CI, merge, and Render deployment.
+- PR #65 merged as 9549852ba48fe649b34806b1c51c97e516bf17ae. Main CI run #543 (47146616023) passed validation and PostgreSQL/browser integration. Render deployment dep-dc8p70jtqb8s73ccngb0 confirmed Live.
+
+## Stage 73 — Visible orbital stations and planetary defense turrets
+
+- Added detailed 3D orbital station models with a central hub, inner/outer rings, docking modules, solar panels, antenna, and illuminated details.
+- Added physical planetary defense turret models with bases, pedestals, rotating weapon heads, twin barrels, and targeting optics.
+- Player station/defense levels and AI faction stationLevel/defense values drive the structures shown on the corresponding planet.
+- Stations orbit around the planet in the planet view; surface turret heads track slowly. The planet itself remains stationary unless the user rotates the camera.
+- Visual structures are only rendered in Solo Play Against AI; no AI warfare structures are added to multiplayer or standard modes.
+- Buying a station or defense refreshes the models immediately when viewing that colony; entering a planet rebuilds the saved/AI-owned structures.
+- Added scripts/test-warfare-visuals.js and registered it in CI. It checks model construction, turret head, orbit/tracking animation, solo-only guards, and pause behavior.
+- Stage 73 is pending full CI, merge, and Render deployment.
 
 ## Stage and source-of-truth notes
 
-- Stages **34–71** are recorded complete. Stage 72 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
+- Stages **34–72** are recorded complete. Stage 73 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
 - Stages **1–33** are not individually documented in the current handoff. Do not infer their stage-by-stage status; inspect the source and original records if those historical stage numbers matter.
 - A feature listed as implemented above is not a claim of physical-device visual verification.
 - Stage 60 restores the authenticated signaling WebSocket after transient interruption. Stage 61 requests a replacement peer connection from the still-active host after a guest's WebRTC data channel closes. Stage 62 broadcasts multi-tab-aware online/offline party presence. Stage 63 introduced best-effort guest snapshot succession. Stage 67 adds a PostgreSQL-backed, party-row-serialized host claim so only one authenticated WebSocket tab can promote itself for a given party/game session; the claim expires after 12 seconds to permit retry if abandoned. The election still depends on online party presence in the current Render signaling process, does not recover unsynchronized host changes, and cannot elect a host when no eligible member is online. Stage 64 and Stage 67 run isolated PostgreSQL 16 integration coverage in CI; they do not test or alter the production Render database.
