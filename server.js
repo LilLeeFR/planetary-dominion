@@ -28,6 +28,20 @@ const pool = new Pool({
 const app = express();
 const server = http.createServer(app);
 const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+
+function heartbeatSweep() {
+  for (const ws of wss.clients) {
+    if (ws.isAlive === false) {
+      ws.terminate();
+      continue;
+    }
+    ws.isAlive = false;
+    try { ws.ping(); } catch (_) { ws.terminate(); }
+  }
+}
+const heartbeatTimer = setInterval(heartbeatSweep, 30_000);
+if (typeof heartbeatTimer.unref === 'function') heartbeatTimer.unref();
+server.on('close', () => clearInterval(heartbeatTimer));
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
@@ -439,6 +453,8 @@ server.on('upgrade', async (req, socket, head) => {
   } catch (_) { socket.destroy(); }
 });
 wss.on('connection', async ws => {
+  ws.isAlive = true;
+  ws.on('pong', () => { ws.isAlive = true; });
   const userId = String(ws.user.id);
   ws.connectionId = crypto.randomUUID();
   if (!sockets.has(userId)) sockets.set(userId, new Set());
