@@ -19,6 +19,7 @@ assert.ok(html.includes('const temperament=hashStr(c.species)%8,individualMood=h
 const menuStart=html.indexOf('function menuPage(pg){'),menuEnd=html.indexOf('function buildStandaloneGameHTML()',menuStart);
 assert.ok(menuStart>=0&&menuEnd>menuStart,'main menu builder is present');
 const menu=html.slice(menuStart,menuEnd);
+assert.ok(html.includes('function mpPanel(){if(menuOpen)closeMenu()'),'main-menu multiplayer action closes the menu overlay before opening its panel');
 assert.ok(menu.includes('else e.onclick=f'),'enabled menu buttons receive click callbacks');
 assert.ok(menu.includes('if(why)e.disabled=true'),'menu actions without a callback are explicitly disabled');
 const uiStart=html.indexOf('function ui(){'),uiEnd=html.indexOf('function ',uiStart+20);
