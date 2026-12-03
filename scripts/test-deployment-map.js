@@ -90,7 +90,7 @@ assert(deploy.includes("deploymentMapOpen=true")&&deploy.includes("renderDeploym
 assert(confirm.includes("deploymentLocationCatalog()")&&confirm.includes("enterFirstPerson()"),"Only a freshly validated explicit confirmation may begin deployment.");
 assert(confirm.indexOf("deploymentLocationCatalog()")<confirm.indexOf("enterFirstPerson()"),"Destination must be revalidated before deployment.");
 assert(html.includes("if(pendingDeploymentTarget){FP.x="),"Confirmed destination must be passed to the first-person spawn handoff.");
-assert(html.includes("deploymentApproved:!!(o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint)"),"POI approval must be persisted with discovered map records.");
+assert(html.includes("deploymentApproved:!!(o.returnPoint||o.data?.deploymentPoint||o.data?.approvedDeployment||o.data?.returnPoint)"),"Physical return-point approval must be persisted with discovered map records.");
 
 vm.runInContext(`
 let deploymentMapOpen=false,deploymentMapSelectedId="city-center-0",pendingDeploymentTarget=null,explorationLoadoutOpen=true,equipmentPauseActive=true;
