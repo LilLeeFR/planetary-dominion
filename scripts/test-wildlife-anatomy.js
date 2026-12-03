@@ -32,11 +32,17 @@ vm.runInContext([
  extractFunction('hashStr'),
  faunaDeclaration,
  extractFunction('fpWildlifeVisualProfile'),
+ extractFunction('fpWildlifeFlightState'),
  'globalThis.faunaIds=Object.values(FAUNA).flat().map(row=>({id:row[0],role:row[2]}));',
  'globalThis.profiles=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));',
  'globalThis.profilesAgain=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));'
 ].join('\n'),context);
 const ids=context.faunaIds,profiles=context.profiles;
+const takeoff=context.fpWildlifeFlightState('flying','roaming',.18,.1);
+assert.ok(takeoff.airborne&&takeoff.altitude>.18&&takeoff.altitude<2.1,'flying creatures take off with a smooth altitude transition');
+const landing=context.fpWildlifeFlightState('flying','resting',2.1,.1);
+assert.ok(!landing.airborne&&landing.altitude<2.1&&landing.altitude>.18,'flying creatures land with a smooth altitude transition');
+assert.equal(context.fpWildlifeFlightState('herbivore','roaming',2,.1).altitude,0,'ground creatures remain on the surface');
 assert.ok(ids.length>=30,'the fauna catalog contains a broad multi-biome species roster');
 assert.ok(new Set(profiles.map(p=>p.silhouette)).size>=4,'species use at least four distinct deterministic body silhouettes');
 assert.ok(new Set(profiles.map(p=>p.bodyScale.join(','))).size>=10,'species body proportions vary beyond role-only recoloring');
@@ -60,7 +66,13 @@ const model=source.slice(modelStart,modelEnd);
 for(const feature of ['profile.bodyScale','profile.headScale','jaw','snout','dark','pale','profile.markingCount','profile.crestCount','profile.hornCount','profile.gillCount','profile.antennaCount','profile.wingSpan','footGeometry','toe','wildlifeRig']){
  assert.ok(model.includes(feature),'creature model includes '+feature);
 }
+assert.ok(source.includes('function fpWildlifeOrientModel'),'creatures and remains use a shared spherical orientation helper');
+assert.ok(extractFunction('fpCreateCorpseMesh').includes('fpGlobePoint'),'biological remains are positioned on the spherical surface');
+assert.ok(extractFunction('fpCorpseUpdate').includes('fpGlobePoint'),'corpse fall animation stays attached to spherical terrain');
+assert.ok(extractFunction('fpKillCreature').includes('yaw:c.surfaceYaw??0'),'corpse orientation preserves the animal surface heading');
+assert.ok(extractFunction('fpWildlifeRestoreCreature').includes('flightAltitude'),'restored flying species initialize a smooth takeoff state');
 const animate=extractFunction('fpWildlifeAnimate');
+assert.ok(animate.includes('fpWildlifeOrientModel')&&animate.includes('fpWildlifeFlightState'),'living creatures update spherical heading and flight transitions');
 for(const feature of ['rig.jaw','rig.antennae','rig.dorsal','rig.fins','rig.wings','rig.legs']){
  assert.ok(animate.includes(feature),'species animation drives '+feature);
 }
