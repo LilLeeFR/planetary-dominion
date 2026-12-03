@@ -50,3 +50,53 @@
 7. Production PostgreSQL/account/cloud-save round-trip verification.
 
 **Conclusion:** this is a verified first quality-improvement batch, not a claim that every button, creature, graphic, or tutorial path in the entire game has passed final acceptance.
+
+
+---
+
+## Batch 2 — Creature anatomy, animation, and behavior
+
+**Verified game source commit:** `c68e41eed858a788620a1ee7b2eeb931c10b452f`  
+**GitHub Actions:** Run #717 (`47184871001`) — `validate` and `backend-integration` both passed.  
+**Render:** Deployment `dep-dc8s4d68bjmc73e9e63g` — Live for the verified game source commit.
+
+### Stage 1 — Rebuilt procedural creature anatomy
+- Replaced the active shared round-body model with anatomically separated chest, torso, hindquarters, neck, articulated head pivot, muzzle, jaw, nose, nostrils, brows, paired eyes, and optional ears/whiskers.
+- Replaced simple one-piece legs with articulated upper/lower limbs, knee joints, feet, toe details, and role-appropriate claws or hooves.
+- Added segmented tail geometry, dorsal structures, and species-dependent armor/plates.
+- Rebuilt flying species with paired shoulder pivots, membrane surfaces, spars, and individual feather structures.
+- Preserved species-specific size/profile inputs and the existing aquatic fins/gills, antennae, horns, armor, and crystalline variants.
+- Increased geometry resolution for the organic forms while keeping the models procedural and compatible with the existing renderer.
+
+### Stage 2 — Full-body animation and behavioral personalities
+- Added idle breathing that preserves authored chest/body proportions.
+- Added blinking that scales eyes relative to their authored dimensions rather than replacing their size.
+- Added head tracking/tilt, neck movement, jaw/feeding motion, ear motion, antenna movement, segmented-tail motion, articulated leg/knee gait, wing membrane movement, and fin motion.
+- Species temperament now affects both animation and movement decisions:
+  - Curious species investigate nearby explorer movement.
+  - Cautious species maintain distance and retreat sooner.
+  - Social species seek nearby members of their own species.
+  - Territorial species patrol a tighter home range.
+  - Playful species use shorter movement bursts.
+  - Patient species rest more frequently/longer.
+  - Alert species pause to watch more often.
+  - Solitary species avoid nearby members of their own species.
+- Fixed an animation-proportion issue found during review: breathing and blinking now multiply each mesh's stored base scale instead of replacing it.
+
+### Stage 3 — Regression and real-browser verification
+- Expanded `scripts/test-wildlife-anatomy.js` to assert the articulated body plan, limb/knee structures, facial anatomy, paired wing structures, proportion-preserving animation, and all eight temperament behavior branches.
+- Extended `scripts/test-browser-smoke.js` to instantiate every catalogued fauna species using the actual Three.js runtime, run a wildlife animation update, and check rigs, faces, limbs, flying-species wings, and finite transforms.
+- The test suite caught and corrected a stale assertion after the model changed, and the full final validation run passed.
+- GitHub Actions run #717: `validate` success; `backend-integration` success, including PostgreSQL account/save/friends/party/WebSocket integration and desktop/touch-emulated Chromium browser smoke.
+- `index.html.html` is synchronized byte-for-byte with `index.html`.
+
+### Honest visual-quality status
+The generic blob-like shared model has been replaced with a much more articulated species-aware procedural model. However, the animals are still generated from procedural Three.js geometry and stylized materials, not hand-authored photorealistic assets or motion-captured animation. The browser test proves that all catalogued models construct and animate without invalid transforms; it does not prove that every species looks realistic to a human viewer. A human visual pass and further species-by-species art refinement remain open.
+
+### Still outstanding after Batch 2
+1. Human visual inspection of each species in its native biome and at normal gameplay camera distance.
+2. Further species-specific silhouettes/materials and animation polish based on that visual review.
+3. Exhaustive click-through of every enabled button in all conditional gameplay/menu states.
+4. Full graphics review for terrain, planets, water, buildings, vehicles, lighting, weather, effects, and HUD.
+5. Tutorial objective verification and checks that all systems have an appropriate lesson.
+6. Physical iPad Safari and Xbox controller testing, real two-device multiplayer recovery, and production cloud-save round-trip.
