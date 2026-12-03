@@ -714,7 +714,7 @@ Merged into `main` via PR #63: `0b23543de981e2d8b0afcc31da9770cd9697764c`.
 - Random terrain decoration, caches, waystones, and wildlife avoid the plaza.
 - City Center is a physical approved return building with no interior; returning still requires proximity and the existing hold-to-interact action.
 - Both maps retain discovered pins after terrain chunks unload and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
-- Added `scripts/test-arrival-city-center.js`, CI registration, and updated continuous-entry/deployment-map tests. Full CI, PR merge, and Render verification remain pending.
+- Added `scripts/test-arrival-city-center.js`, CI registration, and updated continuous-entry/deployment-map tests. PR #67 merged as `905f067844acf55a0a2471d3c55f1e3901c03673`; main CI run #571 (`47148217363`) passed validation and PostgreSQL/browser integration. Render deployment `dep-dc8papm8bjmc73ddgapg` succeeded.
 
 ## Stage 72 — Biological gallery detail and full requirement traceability
 
@@ -724,7 +724,7 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 - Added `MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md`, mapping all 30 sections of the master prompt to code and regression checks.
 - Added `scripts/test-master-prompt-traceability.js` and CI registration; updated wildlife anatomy tests for gallery behavior/appearance.
 - PR CI run #537 (`47146195201`) passed full validation and PostgreSQL/browser integration.
-- Render deployment `dep-dc8p70jtqb8s73ccngb0` confirmed Live. Main push CI run #546 is being checked.
+- Render deployment `dep-dc8p70jtqb8s73ccngb0` confirmed Live; current main also includes the subsequent Stage 71 City Center release.
 
 
 ## Stage 73 — Visible orbital stations and planetary defense turrets
@@ -733,24 +733,24 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 - Player and AI station/defense levels drive physical structures. Station orbit and turret tracking pause when the simulation pauses.
 - Physical warfare visuals are limited to Solo Play Against AI; no such structures are added to multiplayer or standard modes. Rendering caps: three stations and four turrets per planet.
 - Added `scripts/test-warfare-visuals.js`, registered it in CI, and expanded Playwright to create and animate real Three.js station/turret models in Solo Play Against AI.
-- Stage 73 branch run #578 (`47149017129`) passed. PR #69 was opened but GitHub reported a merge conflict because the branch predates Stage 71 City Center. The changes are being rebased onto current main before merge.
+- Original Stage 73 branch run #578 (`47149017129`) passed. PR #69 was closed because its branch predated Stage 71 City Center. Rebased PR #70 is based directly on current main; PR validation run #588 (`47157036110`) has passed the 39-step validation job and is completing PostgreSQL/browser integration.
 - This stage does not add real-time 3D tactical fleet battles; battles, retreat, blockade, and invasions remain strategic simulations.
 
 ## Instructions for the next ChatGPT conversation
 
-Current verified main release: Stage 72 biological gallery and traceability package:
-- Main merge commit: 9549852ba48fe649b34806b1c51c97e516bf17ae
-- PR #65 merged; Stage 72 CI run #537 (47146195201) passed validation and PostgreSQL/browser integration.
-- Render deployment dep-dc8p70jtqb8s73ccngb0: Live for the Stage 72 release.
+Current verified main release: Stage 71 City Center/exit routing plus Stage 72 biological gallery detail:
+- Main commit: `905f067844acf55a0a2471d3c55f1e3901c03673`
+- Stage 71 PR #67 merged; main CI run #571 (`47148217363`) passed validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8papm8bjmc73ddgapg` succeeded for current main.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–70 are merged, CI-validated, and deployed. Stage 71 building construction is merged, CI-validated, and Live. Stage 72 gallery detail and requirement traceability are merged and deployed. Stage 71 City Center and exit routing is in progress on branch stage-71-city-center-and-exit-routing-final; do not call it complete until CI, merge, and Render Live are verified. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–72 are merged, CI-validated, and deployed. Stage 71 City Center/exit routing is merged, CI-validated, and deployed. Stage 73 is in PR #70 on a branch rebased onto current main; do not call it complete until both PR checks pass, it is merged, and the matching Render deployment is confirmed Live. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
-Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 71 release baseline; always verify the latest status before making a release claim.
+Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the latest verified main baseline; always verify the latest status before making a release claim.
 
 Preserve the existing account/security, cloud/local saves, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night/weather, standalone HTML delivery, and solo-only AI warfare systems.
 
