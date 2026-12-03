@@ -850,3 +850,21 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 - Render service `planetary-dominion` is configured for automatic deployment from `main`. Deployment `dep-dc8qo98jo6nc73fen8hg` for baseline commit `6fa6ba36b1cc9d546f17d3096abc3128bb0dbeed` is confirmed `live` at https://planetary-dominion.onrender.com.
 
 **Limitations:** No physical Xbox controller, physical iPad Safari, or human visual firing/impact playtest is claimed. Automated source-contract and regression tests do not certify visual polish, balance, or real-device input feel. No runtime code was changed in this audit because the existing systems and available tests already cover the requirements; this commit records the verified audit in the handoff.
+
+
+## Development batch 6 — master-prompt requirements 16–18 audit
+
+**Audit baseline:** `ea922ecf14561ad1b817180d360a294102dae436` (main).
+
+**Audit result:** Requirements 16–18 are present in the existing game. The batch was audited against the master-prompt traceability checklist and source, with no duplicate gameplay rewrite required.
+
+- **Requirement 16 — Personal energy weapons:** The personal armory is separate from spaceship weapons. The 13-weapon catalog supports primary/automatic and sidearm/pistol slots, research gating, heat and cooling, and infinite-ammunition behavior. `firePlanetWeapon()` creates visible projectile objects; `fpProjectileTick()` advances them through the scene, checks collisions with living creatures, and applies impact/damage handling. `armoryTick()` updates cooling and recoil. Distinct models, recoil, charging/cooling, impact effects, and audio are coded; visual/animation quality needs human play review.
+- **Requirement 17 — Exploration progression:** The traceability checklist records species discovery, completed biological research, research points, waystones, landmarks, explored-map data, and progression saves as connected. Supporting regression coverage includes continuous exploration entry/waystone preference, biological research records and mission completion, exactly-once sample/mission rewards, and the broader master-prompt acceptance audit. No underground caves or unrelated rescue-mission categories are added, as explicitly excluded by the scope.
+- **Requirement 18 — Research tree:** The existing technology tree has branching categories for engines, ship weapons, personal armory, buildings, colonization, production, defenses, civilization, shared systems, specialization, vehicles, exploration equipment, and biological research. `rpan()` applies specialization path gates, prerequisite checks, level caps, research costs, and start/stop controls. Research consumes the matching science or military pool; the UI records completed levels with the civilization. Integrated research tests exercise prerequisite relationships, research-level clamping, and actual gameplay effects for vehicle speed/handling, scanner range/speed, exosuit movement, biological sample rewards, and adaptive ecology. Long-run balance and pacing remain subject to extended playtesting.
+
+**Verification evidence:**
+- The previous batch 5 documentation commit `ea922ecf14561ad1b817180d360a294102dae436` completed GitHub Actions run #643 (`47167581990`): both `validate` and `backend-integration` jobs passed.
+- Render deployment `dep-dc8qp98jo6nc73fephl0` for that baseline is confirmed `live`.
+- Relevant existing checks include `scripts/test-integrated-research.js`, `scripts/test-biological-research.js`, `scripts/test-continuous-exploration-entry.js`, `scripts/test-master-prompt-acceptance.js`, `scripts/test-master-prompt-traceability.js`, and `scripts/validate-game.js`; the traceability test enforces all 30 master-prompt sections and explicit status classifications.
+
+**Limitations:** Human visual review of weapon models/projectile impacts and extended technology-balance playtesting remain outstanding. Physical iPad Safari and Xbox controller testing remain unverified. Automated regression tests do not certify real-device input feel or visual polish. No runtime code changed in this audit because the inspected implementation and current regression coverage already represent these requirements; this commit records the audit in the handoff.
