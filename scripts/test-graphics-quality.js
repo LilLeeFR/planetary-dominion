@@ -23,7 +23,7 @@ function extract(name){
  throw new Error('unclosed function '+name);
 }
 const building=extract('mk');
-for(const feature of ['const utility=["wind","solar","port"]','b.t==="solar"','b.t=="port"','T.TorusGeometry(.55','b.t=="wind"','g.userData.rot=rotor','b.t=="farm"','b.t=="ware"','b.t==="alloy"','b.t==="researchCenter"']){
+for(const feature of ['const utility=["wind","solar","port"]','b.t=="solar"','b.t=="port"','T.TorusGeometry(.55','b.t=="wind"','g.userData.rot=rotor','b.t=="farm"','b.t=="ware"','b.t==="alloy"','b.t==="researchCenter"']){
  assert.ok(building.includes(feature),'building art has specialized feature '+feature);
 }
 assert.ok(!building.includes('mat(b.t=="farm"?0x4c7834:0x713a35)'),'utility structures no longer all receive the same generic house roof');
