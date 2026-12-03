@@ -3,21 +3,22 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1].trim()).filter(Boolean);
+const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1].trim()).filter(Boolean);
 assert.ok(scripts.length,'game inline scripts exist');
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
 function extract(name){
  const start=html.indexOf('function '+name+'(');
  assert.ok(start>=0,'missing '+name);
  const open=html.indexOf('{',start);let depth=0,quote=null,escaped=false,line=false,block=false;
+ const tick=String.fromCharCode(96);
  for(let i=open;i<html.length;i++){
   const ch=html[i],next=html[i+1];
-  if(line){if(ch==='\\n')line=false;continue}
+  if(line){if(ch==='\n')line=false;continue}
   if(block){if(ch==='*'&&next==='/'){block=false;i++}continue}
-  if(quote){if(escaped)escaped=false;else if(ch==='\\\\')escaped=true;else if(ch===quote)quote=null;continue}
+  if(quote){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch===quote)quote=null;continue}
   if(ch==='/'&&next==='/'){line=true;i++;continue}
   if(ch==='/'&&next==='*'){block=true;i++;continue}
-  if(ch==='"'||ch==="'"||ch==='`'){quote=ch;continue}
+  if(ch==='"'||ch==="'"||ch===tick){quote=ch;continue}
   if(ch==='{')depth++;
   if(ch==='}'&&--depth===0)return html.slice(start,i+1);
  }
