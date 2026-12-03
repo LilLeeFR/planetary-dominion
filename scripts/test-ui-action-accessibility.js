@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(Boolean);
+const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(Boolean);
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
 const start=html.indexOf('function ui(){'),end=html.indexOf('function researchLevelClamp',start);
 assert.ok(start>=0&&end>start,'action bar builder is present');
@@ -13,7 +13,7 @@ assert.ok(ui.includes('e.disabled=typeof f!=="function"'),'missing callbacks dis
 assert.ok(ui.includes('e.setAttribute("aria-label",label||"Game action")'),'every action has an accessible name');
 assert.ok(ui.includes('e.title=label'),'actions expose a readable title');
 assert.ok(ui.includes('if(!e.disabled)e.onclick=f'),'disabled actions cannot receive click handlers');
-const registrations=[...ui.matchAll(/\\badd\\(/g)].length;
+const registrations=[...ui.matchAll(/\badd\(/g)].length;
 assert.ok(registrations>=25,'all conditional action-bar paths retain broad action coverage');
 for(const action of ['tutorialPanel','armoryPanel','switchWeapon','vehiclePanel','fpMapToggle','openMenu','controlsPanel','plist','centerSel','travel','shipPanel','tradePanel','factionPanel','victoryPanel','mpPanel','colonyPanel','rpan','span','dpan','planetInfo','colonize','openExplorationLoadout','leavePlanet'])assert.ok(ui.includes(action),'action bar retains '+action);
 console.log('Action accessibility regression passed: '+registrations+' action registrations and all core menu/gameplay action families.');
