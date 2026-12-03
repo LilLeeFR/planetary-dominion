@@ -440,7 +440,7 @@ Merged into `main`, validated, and deployed.
 - Render deployment: `dep-dc8baauk1f9s73a4k470` — `live`.
 - Close planetary zoom now enters first-person exploration directly when the Pioneer is docked at the selected solid planet; it blocks entry if the ship is missing, elsewhere, or in transit.
 - The equipment loadout remains separately accessible from planetary view and no longer requires a separate Deploy button.
-- Adds an optional starting-waystone preference, limited to discovered waystones. The last saved position takes priority on return visits; City Center remains the first-deployment default.
+- Adds explicit starting-point selection for Last Saved Position (default), City Center, or a previously discovered waystone. The saved position is restored unless the player deliberately chooses City Center or a discovered waystone, which overrides the saved coordinates on the next visit. Undiscovered waystones cannot be selected.
 - The first validation attempt exposed a stale acceptance assertion that required the removed Deploy button. The assertion was corrected to check the preserved legacy handler and optional map confirmation while explicitly forbidding the old button. The subsequent complete CI run passed all 20 validation steps.
 
 ### Stage 55 — Standalone HTML Copy and Download
@@ -687,46 +687,58 @@ Merged to main as 0b23543de981e2d8b0afcc31da9770cd9697764c; CI run #471 (4714315
 
 ## Stage 70 — Visible first-person player avatar
 
-Merged to main as 0b23543de981e2d8b0afcc31da9770cd9697764c; main CI passed and Render deployment dep-dc8ovkm7bikc73b95o60 is Live.
+Merged into `main` via PR #63: `0b23543de981e2d8b0afcc31da9770cd9697764c`.
 
-- Added a visible low-poly planetary exploration suit avatar to the existing first-person world, with torso/chest armor, collar, backpack, shoulder pads, articulated arms/forearms, gloves/fingers, legs, and boots. The camera acts as the avatar's head so the player can see their suit when looking down and see the arms/hands while moving.
-- The avatar follows the player's position, heading, jump height, walking/running gait, and is hidden while inside a vehicle or after leaving exploration.
-- The first real browser entry test exposed unsupported T.CapsuleGeometry use in the landed Pioneer, avatar torso, and crashed-ship POI. Replaced all three with core cylinder/sphere composite meshes; the avatar test now asserts that no unsupported CapsuleGeometry reference remains.
-- Added scripts/test-player-avatar.js and registered it in CI. It builds the model with a lightweight Three.js test double and verifies scene registration, movement synchronization, animation, and vehicle/exit visibility.
-- Refreshed index.html.html to be an exact copy of the complete index.html source and extended scripts/test-html-delivery.js to verify byte-for-byte parity.
-- Stage 70 remains pending until full CI, merge, and Render Live confirmation. Visual quality and iPad performance still require human review.
+- PR CI run #471 (`47143154392`) and main run #472 (`47143444836`) passed full validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8ovkm7bikc73b95o60` was confirmed Live before the subsequent release.
+- Added a physical animated exploration suit avatar with torso/chest armor, collar, backpack, shoulder pads, articulated arms, gloves/fingers, legs, and boots. The camera is the avatar's head.
+- Avatar position, heading, jump height, walking/running gait, and vehicle/exit visibility are synchronized to the player.
+- Browser testing caught unsupported `T.CapsuleGeometry` usage in the Pioneer, avatar torso, and crashed-ship POI; these were replaced with supported cylinder/sphere composites.
+- Added `scripts/test-player-avatar.js`, browser first-person checks, duplicate-rig cleanup coverage, and standalone HTML parity.
 
-## Stage 71 — Visible planetary building construction activity
+## Stage 71 — Building construction and City Center/exit routing
 
-Merged to main as 20198ec5452083febe05117744f3fb7f91047cd9; main CI run #511 (47145399955) passed both jobs; Render deployment dep-dc8p405g1s2s73egva30 confirmed Live.
+### Building construction — merged and deployed
 
-- New buildings receive a short, visible assembly sequence: cyan holographic scaffold, support pylons, rotating frame, moving construction drone, and smooth scale-up to the final model size.
-- Existing buildings loaded from saves do not replay construction, and switching/loading worlds clears stale pending effects. The effect follows the live simulation delta and pauses with paused simulation. It is visual only; building production and resource effects remain immediate.
-- Added scripts/test-building-construction.js and registered it in CI. It tests scaffold setup, scale animation, drone motion, pause behavior, and cleanup.
-- Refreshed index.html.html to match the new index.html exactly; the existing HTML delivery test enforces byte-for-byte parity.
+- PR #64 merged as `20198ec5452083febe05117744f3fb7f91047cd9`.
+- PR CI run #506 (`47145028427`) and main run #507 (`47145300869`) passed full game validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8p405g1s2s73egva30` confirmed Live.
+- New buildings receive a cyan holographic scaffold, support pylons, rotating assembly frame, and moving construction drone. The structure scales to final size over 2.4 seconds.
+- Existing saved buildings do not replay the effect; animation pauses with the simulation and stale effects are cleaned up on world switches.
+- Added `scripts/test-building-construction.js` and CI registration.
 
-## Stage 72 — Biological gallery detail and requirement traceability
+### City Center and exploration exit routing — implementation in progress
 
-Implemented on stage-72-biological-gallery-detail; awaiting CI verification, merge, and Render deployment confirmation.
+- Added a biome-accented City Center plaza with central beacon, three exterior service structures, lighting, segmented walkway, and a separate Pioneer landing pad.
+- First-time exploration starts at the City Center. On later visits, saved coordinates are the default; explicitly selected City Center or discovered waystone overrides them.
+- Random terrain decoration, caches, waystones, and wildlife avoid the plaza.
+- City Center is a physical approved return building with no interior; returning still requires proximity and the existing hold-to-interact action.
+- Both maps retain discovered pins after terrain chunks unload and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
+- Added `scripts/test-arrival-city-center.js`, CI registration, and updated continuous-entry/deployment-map tests. Full CI, PR merge, and Render verification remain pending.
 
-- Added explicit behavior summaries and accessible appearance labels to the permanent animal research gallery.
-- Extended the wildlife regression tests to verify gallery behavior information.
-- Added MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md, a 30-section checklist classifying every numbered section of the master prompt, with known limitations and external blockers.
-- Added scripts/test-master-prompt-traceability.js and registered it in CI.
+## Stage 72 — Biological gallery detail and full requirement traceability
+
+Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
+
+- Added an accessible species silhouette and role-aware behavior summary to each biological research gallery entry.
+- Added `MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md`, mapping all 30 sections of the master prompt to code and regression checks.
+- Added `scripts/test-master-prompt-traceability.js` and CI registration; updated wildlife anatomy tests for gallery behavior/appearance.
+- PR CI run #537 (`47146195201`) passed full validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8p70jtqb8s73ccngb0` confirmed Live. Main push CI run #546 is being checked.
 
 ## Instructions for the next ChatGPT conversation
 
-At the time of the Stage 72 work package, the latest verified release is Stage 71:
-- Main merge commit: 20198ec5452083febe05117744f3fb7f91047cd9
-- PR #64 merged; Stage 71 main CI run #511 (47145399955) passed validation and PostgreSQL/browser integration.
-- Render deployment dep-dc8p405g1s2s73egva30: Live for the Stage 71 release.
+Current verified main release: Stage 72 biological gallery and traceability package:
+- Main merge commit: 9549852ba48fe649b34806b1c51c97e516bf17ae
+- PR #65 merged; Stage 72 CI run #537 (47146195201) passed validation and PostgreSQL/browser integration.
+- Render deployment dep-dc8p70jtqb8s73ccngb0: Live for the Stage 72 release.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–71 are recorded complete. Stage 72 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–70 are merged, CI-validated, and deployed. Stage 71 building construction is merged, CI-validated, and Live. Stage 72 gallery detail and requirement traceability are merged and deployed. Stage 71 City Center and exit routing is in progress on branch stage-71-city-center-and-exit-routing-final; do not call it complete until CI, merge, and Render Live are verified. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 71 release baseline; always verify the latest status before making a release claim.
 
