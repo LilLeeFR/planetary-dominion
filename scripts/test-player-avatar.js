@@ -36,7 +36,7 @@ class FakeMaterial{constructor(args){this.args=args}dispose(){this.disposed=true
 const T={
  Group:FakeGroup,Mesh:FakeMesh,
  MeshStandardMaterial:FakeMaterial,MeshBasicMaterial:FakeMaterial,
- CapsuleGeometry:FakeGeometry,CylinderGeometry:FakeGeometry,
+ CylinderGeometry:FakeGeometry,
  SphereGeometry:FakeGeometry,BoxGeometry:FakeGeometry
 };
 const FP={avatar:null,avatarRig:null,active:true,vehicle:null,x:0,y:1.72,z:5,yaw:0,vx:0,vz:0,run:false,grounded:true,clock:0};
