@@ -2034,10 +2034,48 @@ function fpEcoTick(dt){if(!FP.ecosystem)return;FP.ecoClock+=dt;if(FP.ecoClock<30
 // STAGE 15 — physical wildlife remains and sample-based biological research.
 const FP_REMAINS_LIFETIME=15*60*1000;
 function fpRemoveLivingCreature(c){if(c.object){const oi=FP.objects.indexOf(c.object);if(oi>=0)FP.objects.splice(oi,1)}FP.creatures=FP.creatures.filter(x=>x!==c)}
-function fpCreateCorpseMesh(record,animate=false){const sp=fpSpeciesDef(record.species);if(!sp)return null;const model=fpCreatureModel(sp),g=model.g;g.position.set(record.x,fpHeight(record.x,record.z,curP)+(animate?.48:.12),record.z);g.rotation.y=record.yaw||0;g.rotation.z=animate?0:(record.fallSide||1)*Math.PI*.5;g.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.82;o.material.color.multiplyScalar(.72);if(o.material.emissive)o.material.emissive.multiplyScalar(.55)}});fpGrp.add(g);const corpse={id:record.id,species:record.species,x:record.x,z:record.z,createdAt:record.createdAt,expiresAt:record.expiresAt,sampled:!!record.sampled,mesh:g,legs:model.legs,fallSide:record.fallSide||1,fallProgress:animate?0:1,record};FP.corpses.push(corpse);const object={id:'corpse-'+record.id,x:corpse.x,z:corpse.z,r:2.5,type:'corpse',corpse,mesh:g};corpse.object=object;FP.objects.push(object);return corpse}
+function fpWildlifeOrientModel(mesh,x,z,yaw=0){
+ if(!mesh)return mesh;
+ const frame=fpGlobeFrame(x,z,curP);
+ const forward=frame.east.clone().multiplyScalar(-Math.sin(yaw)).add(frame.north.clone().multiplyScalar(Math.cos(yaw))).normalize();
+ const right=new T.Vector3().crossVectors(frame.up,forward).normalize();
+ mesh.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(right,frame.up,forward));
+ return mesh;
+}
+function fpCreateCorpseMesh(record,animate=false){
+ const sp=fpSpeciesDef(record.species);if(!sp)return null;
+ const model=fpCreatureModel(sp),g=model.g,fallSide=record.fallSide||1;
+ g.position.copy(fpGlobePoint(record.x,record.z,fpHeight(record.x,record.z,curP)+(animate?.48:.12),curP));
+ fpWildlifeOrientModel(g,record.x,record.z,record.yaw||0);
+ if(!animate)g.rotateZ(fallSide*Math.PI*.5);
+ g.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.82;o.material.color.multiplyScalar(.72);if(o.material.emissive)o.material.emissive.multiplyScalar(.55)}});
+ fpGrp.add(g);
+ const corpse={id:record.id,species:record.species,x:record.x,z:record.z,createdAt:record.createdAt,expiresAt:record.expiresAt,sampled:!!record.sampled,mesh:g,legs:model.legs,fallSide,fallProgress:animate?0:1,record};
+ FP.corpses.push(corpse);
+ const object={id:'corpse-'+record.id,x:corpse.x,z:corpse.z,r:2.5,type:'corpse',corpse,mesh:g};corpse.object=object;FP.objects.push(object);
+ return corpse;
+}
 function fpRestoreRemains(p){FP.corpses=[];const now=Date.now();FP.explore.remains=Array.isArray(FP.explore.remains)?FP.explore.remains:[];FP.explore.remains=FP.explore.remains.filter(r=>r&&r.expiresAt>now&&fpSpeciesDef(r.species));for(const r of FP.explore.remains)fpCreateCorpseMesh(r,false)}
-function fpKillCreature(c,cause='weapon'){if(!c||c.alive===false)return;const e=FP.ecosystem?.species.find(x=>x.id===c.species);if(e)e.population=Math.max(0,e.population-1);c.alive=false;c.health=0;c.deathCause=cause;fpRemoveLivingCreature(c);const now=Date.now(),record={id:c.id+'-'+now,creatureId:c.id,species:c.species,x:c.x,z:c.z,createdAt:now,expiresAt:now+FP_REMAINS_LIFETIME,sampled:false,fallSide:(Math.sin(c.seed||1)>=0?1:-1),yaw:c.mesh.rotation.y};FP.explore.remains=Array.isArray(FP.explore.remains)?FP.explore.remains:[];FP.explore.remains.push(record);const corpse=fpCreateCorpseMesh(record,true);if(c.mesh?.parent){fpGrp.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}if(cause==='weapon'){S.armory.kills=(S.armory.kills||0)+1;say('Wildlife defeated · remains available for field sampling')}else say('Predator kill observed · biological remains detected');fpDrawMap();save()}
-function fpCorpseUpdate(dt){const now=Date.now();for(let i=FP.corpses.length-1;i>=0;i--){const c=FP.corpses[i];if(c.fallProgress<1){c.fallProgress=Math.min(1,c.fallProgress+dt/1.35);const t=c.fallProgress,ease=1-Math.pow(1-t,3);c.mesh.rotation.z=c.fallSide*Math.PI*.5*ease;c.mesh.position.y=fpHeight(c.x,c.z,curP)+.48*(1-ease)+.12;if(c.legs)for(const leg of c.legs)leg.rotation.x*=1-ease*.08}else c.mesh.rotation.z=c.fallSide*Math.PI*.5;if(c.expiresAt<=now){fpGrp.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});if(c.object){const oi=FP.objects.indexOf(c.object);if(oi>=0)FP.objects.splice(oi,1)}FP.corpses.splice(i,1);FP.explore.remains=FP.explore.remains.filter(r=>r.id!==c.id);save()}}}
+function fpKillCreature(c,cause='weapon'){if(!c||c.alive===false)return;const e=FP.ecosystem?.species.find(x=>x.id===c.species);if(e)e.population=Math.max(0,e.population-1);c.alive=false;c.health=0;c.deathCause=cause;fpRemoveLivingCreature(c);const now=Date.now(),record={id:c.id+'-'+now,creatureId:c.id,species:c.species,x:c.x,z:c.z,createdAt:now,expiresAt:now+FP_REMAINS_LIFETIME,sampled:false,fallSide:(Math.sin(c.seed||1)>=0?1:-1),yaw:c.surfaceYaw??0};FP.explore.remains=Array.isArray(FP.explore.remains)?FP.explore.remains:[];FP.explore.remains.push(record);const corpse=fpCreateCorpseMesh(record,true);if(c.mesh?.parent){fpGrp.remove(c.mesh);c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}if(cause==='weapon'){S.armory.kills=(S.armory.kills||0)+1;say('Wildlife defeated · remains available for field sampling')}else say('Predator kill observed · biological remains detected');fpDrawMap();save()}
+function fpCorpseUpdate(dt){
+ const now=Date.now();
+ for(let i=FP.corpses.length-1;i>=0;i--){
+  const c=FP.corpses[i];
+  const progress=Math.min(1,c.fallProgress+Math.max(0,dt)/1.35);
+  c.fallProgress=progress;
+  const ease=1-Math.pow(1-progress,3);
+  fpWildlifeOrientModel(c.mesh,c.x,c.z,c.record?.yaw||0);
+  c.mesh.position.copy(fpGlobePoint(c.x,c.z,fpHeight(c.x,c.z,curP)+.48*(1-ease)+.12,curP));
+  c.mesh.rotateZ(c.fallSide*Math.PI*.5*ease);
+  if(c.legs)for(const leg of c.legs)leg.rotation.x*=1-ease*.08;
+  if(c.expiresAt<=now){
+   fpGrp.remove(c.mesh);
+   c.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});
+   if(c.object){const oi=FP.objects.indexOf(c.object);if(oi>=0)FP.objects.splice(oi,1)}
+   FP.corpses.splice(i,1);FP.explore.remains=FP.explore.remains.filter(r=>r.id!==c.id);save();
+  }
+ }
+}
 function fpCollectBiologicalSample(c){const records=fpBioRecords(),sp=fpSpeciesDef(c.species);if(!sp)return say('Unknown remains · no usable species record');if(!(FP.explore.scannedCreatures||[]).includes(c.record?.creatureId))return say('Sample unavailable · scan this exact animal before collecting its biological sample');if(records.some(r=>r.species===c.species))return say('This species has already been biologically researched');const points=biologyResearchReward(sp.role==='rare'?50:25,techLevel('xenogenomics')),entry={species:c.species,name:sp.name,planetId:curP.id,planetName:curP.name,biome:PT[curP.type]?.n||curP.type,role:sp.role,description:sp.desc,sampleCollectedAt:Date.now(),researchPoints:points,discoveryTime:FP.ecosystem?.species.find(x=>x.id===c.species)?.firstSeen||null};records.push(entry);S.bioResearchPoints+=points;c.sampled=true;if(c.record)c.record.sampled=true;FP.explore.remains=FP.explore.remains.map(r=>r.id===c.id?{...r,sampled:true}:r);fpSavePosition();fpUpdateBioMissions();save();hud();say('Biological sample secured: '+sp.name+' · +'+points+' biological research points');if(cfg.audio)uiTone(880,.2)}
 function fpCreatureUpdate(dt){
  const herbivores=FP.creatures.filter(x=>x.alive!==false&&x.role==='herbivore');
