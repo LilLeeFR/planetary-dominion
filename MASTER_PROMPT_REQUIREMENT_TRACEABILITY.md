@@ -230,3 +230,12 @@ These blockers do not mean the corresponding code is absent; they mean the requi
 - [PASS] On document visibility restoration, reset the frame timestamp and schedule exactly one new frame. This prevents a large delta spike and avoids duplicate loops.
 - [PASS] Added and CI-wired `scripts/test-performance-optimization.js`, covering the existing adaptive pixel-ratio caps, touch decoration budget, distance LOD geometry replacement/disposal, scene resource cleanup, simulation/background cadence, and the new visibility lifecycle.
 - [BLOCKED] Real iPad Safari memory pressure, thermal behavior, sustained frame-time profiling, and long-session stability still require physical hardware.
+
+
+## Stage 78 — Requirement 27: final bug audit and acceptance gate
+
+- [PASS] Added `scripts/test-final-acceptance-audit.js` as a final CI gate. It verifies byte-for-byte parity between `index.html` and `index.html.html`, parses every inline game script, checks every Node script referenced by the GitHub Actions workflow exists and is unique, and requires the browser, PostgreSQL, controls, multiplayer heartbeat, performance, acceptance, and traceability suites.
+- [PASS] The audit verifies that all 30 master-prompt sections have explicit status classifications and that physical iPad Safari, physical Xbox, manual desktop, two-device multiplayer, and production PostgreSQL blockers remain disclosed.
+- [PASS] The audit also checks that the Node runtime requirement, backend entry point, Render configuration, and Stage 78 handoff entry are present.
+- [BLOCKED] Automated CI cannot perform a human full-game visual playthrough, physical iPad Safari/Xbox testing, real two-device multiplayer, or production-account/database acceptance. These remain explicit release sign-off requirements.
+- [PENDING] The new acceptance gate must pass on the commit that adds it before this stage is marked fully CI-verified.
