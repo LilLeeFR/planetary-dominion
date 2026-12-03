@@ -72,6 +72,7 @@ Status: Merged and deployed.
 
 - Added a detailed planetary exploration suit avatar in the existing first-person scene: torso/chest armor, collar, backpack, shoulder pads, articulated forearms, gloves/fingers, legs, and boots.
 - The avatar follows player position, heading, jump height, walking/running gait, and is hidden while driving or after leaving exploration.
+- The new first-person browser test exposed unsupported T.CapsuleGeometry calls in the landed Pioneer, avatar torso, and crashed-ship POI model. Replaced all with supported cylinder/sphere composite meshes and added a regression guard so first-person entry no longer fails on the shipped Three.js build.
 - Added scripts/test-player-avatar.js to construct the avatar with a Three.js test double and verify scene registration, movement synchronization, animation, and vehicle/exit visibility.
 - Refreshed index.html.html to match the complete current index.html byte-for-byte; scripts/test-html-delivery.js now enforces this downloadable standalone artifact stays synchronized.
 - Stage 70 is pending CI, merge, and Render deployment. Physical visual review is still required.
