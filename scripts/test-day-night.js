@@ -22,6 +22,7 @@ assert.equal(stateFn(480,480).phase,0,'cycle wraps cleanly at the period boundar
 assert.equal(stateFn(-1,480).label,'NIGHT','negative legacy time normalizes safely');
 assert.ok(html.includes('updatePlanetaryDayNight(step);'),'day/night advances with the authoritative simulation tick');
 assert.ok(html.includes('S.dayCycleSeconds'),'cycle time is stored in the civilization save object');
-assert.ok(html.includes('planetSun.intensity=.035+state.daylight*1.18'),'sunlight intensity follows solar elevation');
-assert.ok(html.includes('planetAmbient.intensity=.16+state.daylight*.52'),'ambient light follows day/night');
+assert.ok(html.includes('sunIntensity:.035+d*1.18+Math.max(0,Math.min(.2,Number(stormFlash)||0))*18'),'sunlight intensity follows solar elevation and storm flashes');
+assert.ok(html.includes('ambientIntensity:.16+d*.52'),'ambient light follows day/night');
+assert.ok(html.includes('fpApplyAtmosphereVisuals(state.daylight);'),'day/night updates the shared biome/weather atmosphere');
 console.log('Stage 52 day/night regression tests passed: persisted cycle, dawn/day/dusk/night transitions, smooth daylight bounds, wraparound, and lighting integration.');

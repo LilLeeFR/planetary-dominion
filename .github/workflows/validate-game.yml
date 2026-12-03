@@ -65,6 +65,8 @@ jobs:
         run: node scripts/test-party-host-migration.js
       - name: Validate accessible password visibility controls
         run: node scripts/test-password-visibility.js
+      - name: Validate planetary atmosphere, weather, and day/night visuals
+        run: node scripts/test-atmosphere-visuals.js
       - name: Validate master-prompt acceptance matrix and CI coverage
         run: node scripts/test-master-prompt-acceptance.js
       - name: Validate backend JavaScript

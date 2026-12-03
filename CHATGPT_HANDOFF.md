@@ -635,6 +635,19 @@ Preserve secure password hashing, login/create-account validation, unique userna
 ### Quality bar
 Use polished, consistent sci-fi styling, readable typography, responsive panels, clear locked/selected/affordable states, transitions and animations. Support iPad Safari, desktop, keyboard/mouse, touchscreen, and Xbox controls. No fake buttons, placeholders, unfinished functions, or TODOs in a stage declared complete.
 
+## Stage 66 — Planetary atmosphere and day/night visual integration
+
+**In progress on PR #54:** https://github.com/LilLeeFR/planetary-dominion/pull/54
+
+- Added biome-specific atmospheric profiles for forest, grassland, agriculture, frozen, desert, volcanic, ocean, rocky, and mineral planets.
+- Sky color, atmospheric haze/fog, ambient illumination, and sunlight now blend from the saved planetary day/night state and current weather.
+- Dense weather reduces atmospheric visibility; weather tint affects both sky and fog while retaining the existing weather particle presentation and gameplay modifiers.
+- Electrical-storm/blizzard flashes are layered over the baseline solar intensity rather than directly overwriting it.
+- Changing planet biome refreshes the atmosphere even when the new planet has the same weather label.
+- Added deterministic coverage in `scripts/test-atmosphere-visuals.js`, updated the day/night regression for the shared atmosphere model, and registered the new test in CI.
+- Save schema, planetary simulation tick, weather gameplay modifiers, and existing rendering scenes remain unchanged.
+- Physical desktop/iPad visual review remains outstanding; automated state tests do not replace it.
+
 ## Instructions for the next ChatGPT conversation
 
 At the time this handoff was finalized, the latest release is Stage 65:
