@@ -739,27 +739,31 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 
 ## Stage 74 — Replayable 3D tactical space battles
 
+**Merged into `main` via PR #71:** `55e2ffdbe7788571272deb1998febd76452afb5f`.
+
+- PR CI run #614 (`47159933811`) and main CI run #615 (`47160341665`) both passed full game validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8q7g4ipgvc739jtdgg` confirmed Live.
 - Added a 3D tactical replay for active and recent Solo Play Against AI engagements using the existing Three.js renderer.
 - Five ship classes have distinct hull/wing/bridge/engine/weapon models; line, wedge, and screen formations use separate layouts.
 - Battles display moving energy projectiles, impacts, destruction effects, winner/status, and actual recorded casualties. Retreat records player-side losses.
 - Replay history is retained for ten minutes and bounded to the latest 12 engagements. Closing the viewer disposes its scene and restores the normal HUD; Escape also closes it.
 - The strategic simulation continues while the tactical view renders. Multiplayer and standard modes cannot open the viewer.
-- Added `scripts/test-tactical-space-battles.js` and Playwright coverage in `scripts/test-browser-smoke.js`. Current branch full validation is in progress.
+- Added `scripts/test-tactical-space-battles.js` and Playwright coverage in `scripts/test-browser-smoke.js`.
 - The battle outcome remains strategic; the 3D replay is not direct ship piloting or physics-based tactical combat.
 
 ## Instructions for the next ChatGPT conversation
 
-Current verified main release: Stage 73 visible orbital stations and planetary defense turrets:
-- Main commit: `ec62fbb2cec3ac277681fbace750efa43afb523a`
-- PR #70 merged; PR CI run #592 (`47157689551`) and main CI run #601 (`47158882967`) passed validation and PostgreSQL/browser integration.
-- Render deployment `dep-dc8q3ve417fc73a42an0` confirmed Live.
+Current verified main release: Stage 74 replayable 3D tactical space battles:
+- Main commit: `55e2ffdbe7788571272deb1998febd76452afb5f`
+- PR #71 merged; PR CI run #614 (`47159933811`) and main CI run #615 (`47160341665`) passed validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8q7g4ipgvc739jtdgg` confirmed Live.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–73 are merged, CI-validated, and deployed. Stage 74 tactical space battle replay is being implemented on branch `stage-74-tactical-space-battles`; do not call it complete until the full branch/PR validation and browser integration pass, it is merged, and Render Live is confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–74 are merged, CI-validated, and deployed. The Stage 74 tactical replay is complete to the automated-test extent; real-device visual review and the external tests listed in the acceptance matrix remain outstanding. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the latest verified main baseline; always verify the latest status before making a release claim.
 
