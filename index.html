@@ -3694,7 +3694,7 @@ function fpWildlifeVisualProfile(sp){
  if(role==="small"){bodyScale[0]*=.72;bodyScale[1]*=.78;bodyScale[2]*=.88}
  if(role==="flying"){bodyScale[1]*=.68;bodyScale[2]*=1.08}
  if(role==="predator")bodyScale[0]*=1.08;
- const aquatic=/shore|tidal|reef|surf|abyss|skate|ray|glider/i.test(id);
+ const aquatic=role!=="flying"&&/shore|tidal|reef|surf|abyss|skate/i.test(id);
  const crystalline=/glass|spore|wisp|halo|bell|prism|crystal|mirage|oreback/i.test(id);
  const armored=role==="rare"||/back|vault|crawler|horn|strider|shell|maw/i.test(id)||(seed%9===0);
  const hornCount=/horn|fang|prowler|stalker|maw|strider/i.test(id)?2:role==="predator"&&seed%3===0?2:role==="rare"&&seed%4===0?2:0;
