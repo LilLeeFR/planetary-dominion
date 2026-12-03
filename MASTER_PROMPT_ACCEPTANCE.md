@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 64 main merge commit `d27a9d5ab8de61f8368f618ac3c165c7240b6c58`.
+**Audit baseline:** Stage 65 main merge commit `1b6d5d3cd51b9f03a8f6c3f2c8fc5c7ac648680c`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -8,7 +8,7 @@
 
 | # | Master-prompt requirement | Status | Evidence / remaining verification |
 |---:|---|---|---|
-| 1 | Account creation/login, password reveal, confirmation, unique usernames, hashing, sessions, existing accounts | **Implemented / automated-tested** | Auth UI includes reveal/hide and confirmation; backend contract tests cover hashing/session/security. A live user-account round trip against production PostgreSQL was not performed in this audit. |
+| 1 | Account creation/login, password reveal, confirmation, unique usernames, hashing, sessions, existing accounts | **Implemented / automated-tested** | Stage 65 uses accessible inline eye/eye-off icons, dynamic labels, `aria-pressed`, and synchronized password/confirmation visibility. Stage 65 PR run #345 and main run #349 passed game validation and PostgreSQL integration jobs. Backend contract tests cover hashing/session/security; a live user-account round trip against production PostgreSQL was not performed in this audit. |
 | 2 | Solar-system, planet, and first-person camera transitions; Pioneer travel required | **Implemented / automated-tested** | Stages 49 and 54 test travel/arrival/docking and direct zoom entry. |
 | 3 | First-person walking, running, jumping, collision, finite spherical surface, physical return, saved position | **Implemented / automated-tested** | Stages 42–45 test return restrictions, movement, spherical traversal, chunk/world persistence, and wildlife state. |
 | 4 | Waystones discovered physically, saved, map-visible, optional later starting point | **Implemented / automated-tested** | Discovery/return tests plus Stage 54 preference; only discovered waystones are selectable and saved position wins on return. |
