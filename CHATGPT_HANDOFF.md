@@ -707,7 +707,7 @@ Merged into `main` via PR #63: `0b23543de981e2d8b0afcc31da9770cd9697764c`.
 - Existing saved buildings do not replay the effect; animation pauses with the simulation and stale effects are cleaned up on world switches.
 - Added `scripts/test-building-construction.js` and CI registration.
 
-### City Center and exploration exit routing — implementation in progress
+### City Center and exploration exit routing — merged and deployed
 
 - Added a biome-accented City Center plaza with central beacon, three exterior service structures, lighting, segmented walkway, and a separate Pioneer landing pad.
 - First-time exploration starts at the City Center. On later visits, saved coordinates are the default; explicitly selected City Center or discovered waystone overrides them.
@@ -725,6 +725,16 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 - Added `scripts/test-master-prompt-traceability.js` and CI registration; updated wildlife anatomy tests for gallery behavior/appearance.
 - PR CI run #537 (`47146195201`) passed full validation and PostgreSQL/browser integration.
 - Render deployment `dep-dc8p70jtqb8s73ccngb0` confirmed Live. Main push CI run #546 is being checked.
+
+
+## Stage 73 — Visible orbital stations and planetary defense turrets
+
+- Added detailed orbital station models with hub, rings, docking modules, solar panels, antenna, and lights; added planetary defense turrets with base, pedestal, rotating weapon head, barrels, and optics.
+- Player and AI station/defense levels drive physical structures. Station orbit and turret tracking pause when the simulation pauses.
+- Physical warfare visuals are limited to Solo Play Against AI; no such structures are added to multiplayer or standard modes. Rendering caps: three stations and four turrets per planet.
+- Added `scripts/test-warfare-visuals.js`, registered it in CI, and expanded Playwright to create and animate real Three.js station/turret models in Solo Play Against AI.
+- Stage 73 branch run #578 (`47149017129`) passed. PR #69 was opened but GitHub reported a merge conflict because the branch predates Stage 71 City Center. The changes are being rebased onto current main before merge.
+- This stage does not add real-time 3D tactical fleet battles; battles, retreat, blockade, and invasions remain strategic simulations.
 
 ## Instructions for the next ChatGPT conversation
 
