@@ -93,6 +93,28 @@ async function stopServer(){
   assert.notEqual(avatar.armSwing,0,'avatar arms animate during real first-person movement');
   assert.notEqual(avatar.legSwing,0,'avatar legs animate during real first-person movement');
   assert.equal(avatar.hiddenInVehicle,true,'avatar hides while driving');
+  const warfare=await page.evaluate(()=>{
+   const pid=curP.id;
+   ensureWarfare();
+   S.warfare.defenses[pid]=2;
+   S.warfare.stations[pid]=1;
+   plRefreshWarfareStructures();
+   const result={stationCount:warfareVisualGroup?.userData.stationCount||0,defenseCount:warfareVisualGroup?.userData.defenseCount||0,turretCount:warfareTurrets.length,orbitBefore:warfareOrbitGroup?.rotation.y||0,headBefore:warfareTurrets[0]?.rotation.y||0};
+   updateWarfareVisuals(1);
+   result.orbitAfter=warfareOrbitGroup?.rotation.y||0;
+   result.headAfter=warfareTurrets[0]?.rotation.y||0;
+   updateWarfareVisuals(0);
+   result.orbitPaused=warfareOrbitGroup?.rotation.y||0;
+   result.headPaused=warfareTurrets[0]?.rotation.y||0;
+   return result;
+  });
+  assert.equal(warfare.stationCount,1,'a commissioned orbital station creates a visible 3D station');
+  assert.equal(warfare.defenseCount,2,'planetary defense levels create visible surface turrets');
+  assert.equal(warfare.turretCount,2,'one physical turret is created for each visible defense level');
+  assert.ok(warfare.orbitAfter>warfare.orbitBefore,'orbital station visibly orbits the planet');
+  assert.ok(warfare.headAfter>warfare.headBefore,'planetary defense turret head animates');
+  assert.equal(warfare.orbitPaused,warfare.orbitAfter,'orbital animation pauses with zero simulation delta');
+  assert.equal(warfare.headPaused,warfare.headAfter,'turret tracking pauses with zero simulation delta');
   const touch=await browser.newPage({viewport:{width:1024,height:768},isMobile:true,hasTouch:true,deviceScaleFactor:2});
   touch.on('pageerror',error=>errors.push(error.message));
   await touch.goto(BASE,{waitUntil:'domcontentloaded'});
