@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync('index.html', 'utf8');
 const start = source.indexOf('function authSocketConnect(){');
-const end = source.indexOf('\nfunction friendsPage', start);
+const end = source.indexOf('\nasync function friendsPage', start);
 assert.ok(start >= 0 && end > start, 'online socket reconnect function is present');
 const implementation = source.slice(start, end);
 const sockets = [], timers = [];
