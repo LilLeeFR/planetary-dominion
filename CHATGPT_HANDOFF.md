@@ -1029,5 +1029,6 @@ The next handoff update will record final CI and Render status after the current
 These external checks are not simulated or marked complete by the new automated gate.
 
 ### Verification
-- The prior Stage 26 commit `be2044b8d29b93acbfe1b6443a24dd1b5fa7d0bd` is confirmed Live on Render; its GitHub Actions run #665 passed both validation and backend-integration jobs.
-- Stage 78 acceptance-gate CI and the deployment triggered by its final documentation commit must be checked before claiming this stage is verified and deployed.
+- GitHub Actions run #672 (`47174616426`) for commit `7612164a35ba137968afbec068ef065ab519fdd4` passed both jobs: the complete `validate` job, including the new final acceptance audit, and `backend-integration`, including PostgreSQL integration and desktop/touch-emulated Playwright browser smoke tests.
+- Render deployment `dep-dc8rakhm348s739s0jig` for that commit is confirmed **Live**.
+- Physical iPad Safari/Xbox, human visual review, real two-device multiplayer, and production account/database tests remain external sign-off blockers; they are not covered by CI.
