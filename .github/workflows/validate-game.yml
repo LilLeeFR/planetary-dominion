@@ -29,6 +29,8 @@ jobs:
         run: node scripts/test-wildlife-ecosystem.js
       - name: Validate species-specific wildlife anatomy and procedural visual profiles
         run: node scripts/test-wildlife-anatomy.js
+      - name: Validate first-person player avatar and locomotion animation
+        run: node scripts/test-player-avatar.js
       - name: Validate vehicle physics, suspension, damage, and persistence
         run: node scripts/test-vehicle-physics.js
       - name: Validate points of interest, discovery, and persistent rewards
