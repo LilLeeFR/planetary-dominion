@@ -47,6 +47,13 @@ assert.match(server, /n >= 8/, 'party membership is capped at eight');
 assert.match(server, /MAX_SIGNAL_BYTES = 50 \* 1024/, 'WebRTC signaling payloads are bounded');
 assert.match(server, /if \(!member\.rowCount\) return;/, 'non-members cannot signal into a party');
 assert.match(server, /allowed\.has\(originUrl\.host\)/, 'WebSocket origins are restricted');
+assert.match(server, /CREATE TABLE IF NOT EXISTS party_host_claims/, 'host election claims persist in PostgreSQL');
+assert.match(server, /message\\.type === 'party-host-election'/, 'host elections use an authenticated WebSocket message');
+assert.match(server, /SELECT code FROM parties WHERE code=\\$1 FOR UPDATE/, 'concurrent host elections serialize on the party row');
+assert.match(server, /ON CONFLICT\\(party_code,session_id\\) DO UPDATE/, 'each game session has one host claim');
+assert.match(server, /INTERVAL '12 seconds'/, 'abandoned election claims expire for recovery retry');
+assert.match(server, /ws\\.connectionId = crypto\\.randomUUID\\(\\)/, 'election claims distinguish simultaneous browser connections');
+assert.match(html, /mpHandlePartyHostElection\\(message\\)/, 'client only promotes after processing server election result');
 
 // Cross-system guards are deliberately verified alongside their dedicated
 // behavioral suites, so the final workflow cannot silently omit a subsystem.
