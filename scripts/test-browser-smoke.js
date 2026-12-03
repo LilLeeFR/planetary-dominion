@@ -117,6 +117,26 @@ async function stopServer(){
   assert.ok(warfare.headAfter>warfare.headBefore,'planetary defense turret head animates');
   assert.equal(warfare.orbitPaused,warfare.orbitAfter,'orbital animation pauses with zero simulation delta');
   assert.equal(warfare.headPaused,warfare.headAfter,'turret tracking pauses with zero simulation delta');
+  const tactical=await page.evaluate(()=>{
+   if(!soloAIEnabled())throw new Error('tactical battle viewer must remain in Solo Play Against AI');
+   if(!S.factions?.length)initializeFactions(true);
+   const enemy=S.factions[0];
+   S.playerFleet={scout:2,frigate:1,destroyer:1,cruiser:0,carrier:0,formation:'wedge',strategy:'aggressive'};
+   enemy.fleet={scout:1,frigate:1,destroyer:1,cruiser:0,carrier:0,formation:'line',strategy:'balanced'};
+   const battle=startWarBattle({id:'player',name:'Player',fleet:S.playerFleet},enemy,enemy.home,'space');
+   if(!battle)throw new Error('test fleet battle could not be created');
+   if(!window.viewWarBattle(battle.id))throw new Error('tactical battle viewer refused a valid Solo AI battle');
+   const result={active:!!warBattleView,ships:warBattleView?.ships.length||0,projectiles:warBattleView?.projectiles.length||0,sceneChildren:warBattleView?.scene.children.length||0};
+   updateWarBattleView(.016);
+   window.closeWarBattleView();
+   result.closed=warBattleView===null;
+   return result;
+  });
+  assert.equal(tactical.active,true,'the 3D tactical battle view opens for a Solo AI battle');
+  assert.ok(tactical.ships>=4,'both fleets are represented by visible 3D ship models');
+  assert.equal(tactical.projectiles,8,'visible energy projectiles are created for both fleets');
+  assert.ok(tactical.sceneChildren>tactical.ships,'the tactical scene includes the planet, stars, lighting and effects');
+  assert.equal(tactical.closed,true,'closing tactical view disposes the scene and restores the normal game interface');
   const touch=await browser.newPage({viewport:{width:1024,height:768},isMobile:true,hasTouch:true,deviceScaleFactor:2});
   touch.on('pageerror',error=>errors.push(error.message));
   await touch.goto(BASE,{waitUntil:'domcontentloaded'});
