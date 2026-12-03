@@ -12,6 +12,7 @@ const required=[
  'authPassConfirm','Show password','function fpCanEnterExploration','function planetaryDayNightState',
  'function fpWildlifeReproductionTick','function fpHydrologyAt','function fpWeatherEffects',
  'function fpVehiclePhysicsUpdate','function fpProjectileTick','function armoryTick',
+ 'function fpBuildArrivalCityCenter','function fpInsideArrivalCityCenter',
  'function equipmentSimulationPaused','function fpBioMissionCatalog','function buildMineAtDeposit',
  'function controlsPanel(page)','function buildStandaloneGameHTML','function downloadGameHTML',
  'vehicleEngineering','surveyArray','xenogenomics','adaptiveEcology','discoveredWaystones',
@@ -25,6 +26,7 @@ assert.ok(server.includes('SESSION_SECRET'),'session signing secret is required'
 const commands=[...workflow.matchAll(/run:\s*node\s+(scripts\/[^\s]+)/g)].map(m=>m[1]);
 assert.ok(commands.length>=20,'full regression suite remains registered in CI');
 for(const path of commands)assert.ok(fs.existsSync(path),'CI script is missing: '+path);
+assert.ok(commands.includes('scripts/test-arrival-city-center.js'),'arrival city center and exit-routing regression is registered in CI');
 for(const heading of ['Requirement-by-requirement status','External verification still required','Stage and source-of-truth notes'])assert.ok(acceptance.includes(heading),'acceptance matrix missing '+heading);
 for(const term of ['iPad Safari','Xbox controller','Live production PostgreSQL','physical device'])assert.ok(acceptance.includes(term),'external limitation is not disclosed: '+term);
 console.log('Stage 59 master-prompt acceptance audit passed: inline JavaScript parses; required gameplay/security integrations exist; every CI script resolves; and external device/live-database blockers are explicitly recorded.');
