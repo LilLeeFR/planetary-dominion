@@ -786,3 +786,20 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 - Playwright browser smoke coverage verifies the moving route marker, camera tracking, control visibility, stop-follow, and clean reset.
 - Updated index.html.html to exactly match the complete index.html.
 - Main-branch CI run #630 and latest main run #637 passed; the current Render release is confirmed Live.
+
+
+## Development batch 2 — master-prompt stages 4–6 audit
+
+**Audit result:** All three requirements were already implemented on the verified `main` baseline; no gameplay code rewrite was necessary.
+
+- **Stage 4 — Planetary waystones:** The existing terrain chunk builder creates biome-surface waystones with a distinctive multi-part physical model and stable planet/chunk IDs. Nearby physical discovery records the waystone in the planet's saved `discoveredWaystones` collection, records its map location, saves exploration state, and redraws the map. Only discovered waystones are eligible for later starting-location selection; saved last position remains the default unless a discovered waystone or City Center is explicitly selected.
+- **Stage 5 — Procedural spherical terrain:** The existing surface uses deterministic terrain chunks and spherical coordinate normalization. Longitude seams wrap, pole crossings preserve physical direction and tangent movement, chunk decorations use stable seeds, chunk landmark state persists across unload/revisit, overlapping chunk landmarks are deduplicated, and spherical hydrology supplies rivers, lakes, frozen water, and dry channels.
+- **Stage 6 — Planetary points of interest:** Existing biome-specific catalogs create distinct monuments, ruins, research outposts, crashed craft, geological formations, and supply caches. POI discovery is gated by explored map cells; POI map records retain category/biome/description/claimed state. Searchable containers award category-specific existing resources, persist their claimed state, and reject repeat rewards. The POI catalog is attached to the surface chunk system rather than exposed as named orbital markers.
+
+**Verification evidence on current main HEAD `cd764430df10ad9e4f35706cee66cb304905a4c3`:**
+- GitHub Actions main run #639 (`47164370788`) completed successfully. Both `validate` and `backend-integration` jobs passed.
+- The passing validation job included the spherical terrain/pole/chunk persistence test, deployment map filtering, physical exploration exit restrictions, POI discovery/reward test, City Center/map-routing test, spherical hydrology test, and continuous exploration-entry/waystone-start test.
+- The passing integration job included PostgreSQL account/save/friends/party tests and desktop plus touch-emulated Playwright browser smoke tests.
+- Existing Render service baseline was confirmed Live at `dep-dc8qhaqths7c73e6lsfg` before this documentation update.
+
+**Limitations:** These automated tests do not replace human visual review of waystone/POI art, full-circumference play on real hardware, physical iPad Safari performance testing, or physical Xbox controller testing. No new runtime behavior was introduced in this batch because the audited implementation already met the recorded automated acceptance scope.
