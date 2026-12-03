@@ -59,6 +59,8 @@ jobs:
         run: node scripts/test-online-socket-reconnect.js
       - name: Validate party WebRTC session recovery
         run: node scripts/test-party-webrtc-recovery.js
+      - name: Validate live party member presence
+        run: node scripts/test-party-presence.js
       - name: Validate master-prompt acceptance matrix and CI coverage
         run: node scripts/test-master-prompt-acceptance.js
       - name: Validate backend JavaScript
