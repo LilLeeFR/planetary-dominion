@@ -772,3 +772,13 @@ Preserve the existing account/security, cloud/local saves, multiplayer/friends/p
 When the user gives the exact command START CODING, audit the entire current game against their latest master development prompt and continue all remaining work packages without stopping after each stage or waiting for repeated CONTINUE messages. Make targeted changes on separate branches, run the full project checks, review diffs, merge only complete work, verify Render Live, and keep this handoff, acceptance matrix, and full-project ZIP current. Never claim a feature or stage is complete if it is partial.
 
 Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or two-device multiplayer testing unless those tests were actually performed. Automated contract tests do not replace live database or real-device testing.
+
+
+## Stage 75 — Travelling Pioneer camera follow
+
+- PR #72 merged to main as `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`.
+- PR workflow run #629 (`47162755460`) passed both full game validation and PostgreSQL/browser integration.
+- Added a Follow traveling Pioneer action to the ship panel while in transit. The solar-system camera follows the live ship marker along the route; zoom and orbit remain available. Manual pan and planet selection release follow, and follow automatically ends when transit ends.
+- Playwright browser smoke coverage verifies the moving route marker, camera tracking, control visibility, stop-follow, and clean reset.
+- Updated index.html.html to exactly match the complete index.html.
+- Main-branch CI and Render deployment are being verified; do not claim the release live until the new deployment reports Live.
