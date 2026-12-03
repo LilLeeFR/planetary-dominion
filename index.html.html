@@ -1207,7 +1207,7 @@ function warBattleViewDispose(v){
  if(!v)return;
  if(v.overlay?.parentNode)v.overlay.parentNode.removeChild(v.overlay);
  v.scene?.traverse?.(o=>{if(o.geometry)o.geometry.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material.dispose?.()}});
- for(const [el,display] of Object.entries(v.ui||{})){if(el)el.style.display=display}
+ for(const item of v.ui||[]){if(item?.element)item.element.style.display=item.display}
 }
 window.closeWarBattleView=function(){
  if(!warBattleView)return;
@@ -1237,7 +1237,7 @@ window.viewWarBattle=function(id){
  const details=document.createElement("span");details.textContent="Fleet formations · visible energy fire · collision impacts · recorded losses";
  const close=document.createElement("button");close.type="button";close.textContent="EXIT TACTICAL VIEW";close.style.cssText="pointer-events:auto;min-height:44px;padding:10px 16px;border:1px solid #9de7ff;border-radius:9px;background:#0c3852;color:#fff;font-weight:800";close.onclick=()=>window.closeWarBattleView();
  foot.append(details,close);overlay.append(head,foot);document.body.append(overlay);
- const ui={};for(const el of [top,bar,pan,labels]){ui[el]=el.style.display;el.style.display="none"}
+ const ui=[];for(const el of [top,bar,pan,labels]){ui.push({element:el,display:el.style.display});el.style.display="none"}
  warBattleView={battleId:b.id,b,scene,camera,ships,projectiles,startedAt:performance.now(),overlay,status,ui,planet};
  return true;
 };
