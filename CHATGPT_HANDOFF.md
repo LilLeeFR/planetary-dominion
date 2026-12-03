@@ -680,7 +680,7 @@ Implemented on `stage-69-wildlife-anatomy-detail`; awaiting CI verification, mer
 - Expanded the procedural creature model with eye sockets/pupils/highlights, snout, mouth and animated jaw, species markings, dorsal crests, armor plates, horns, role-specific feet/claws/hooves, antennae, aquatic gills/fins, and more developed flying membranes/spars/tips.
 - Extended `fpWildlifeAnimate` for jaw, antennae, dorsal details, fins, wings, legs, body, head, and tail motion.
 - Corrected the in-game Field Guide's stale limitations text: hydrology, biome-aware atmosphere, weather/day-night, and solo AI planetary capture are already implemented; Pioneer travel remains route/timer based, not manual free-flight.
-- Added `scripts/test-wildlife-anatomy.js` and CI registration. Local source checks confirm inline JavaScript syntax, test syntax, all 42 profiles, five silhouette classes, 19 body proportion variants, and no aquatic gills assigned to flying species. Full automated validation is still required in CI.
+- Added `scripts/test-wildlife-anatomy.js` and CI registration. Pre-CI source checks confirm inline JavaScript syntax, test syntax, all 42 profiles, five silhouette classes, 19 body proportion variants, and no aquatic gills assigned to flying species. Full automated validation is still required in CI.
 - Human visual review remains outstanding; the source-level anatomy test cannot certify final visual quality or iPad performance.
 
 ## Instructions for the next ChatGPT conversation
