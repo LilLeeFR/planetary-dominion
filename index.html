@@ -1053,7 +1053,7 @@ function tickWarfare(dt){if(!soloAIEnabled())return;ensureWarfare();const now=Da
 // No dedicated game server is bundled. Players exchange one-time SDP offer/answer text to establish
 // direct peer connections. Host is authoritative; guests submit shared-state proposals and receive
 // validated snapshots. One shared player civilization is cooperative across connected clients.
-const MP={role:null,session:null,playerId:null,name:"Player",hostName:"Host",players:[],peers:new Map(),pendingHost:null,revision:0,lastSync:0,lastHash:"",lastProposalHash:"",syncing:false,connected:false,closedReason:"",maxPlayers:8};
+const MP={role:null,session:null,playerId:null,name:"Player",hostName:"Host",players:[],peers:new Map(),pendingHost:null,revision:0,lastSync:0,lastHash:"",lastProposalHash:"",syncing:false,connected:false,closedReason:"",maxPlayers:8,reconnectAttempts:0,reconnectTimer:null,reconnectPending:false};
 function mpEscape(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function mpConnectedCount(){let n=0;for(const c of MP.peers.values())if(c&&c.readyState==="open")n++;return n}
 function mpStatus(){if(!MP.role)return"Not in a multiplayer session";if(MP.role==="host")return"Host · "+mpConnectedCount()+" / 7 guests connected";if(MP.role==="client")return MP.connected?"Connected to host · shared civilization":"Connecting to host";return MP.closedReason||"Disconnected"}
@@ -1061,13 +1061,13 @@ function mpPanel(){let rows=(MP.players||[]).map(x=>"<li>"+mpEscape(x.name)+(x.i
 let h="<h3>Stage 9 — Multiplayer</h3><div class='mpstatus'><b>"+mpEscape(mpStatus())+"</b><br>Up to eight players · direct WebRTC connection · shared cooperative civilization</div><p><b>Lobby:</b> "+mpEscape(MP.session||"Not created")+"</p><p><b>Players</b></p><ul>"+rows+"</ul>";
 if(!MP.role)h+="<p>Host a new or current world, or join a host using their invitation text.</p><label>Player name</label><input id='mpName' class='mpwide' maxlength='24' value='Player'><label>Lobby name</label><input id='mpLobby' class='mpwide' maxlength='32' value='Dominion Lobby'><button onclick='mpHostLobby()'>Host multiplayer game</button><hr><label>Host invitation (paste offer)</label><textarea id='mpOfferIn' placeholder='Paste the host invitation JSON here'></textarea><button onclick='mpJoinLobby()'>Join lobby / create answer</button><label>Your answer (send this back to host)</label><textarea id='mpAnswerOut' readonly placeholder='Your answer will appear here'></textarea><button onclick='mpCopy(&quot;mpAnswerOut&quot;)'>Copy answer</button>";
 else if(MP.role==="host")h+="<p>Create an invitation for each guest, one at a time. The guest sends their answer back for you to paste below.</p><button onclick='mpCreateInvite()' "+(mpConnectedCount()>=7?"disabled":"")+">Create guest invitation ("+mpConnectedCount()+" / 7)</button><label>Invitation to send to guest</label><textarea id='mpOfferOut' readonly placeholder='Create an invitation'></textarea><button onclick='mpCopy(&quot;mpOfferOut&quot;)'>Copy invitation</button><label>Guest answer (paste here)</label><textarea id='mpAnswerIn' placeholder='Paste guest answer JSON here'></textarea><button onclick='mpAcceptAnswer()'>Connect guest</button><button onclick='mpRefreshPanel()'>Refresh player list</button><button onclick='mpLeave()'>End multiplayer session</button>";
-else h+="<p>World state, buildings, resources, planet ownership, research, ships, and trade routes synchronize through the host.</p>"+(MP.connected?"":"<label>Your answer (send this back to host)</label><textarea id='mpAnswerOut' readonly></textarea><button onclick='mpCopy(&quot;mpAnswerOut&quot;)'>Copy answer</button>")+"<button onclick='mpRefreshPanel()'>Refresh status</button><button onclick='mpLeave()'>Leave session</button>";
+else h+="<p>World state, buildings, resources, planet ownership, research, ships, and trade routes synchronize through the host.</p>"+(MP.connected?"":(MP.role==="disconnected"&&ONLINE.party&&MP.hostName?"<button onclick='mpRequestPartyReconnect()'>Reconnect to host</button>":"<label>Your answer (send this back to host)</label><textarea id='mpAnswerOut' readonly></textarea><button onclick='mpCopy(&quot;mpAnswerOut&quot;)'>Copy answer</button>"))+"<button onclick='mpRefreshPanel()'>Refresh status</button><button onclick='mpLeave()'>Leave session</button>";
 if(MP.role==="host"&&ONLINE.party){const opts=ONLINE.party.members.filter(x=>x.username.toLowerCase()!==String(ONLINE.user?.username||"").toLowerCase()).map(x=>"<option value=\""+mpEscape(x.username)+"\">"+mpEscape(x.username)+"</option>").join("");h+="<hr><h4>Invite a party friend</h4><select id=\"partyFriendSelect\">"+opts+"</select><button onclick=\"mpInvitePartyMember(document.getElementById('partyFriendSelect').value)\">Invite selected friend to this game</button><p><small>Party invitations establish the encrypted peer-to-peer game connection; the host controls the shared civilization state.</small></p>"}h+="<hr><p><small>Without a party, the original manual WebRTC offer/answer method remains available. Direct peer connections may be blocked by some networks; a TURN relay is not bundled.</small></p>";show(h)}
 function mpRefreshPanel(){mpPanel()}
 function mpEnsureRtc(){if(!window.RTCPeerConnection||!window.RTCSessionDescription)return say("This browser does not support WebRTC multiplayer");if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.protocol!=="file:")say("WebRTC may require a secure HTTPS page")}
 function mpWaitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==="complete")return resolve();let done=false;const finish=()=>{if(done)return;done=true;pc.removeEventListener("icegatheringstatechange",check);resolve()};const check=()=>{if(pc.iceGatheringState==="complete")finish()};pc.addEventListener("icegatheringstatechange",check);setTimeout(finish,9000)})}
 function mpNewPc(){const ice=Array.isArray(window.PD_ICE_SERVERS)&&window.PD_ICE_SERVERS.length?window.PD_ICE_SERVERS:[{urls:"stun:stun.l.google.com:19302"}];return new RTCPeerConnection({iceServers:ice})}
-function mpSetupChannel(ch,id,isHost){MP.peers.set(id,ch);ch.onopen=()=>{if(isHost){mpSend(ch,{type:"WELCOME",hostId:MP.playerId,session:MP.session,revision:MP.revision});mpSend(ch,mpSnapshot())}else{MP.connected=true;mpSend(ch,{type:"HELLO",id:MP.playerId,name:MP.name,session:MP.session});say("Connected to multiplayer host");mpPanel()}};ch.onmessage=e=>{try{mpReceive(id,JSON.parse(e.data))}catch(err){console.warn("Multiplayer packet rejected",err)}};ch.onclose=()=>{MP.peers.delete(id);if(isHost){MP.players=MP.players.filter(x=>x.id!==(ch._pdPlayerId||id));mpBroadcast({type:"PLAYERS",players:MP.players});say("A guest disconnected")}else{MP.connected=false;MP.role="disconnected";MP.closedReason="Host connection lost";say(MP.closedReason)}if(pan.style.display==="block")mpPanel()};ch.onerror=()=>say("A multiplayer connection reported an error")}
+function mpSetupChannel(ch,id,isHost){MP.peers.set(id,ch);ch.onopen=()=>{if(isHost){mpSend(ch,{type:"WELCOME",hostId:MP.playerId,session:MP.session,revision:MP.revision});mpSend(ch,mpSnapshot())}else{MP.connected=true;MP.reconnectAttempts=0;MP.reconnectPending=false;if(MP.reconnectTimer){clearTimeout(MP.reconnectTimer);MP.reconnectTimer=null}mpSend(ch,{type:"HELLO",id:MP.playerId,name:MP.name,session:MP.session});say("Connected to multiplayer host");mpPanel()}};ch.onmessage=e=>{try{mpReceive(id,JSON.parse(e.data))}catch(err){console.warn("Multiplayer packet rejected",err)}};ch.onclose=()=>{const active=MP.peers.get(id)===ch;if(active)MP.peers.delete(id);if(isHost){if(!active)return;MP.players=MP.players.filter(x=>x.id!==(ch._pdPlayerId||id));mpBroadcast({type:"PLAYERS",players:MP.players});say("A guest disconnected")}else{if(!active)return;MP.connected=false;MP.role="disconnected";MP.closedReason="Host connection lost";say(MP.closedReason);mpSchedulePartyReconnect()}if(pan.style.display==="block")mpPanel()};ch.onerror=()=>say("A multiplayer connection reported an error")}
 function mpSend(ch,obj){if(ch&&ch.readyState==="open")try{ch.send(JSON.stringify(obj))}catch(e){console.warn("Multiplayer send failed",e)}}
 function mpBroadcast(obj,except){for(const [id,ch] of MP.peers)if(id!==except)mpSend(ch,obj)}
 function mpAddPlayer(id,name){let p=MP.players.find(x=>x.id===id);if(!p){p={id,name:name||"Guest",joined:Date.now()};MP.players.push(p)}else if(name)p.name=name;MP.players=MP.players.slice(0,8);mpBroadcast({type:"PLAYERS",players:MP.players});}
@@ -1124,8 +1124,88 @@ async function mpAcceptAnswer(){if(MP.role!=="host"||!MP.pendingHost)return say(
 async function mpJoinLobby(){mpEnsureRtc();if(!window.RTCPeerConnection)return;try{const offer=JSON.parse(document.getElementById("mpOfferIn").value);if(offer.type!=="PD_OFFER"||!offer.sdp)throw Error("Invalid host invitation");MP.role="client";MP.revision=0;MP.name=(document.getElementById("mpName")?.value||ONLINE.user?.username||"Player").trim().slice(0,24)||"Player";MP.playerId="player-"+Math.random().toString(36).slice(2,10);MP.session=offer.session;MP.hostId=offer.hostId;MP.players=[{id:offer.hostId,name:"Host",host:true}];const pc=mpNewPc();MP.connectionPc=pc;pc.ondatachannel=e=>mpSetupChannel(e.channel,"host",false);pc.onconnectionstatechange=()=>{if(["failed","closed"].includes(pc.connectionState)){MP.connected=false;MP.closedReason="Connection failed or closed";if(pan.style.display==="block")mpPanel()}};await pc.setRemoteDescription(new RTCSessionDescription(offer.sdp));const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await mpWaitIce(pc);document.getElementById("mpAnswerOut").value=JSON.stringify({type:"PD_ANSWER",session:MP.session,guestId:MP.playerId,name:MP.name,sdp:pc.localDescription});say("Answer ready. Send it to the host");mpPanel();const out=document.getElementById("mpAnswerOut");if(out)out.value=JSON.stringify({type:"PD_ANSWER",session:MP.session,guestId:MP.playerId,name:MP.name,sdp:pc.localDescription})}catch(e){say("Could not join lobby: "+e.message)}}
 const MP_PARTY_PCS=new Map();
 function partySignal(to,signal){if(!ONLINE.ws||ONLINE.ws.readyState!==1||!ONLINE.party)throw Error('Party presence is not connected. Reopen Friends Party and retry.');ONLINE.ws.send(JSON.stringify({type:'signal',code:ONLINE.party.code,to,signal}))}
+function mpSchedulePartyReconnect(){
+ if(MP.role!=="disconnected"||!ONLINE.party||!MP.hostName||MP.reconnectPending||MP.reconnectTimer||MP.reconnectAttempts>=5)return;
+ const delay=Math.min(16000,1000*Math.pow(2,MP.reconnectAttempts));
+ MP.reconnectAttempts++;
+ MP.reconnectTimer=setTimeout(()=>{
+  MP.reconnectTimer=null;
+  if(MP.role!=="disconnected"||!ONLINE.party)return;
+  try{
+   partySignal(MP.hostName,{kind:"reconnect-request",session:MP.session,playerId:MP.playerId});
+   MP.reconnectPending=true;
+   say("Requesting a fresh multiplayer connection…");
+   MP.reconnectTimer=setTimeout(()=>{MP.reconnectTimer=null;MP.reconnectPending=false;mpSchedulePartyReconnect()},5000);
+  }catch(error){
+   MP.reconnectPending=false;
+   mpSchedulePartyReconnect();
+  }
+ },delay);
+}
+function mpRequestPartyReconnect(){
+ if(MP.role!=="disconnected"||!ONLINE.party||!MP.hostName)return say("Reconnect is available while you are in a party with the original host online.");
+ MP.reconnectAttempts=0;
+ MP.reconnectPending=false;
+ if(MP.reconnectTimer){clearTimeout(MP.reconnectTimer);MP.reconnectTimer=null}
+ mpSchedulePartyReconnect();
+}
 async function mpInvitePartyMember(username){if(MP.role!=='host'||!ONLINE.party)return say('Create a party and host a multiplayer game first');if(!username)return say('Choose a friend to invite');try{if(mpConnectedCount()>=7)return say('The lobby is full');const target=String(username).toLowerCase(),pc=mpNewPc(),id='party-'+Math.random().toString(36).slice(2,10),ch=pc.createDataChannel('planetary-dominion',{ordered:true});mpSetupChannel(ch,id,true);MP_PARTY_PCS.set(target,{pc,id});pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))MP_PARTY_PCS.delete(target)};const offer=await pc.createOffer();await pc.setLocalDescription(offer);await mpWaitIce(pc);partySignal(target,{kind:'offer',sdp:pc.localDescription,guestId:id,session:MP.session});say('Game invitation sent to '+username)}catch(e){say('Could not invite friend: '+e.message)}}
-async function mpHandlePartySignal(msg){if(!msg||!msg.signal||!msg.code)return;const sig=msg.signal,from=String(msg.fromKey||msg.from||'').toLowerCase();if(sig.kind==='offer'){if(MP.role==='host')return;MP.role='client';MP.name=ONLINE.user?.username||'Player';MP.playerId='party-player-'+Math.random().toString(36).slice(2,10);MP.session=sig.session||('party-'+msg.code);MP.revision=0;MP.players=[{id:from,name:msg.from,host:true}];const pc=mpNewPc();MP.connectionPc=pc;pc.ondatachannel=e=>mpSetupChannel(e.channel,'host',false);pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)){MP.connected=false;MP.closedReason='Party host connection failed';if(pan.style.display==='block')mpPanel()}};await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await mpWaitIce(pc);partySignal(from,{kind:'answer',sdp:pc.localDescription,guestId:MP.playerId,session:MP.session});menuOpen?closeMenu():null;say('Joining '+msg.from+'’s Planetary Dominion game…')}else if(sig.kind==='answer'&&MP.role==='host'){const entry=MP_PARTY_PCS.get(from);if(!entry)return;await entry.pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));say(msg.from+' is connecting to the game')}}
+async function mpHandlePartySignal(msg){
+ if(!msg||!msg.signal||!msg.code)return;
+ const sig=msg.signal,from=String(msg.fromKey||msg.from||'').toLowerCase();
+ if(sig.kind==='reconnect-request'&&MP.role==='host'){
+  if(!MP.session||sig.session!==MP.session)return;
+  const old=MP_PARTY_PCS.get(from);
+  if(old&&old.pc)try{old.pc.close()}catch(_){}
+  if(mpConnectedCount()>=7&&!old)return;
+  const pc=mpNewPc(),id='party-reconnect-'+Math.random().toString(36).slice(2,10);
+  const ch=pc.createDataChannel('planetary-dominion',{ordered:true});
+  mpSetupChannel(ch,id,true);
+  MP_PARTY_PCS.set(from,{pc,id});
+  pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)){if(MP_PARTY_PCS.get(from)?.pc===pc)MP_PARTY_PCS.delete(from)}};
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await mpWaitIce(pc);
+  partySignal(from,{kind:'offer',sdp:pc.localDescription,guestId:id,session:MP.session,reconnect:true});
+  say('Sending a fresh connection to '+msg.from);
+  return;
+ }
+ if(sig.kind==='offer'){
+  if(MP.role==='host')return;
+  if(MP.role==='disconnected'&&MP.session&&sig.session!==MP.session)return;
+  if(MP.connectionPc)try{MP.connectionPc.close()}catch(_){}
+  const wasReconnect=MP.role==='disconnected';
+  MP.role='client';
+  MP.name=MP.name||ONLINE.user?.username||'Player';
+  MP.playerId=MP.playerId||('party-player-'+Math.random().toString(36).slice(2,10));
+  MP.hostName=msg.from;
+  MP.session=sig.session||('party-'+msg.code);
+  if(!wasReconnect)MP.revision=0;
+  MP.reconnectPending=wasReconnect;
+  if(MP.reconnectTimer){clearTimeout(MP.reconnectTimer);MP.reconnectTimer=null}
+  MP.players=[{id:from,name:msg.from,host:true}];
+  const pc=mpNewPc();MP.connectionPc=pc;
+  pc.ondatachannel=e=>mpSetupChannel(e.channel,'host',false);
+  pc.onconnectionstatechange=()=>{
+   if(['failed','closed'].includes(pc.connectionState)){
+    MP.connected=false;MP.closedReason='Party host connection failed';
+    if(pan.style.display==='block')mpPanel();
+    if(MP.role==='client'){MP.role='disconnected';mpSchedulePartyReconnect()}
+   }
+  };
+  await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+  const answer=await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  await mpWaitIce(pc);
+  partySignal(from,{kind:'answer',sdp:pc.localDescription,guestId:MP.playerId,session:MP.session});
+  menuOpen?closeMenu():null;
+  say(wasReconnect?'Rejoining '+msg.from+'’s Planetary Dominion game…':'Joining '+msg.from+'’s Planetary Dominion game…');
+ }else if(sig.kind==='answer'&&MP.role==='host'){
+  const entry=MP_PARTY_PCS.get(from);if(!entry||entry.pc.signalingState!=='have-local-offer')return;
+  await entry.pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+  say(msg.from+' is connecting to the game');
+ }
+}
 async function mpCopy(id){const e=document.getElementById(id);if(!e)return;try{await navigator.clipboard.writeText(e.value);say("Signaling text copied")}catch(err){e.focus();e.select();say("Text selected; use Copy")}}
 async function mpLeave(){
  // Preserve the latest local snapshot before tearing down the shared session.
