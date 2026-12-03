@@ -38,3 +38,10 @@ assert.ok(extract('updatePlanetaryDayNight').includes('planetaryDayNightState'),
 assert.ok(extract('fpWeatherApply').includes('FP_WEATHER.points.visible')&&extract('fpWeatherApply').includes('fpApplyAtmosphereVisuals'),'weather changes particles, atmosphere and fog in the live environment');
 assert.ok(html.includes('new T.MeshStandardMaterial')&&html.includes('metalness:')&&html.includes('roughness:'),'major 3D assets support physically based material properties');
 console.log('Graphics quality audit passed: distinct building silhouettes, functional structures, spherical terrain, planetary surfaces, deposits, atmosphere, weather, day/night lighting, and material systems.');
+
+const terrainStart=html.indexOf('function fpBuildTerrainChunk('),terrainEnd=html.indexOf('// Deterministic, chunk-local decoration',terrainStart),terrain=html.slice(terrainStart,terrainEnd);
+assert.ok(terrain.includes('computeVertexNormals()'),'terrain computes surface normals before shading');
+assert.ok(terrain.includes('const normals=geo.attributes.normal,vertexColors=geo.attributes.color'),'terrain applies slope-aware vertex shading');
+assert.ok(terrain.includes('cliffColor=new T.Color'),'terrain exposes biome-specific cliff colors');
+assert.ok(terrain.includes('vertexColors.needsUpdate=true'),'slope shading updates the vertex color buffer');
+assert.ok(terrain.includes('MeshStandardMaterial({vertexColors:true,roughness:.94,metalness:.015'),'terrain uses a rough physically based surface material');
