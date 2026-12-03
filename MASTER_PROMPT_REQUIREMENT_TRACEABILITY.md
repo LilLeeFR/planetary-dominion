@@ -139,7 +139,7 @@ This document expands the high-level acceptance matrix into a numbered checklist
 
 - [PASS] Fleet classes/composition, strategic battle resolution, ship losses, retreat, blockade, invasion, defense ratings, orbital-station levels, capture, and AI-versus-AI conflict are implemented in Solo Play Against AI.
 - [PASS] Physical orbital station models and planetary defense turrets are rendered from player/AI station and defense levels; station orbit and turret-head tracking animate in planet view. Rendering is capped at three station models and four turrets per planet for performance; PR #70 and main CI passed, and Render deployment `dep-dc8q3ve417fc73a42an0` is Live.
-- [CODED] Stage 74 adds a replayable 3D tactical view with five ship classes, formation layouts, visible energy projectiles, impacts, destruction effects, and recorded fleet losses/retreat. The replay uses the existing renderer and does not pause the strategic simulation; full branch/browser validation is pending.
+- [PASS] Stage 74 adds a replayable 3D tactical view with five ship classes, line/wedge/screen formations, visible energy projectiles, impacts, destruction effects, and recorded fleet losses/retreat. The replay uses the existing renderer and does not pause the strategic simulation. PR #71 run #614 and main run #615 passed full validation and PostgreSQL/browser integration; Render deployment `dep-dc8q7g4ipgvc739jtdgg` is Live.
 - [LIMIT] Strategic battle resolution remains authoritative; the 3D tactical view visualizes the saved fleet snapshots and recorded result. It does not provide direct ship piloting or physics-based tactical combat.
 - [PASS] AI warfare is not enabled in multiplayer or standard modes.
 
