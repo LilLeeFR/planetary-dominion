@@ -1945,9 +1945,9 @@ function fpInteract(){if(!FP.active)return;let nearest=null,dist=5.25;for(const 
  S.inv[resource]=(Number(S.inv[resource])||0)+amount;FP.explore.claimedPOIs.push(nearest.id);d.claimed=true;if(nearest.mesh){nearest.mesh.userData.claimed=true;nearest.mesh.traverse(o=>{if(o.material?.emissive)o.material.emissive.setHex(0x101719)})}fpMapRecordLocation(nearest);fpSavePosition();save();hud();say((d.name||'Site')+' searched: +'+amount+' '+resource+'. Rewards are saved and cannot be claimed twice.');
  }else{const d=nearest.data;say((d.resource||"Resource")+" deposit · remaining "+Math.round(d.remaining??d.quantity??0)+". Surface inspection only.")}}
 // STAGE 14 — scanner only recognizes living animal entities in the player's forward view.
-function fpScannerTarget(){if(!FP.active||FP.vehicle||!FP.creatures.length)return null;const dir=new T.Vector3();camPl.getWorldDirection(dir);let best=null,bestScore=Infinity;for(const c of FP.creatures){if(c.alive===false||!c.mesh||!c.mesh.visible)continue;const aim=new T.Vector3(c.x,fpHeight(c.x,c.z,curP)+(c.role==="flying"?2.1:.85),c.z),to=aim.sub(camPl.position),distance=to.length();const scanRange=34*(1+explorationUpgradeLevel("scanner")*.20)*scannerResearchMultiplier(techLevel("surveyArray"));if(distance>scanRange||distance<1.4)continue;const dot=dir.dot(to.normalize());if(dot<.965)continue;const score=distance+(1-dot)*90;if(score<bestScore){bestScore=score;best=c}}return best}
+function fpScannerTarget(){if(!FP.active||FP.vehicle||!FP.creatures.length)return null;const dir=new T.Vector3();camPl.getWorldDirection(dir);let best=null,bestScore=Infinity;for(const c of FP.creatures){if(c.alive===false||!c.mesh||!c.mesh.visible)continue;const aim=new T.Vector3(c.x,fpHeight(c.x,c.z,curP)+(c.role==="flying"?2.1:.85),c.z),to=aim.sub(camPl.position),distance=to.length();const scanRange=34*(1+explorationUpgradeLevel("scanner")*.20)*scannerResearchMultiplier(techLevel("surveyArray"))*fpWeatherEffects(curP.env?.weather?.type).scanner;if(distance>scanRange||distance<1.4)continue;const dot=dir.dot(to.normalize());if(dot<.965)continue;const score=distance+(1-dot)*90;if(score<bestScore){bestScore=score;best=c}}return best}
 function fpScannerUi(target,progress,scanning){if(!fpScanner||!FP.active)return;if(!target){fpScanTarget.textContent="NO ANIMAL TARGET";fpScanStatus.textContent="Aim at a living animal within 34 m";fpScanFill.style.width="0%";return}const sp=fpSpeciesDef(target.species),name=sp?.name||"Unknown fauna",individualScanned=(FP.explore?.scannedCreatures||[]).includes(target.id);fpScanTarget.textContent=name.toUpperCase();if(individualScanned){fpScanStatus.textContent="THIS ANIMAL ALREADY SCANNED · biological sample still required";fpScanFill.style.width="100%"}else{fpScanStatus.textContent=scanning?"SCANNING BIOLOGICAL SIGNATURE · "+Math.round(progress*100)+"%":"Target acquired · hold SCAN to begin";fpScanFill.style.width=(progress*100)+"%"}}
-function fpScannerTick(dt){if(!FP.active)return;const scan=FP.scan||(FP.scan={targetId:null,progress:0,active:false,lastNotice:0,lastUi:0}),target=fpScannerTarget(),held=!menuOpen&&!!(scan.active||keys.r),scannedIndividuals=new Set(FP.explore?.scannedCreatures||[]);if(!target||!held||scannedIndividuals.has(target?.id)){scan.targetId=null;scan.progress=0;fpScannerUi(target,0,false);if(held&&!target&&performance.now()-scan.lastNotice>1400){scan.lastNotice=performance.now();say("Scanner requires a living animal centered in view")};return}if(scan.targetId!==target.id){scan.targetId=target.id;scan.progress=0}const scanSeconds=Math.max(1.2,3.2*(1-explorationUpgradeLevel("scanner")*.12)/scannerResearchMultiplier(techLevel("surveyArray")));scan.progress=Math.min(1,scan.progress+dt/scanSeconds);fpScannerUi(target,scan.progress,true);if(scan.progress>=1){FP.explore.scannedSpecies=Array.isArray(FP.explore.scannedSpecies)?FP.explore.scannedSpecies:[];FP.explore.scannedCreatures=Array.isArray(FP.explore.scannedCreatures)?FP.explore.scannedCreatures:[];if(!FP.explore.scannedSpecies.includes(target.species))FP.explore.scannedSpecies.push(target.species);if(!FP.explore.scannedCreatures.includes(target.id)){FP.explore.scannedCreatures.push(target.id);fpSavePosition();const sp=fpSpeciesDef(target.species);say("Individual animal scanned: "+(sp?.name||target.species)+". Biological sample still required.");if(cfg.audio)uiTone(760,.16);fpUpdateBioMissions();save()}scan.targetId=null;scan.progress=0;scan.active=false;fpScannerUi(target,1,false)}}
+function fpScannerTick(dt){if(!FP.active)return;const scan=FP.scan||(FP.scan={targetId:null,progress:0,active:false,lastNotice:0,lastUi:0}),target=fpScannerTarget(),held=!menuOpen&&!!(scan.active||keys.r),scannedIndividuals=new Set(FP.explore?.scannedCreatures||[]);if(!target||!held||scannedIndividuals.has(target?.id)){scan.targetId=null;scan.progress=0;fpScannerUi(target,0,false);if(held&&!target&&performance.now()-scan.lastNotice>1400){scan.lastNotice=performance.now();say("Scanner requires a living animal centered in view")};return}if(scan.targetId!==target.id){scan.targetId=target.id;scan.progress=0}const scanSeconds=Math.max(1.2,3.2*(1-explorationUpgradeLevel("scanner")*.12)/scannerResearchMultiplier(techLevel("surveyArray"))/fpWeatherEffects(curP.env?.weather?.type).scanner);scan.progress=Math.min(1,scan.progress+dt/scanSeconds);fpScannerUi(target,scan.progress,true);if(scan.progress>=1){FP.explore.scannedSpecies=Array.isArray(FP.explore.scannedSpecies)?FP.explore.scannedSpecies:[];FP.explore.scannedCreatures=Array.isArray(FP.explore.scannedCreatures)?FP.explore.scannedCreatures:[];if(!FP.explore.scannedSpecies.includes(target.species))FP.explore.scannedSpecies.push(target.species);if(!FP.explore.scannedCreatures.includes(target.id)){FP.explore.scannedCreatures.push(target.id);fpSavePosition();const sp=fpSpeciesDef(target.species);say("Individual animal scanned: "+(sp?.name||target.species)+". Biological sample still required.");if(cfg.audio)uiTone(760,.16);fpUpdateBioMissions();save()}scan.targetId=null;scan.progress=0;scan.active=false;fpScannerUi(target,1,false)}}
 // STAGE 17 — research-gated physical planetary vehicles.
 const VEHICLE_DEFS={
  rover:{name:"Six-Wheel Exploration Rover",tech:"vehicle_rover",speed:12,accel:6.8,turn:1.35,durability:180,terrain:1.45,storage:42,hover:false,desc:"A six-wheel scientific rover with independent suspension, protected cockpit, headlights and rear equipment lockers. Stable on rough ground."},
@@ -2087,6 +2087,23 @@ function vehiclePanel(){if(!FP.active||!S)return;ensureVehicleGarage();let h='<h
 // ---- STAGE 22: planetary weather and atmospheric presentation
 // Weather rendering is bounded and ephemeral; climate/weather simulation remains in each planet env save record.
 const FP_WEATHER={group:null,points:null,geometry:null,material:null,count:260,lastType:"",flash:0};
+const FP_WEATHER_EFFECTS=Object.freeze({
+ Clear:{movement:1,traction:1,scanner:1,exposure:1},
+ Rain:{movement:.98,traction:.78,scanner:.92,exposure:1.08},
+ Fog:{movement:.98,traction:.98,scanner:.55,exposure:1.04},
+ Wind:{movement:.96,traction:.88,scanner:.9,exposure:1.08},
+ "Dust storm":{movement:.82,traction:.78,scanner:.55,exposure:1.22},
+ Sandstorm:{movement:.76,traction:.68,scanner:.45,exposure:1.32},
+ "Heat wave":{movement:.9,traction:.98,scanner:.92,exposure:1.28},
+ Snow:{movement:.86,traction:.72,scanner:.82,exposure:1.24},
+ Blizzard:{movement:.68,traction:.58,scanner:.58,exposure:1.58},
+ "Extreme cold":{movement:.8,traction:.76,scanner:.88,exposure:1.72},
+ "Volcanic ash":{movement:.74,traction:.7,scanner:.5,exposure:1.82},
+ "Heat event":{movement:.78,traction:.86,scanner:.72,exposure:1.9},
+ "Electrical storm":{movement:.9,traction:.82,scanner:.74,exposure:1.2},
+ "Giant storm systems":{movement:.75,traction:.65,scanner:.4,exposure:2}
+});
+function fpWeatherEffects(type){return FP_WEATHER_EFFECTS[String(type||"Clear")]||FP_WEATHER_EFFECTS.Clear}
 function fpWeatherPalette(type,planetType){
  const map={Rain:{color:0x8ec9ef,size:.12,fall:24,fog:.0018,wind:1.2},Fog:{color:0xc3d1d8,size:.2,fall:0,fog:.012,wind:.15},Wind:{color:0xb5c8d2,size:.16,fall:2.2,fog:.0025,wind:5},"Dust storm":{color:0xc79a64,size:.23,fall:5,fog:.009,wind:7},Sandstorm:{color:0xd5a36b,size:.25,fall:7,fog:.014,wind:10},"Heat wave":{color:0xf0b46b,size:.12,fall:0,fog:.001,wind:.2},Snow:{color:0xe6f4ff,size:.2,fall:3.5,fog:.003,wind:1},Blizzard:{color:0xd9efff,size:.24,fall:7,fog:.008,wind:8},"Extreme cold":{color:0xc9e5f5,size:.13,fall:1.5,fog:.004,wind:2},"Volcanic ash":{color:0x827a78,size:.22,fall:3.4,fog:.007,wind:3},"Heat event":{color:0xf18a50,size:.18,fall:1.4,fog:.004,wind:2},"Electrical storm":{color:0x9ab9d5,size:.16,fall:18,fog:.004,wind:5},"Giant storm systems":{color:0xd6c6a2,size:.28,fall:0,fog:.012,wind:12}};
  return map[type]||{color:0xffffff,size:.1,fall:0,fog:.001,wind:.1};
@@ -2108,7 +2125,7 @@ function fpSurvivalTick(dt){
  const temp=Number(e.temperature)||0,oxygen=Number(e.oxygen)||0,pressure=Number(e.pressure)||0,rad=Number(e.radiation)||0;
  const breathable=oxygen>=18&&pressure>=70&&pressure<=135;
  const enclosed=!!FP.vehicle;
- const exposure=(1-protection*.2)*(enclosed?.48:1);
+ const exposure=(1-protection*.2)*(enclosed?.48:1)*fpWeatherEffects(e.weather?.type).exposure;
  // A closed-loop suit slowly restores reserve in a breathable atmosphere; otherwise it consumes stored oxygen.
  if(breathable)s.oxygen=Math.min(100,s.oxygen+dt*(.55+life*.18));
  else s.oxygen=Math.max(0,s.oxygen-dt*(.48*(1-life*.2)*(enclosed?.7:1)));
@@ -2153,7 +2170,7 @@ function fpCanJump(grounded,coyoteTime,jumpBuffer){
 function fpVehicleMoveToward(value,target,maxDelta){return value<target?Math.min(target,value+maxDelta):Math.max(target,value-maxDelta)}
 function fpVehiclePhysicsUpdate(v,dt,forward,steer){
  const def=VEHICLE_DEFS[v.type];if(!def){fpExitVehicle();return}
- const maxSpeed=def.speed*(1+explorationUpgradeLevel("vehicle")*.06)*vehicleResearchSpeedMultiplier(techLevel("vehicleEngineering")),reverseSpeed=maxSpeed*.42;
+ const weatherEffects=fpWeatherEffects(curP.env?.weather?.type),maxSpeed=def.speed*(1+explorationUpgradeLevel("vehicle")*.06)*vehicleResearchSpeedMultiplier(techLevel("vehicleEngineering"))*weatherEffects.movement,reverseSpeed=maxSpeed*.42;
  const throttle=fpVehicleClamp(forward,-1,1),turn=fpVehicleClamp(steer,-1,1),brake=fpVehicleClamp(FP.driveBrake||0,0,1);
  const opposing=throttle!==0&&v.speed!==0&&Math.sign(throttle)!==Math.sign(v.speed);
  const braking=brake>0||opposing;
@@ -2172,7 +2189,7 @@ function fpVehiclePhysicsUpdate(v,dt,forward,steer){
  let nx=FP.x+chart.x*dt,nz=FP.z+chart.z*dt;
  const nextGround=fpHeight(nx,nz,curP),travel=Math.max(.001,fpSurfaceDistance(oldX,oldZ,nx,nz,curP));
  const grade=(nextGround-oldGround)/travel,wet=nextGround<FP.waterY+.08;
- let traction=def.hover?1:fpVehicleClamp(fpVehicleClamp(1.08-Math.abs(grade)*(def.terrain<1?2.1:.8),.34,1.08)*vehicleResearchHandlingMultiplier(techLevel("vehicleDynamics")),.34,1.12);
+ let traction=def.hover?1:fpVehicleClamp(fpVehicleClamp(1.08-Math.abs(grade)*(def.terrain<1?2.1:.8),.34,1.08)*vehicleResearchHandlingMultiplier(techLevel("vehicleDynamics")),.34,1.12);traction*=fpWeatherEffects(curP.env?.weather?.type).traction;
  if(wet&&!def.hover)traction*=.42;
  if(!def.hover&&Math.abs(throttle)>.02){
   const uphill=Math.max(0,grade*Math.sign(v.speed||1));
@@ -2245,7 +2262,7 @@ function fpUpdate(dt){
   const v=FP.vehicle;if(v.disabled||v.health<=0){v.speed=0;FP.vehicleSpeed=0;FP.driveTrigger=0;FP.vehicleYaw=v.yaw;fpVehiclePhysicsUpdate(v,dt,0,0)}
   else fpVehiclePhysicsUpdate(v,dt,forward,side);
  }else{
-  const moveBonus=1+explorationUpgradeLevel("movement")*.08,speed=(run?10:5.2)*moveBonus*exosuitResearchMultiplier(techLevel("exosuitMobility")),hasInput=Math.hypot(mx,mz)>.001;
+  const moveBonus=1+explorationUpgradeLevel("movement")*.08,speed=(run?10:5.2)*moveBonus*exosuitResearchMultiplier(techLevel("exosuitMobility"))*fpWeatherEffects(curP.env?.weather?.type).movement,hasInput=Math.hypot(mx,mz)>.001;
   const response=1-Math.exp(-dt*(FP.grounded?(hasInput?13:10):3.6));
   FP.vx+=(mx*speed-FP.vx)*response;FP.vz+=(mz*speed-FP.vz)*response;
   let nx=FP.x+FP.vx*dt,nz=FP.z+FP.vz*dt;

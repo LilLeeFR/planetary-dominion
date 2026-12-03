@@ -1,0 +1,33 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const scripts=html.split('<script').slice(1).map(part=>part.slice(part.indexOf('>')+1).split('</script>')[0]).filter(code=>code.trim());
+for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
+const start=html.indexOf('function fpWeatherEffects(');assert.ok(start>=0,'weather effect profile function exists');
+const end=html.indexOf('\nfunction fpWeatherPalette',start);assert.ok(end>start,'weather profile is bounded');
+const profileStart=html.indexOf('const FP_WEATHER_EFFECTS=');assert.ok(profileStart>=0,'weather effect table exists');
+const context=vm.createContext({String});
+vm.runInContext(html.slice(profileStart,end)+';fpWeatherEffects',context);
+const effect=context.fpWeatherEffects;
+const clear=effect('Clear'),rain=effect('Rain'),fog=effect('Fog'),sand=effect('Sandstorm'),snow=effect('Snow'),blizzard=effect('Blizzard'),cold=effect('Extreme cold'),ash=effect('Volcanic ash'),heat=effect('Heat event');
+for(const type of ['Clear','Rain','Fog','Wind','Dust storm','Sandstorm','Heat wave','Snow','Blizzard','Extreme cold','Volcanic ash','Heat event','Electrical storm','Giant storm systems']){
+ const profile=effect(type);
+ for(const key of ['movement','traction','scanner','exposure'])assert.ok(Number.isFinite(profile[key])&&profile[key]>0, type+' '+key+' must be a finite positive gameplay modifier');
+}
+assert.equal(clear.movement,1);
+assert.ok(rain.traction<clear.traction,'rain reduces wheeled traction');
+assert.ok(fog.scanner<rain.scanner,'fog reduces scanner visibility');
+assert.ok(sand.movement<rain.movement&&sand.scanner<rain.scanner,'sandstorms impair travel and scanning');
+assert.ok(blizzard.movement<snow.movement&&blizzard.traction<snow.traction,'blizzards are more severe than snow');
+assert.ok(cold.exposure>snow.exposure,'extreme cold increases suit exposure');
+assert.ok(ash.exposure>snow.exposure&&heat.exposure>ash.exposure,'volcanic ash and heat events increase suit exposure by severity');
+assert.ok(effect('Unknown weather')===clear,'unknown weather safely uses clear conditions');
+assert.ok(html.includes('fpWeatherEffects(curP.env?.weather?.type).traction'),'weather affects vehicle traction');
+assert.ok(html.includes('fpWeatherEffects(curP.env?.weather?.type).movement'),'weather affects vehicle and foot movement speed');
+assert.ok(html.includes('fpWeatherEffects(curP.env?.weather?.type).scanner'),'weather affects scanner range');
+assert.ok(html.includes('/fpWeatherEffects(curP.env?.weather?.type).scanner'),'weather affects scan completion time');
+assert.ok(html.includes('fpWeatherEffects(e.weather?.type).exposure'),'weather affects environmental suit exposure');
+assert.ok(html.includes('planetFarmEfficiency'),'existing weather-to-farm production effects remain in place');
+console.log('Stage 58 weather gameplay tests passed: weather-specific movement, traction, scanner range/time, suit exposure, unknown-weather fallback, and preserved farm effects.');
