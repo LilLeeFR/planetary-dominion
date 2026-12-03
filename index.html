@@ -4186,9 +4186,10 @@ fpEcoTick=function(dt){
 function fpCanEnterExploration(planet,ship){
  return !!planet&&!PT[planet.type]?.gas&&!!ship&&!ship.transit&&Number(ship.location)===Number(planet.id);
 }
-function fpPreferredWaystoneLocation(exploration,locations){
- if(!exploration||Number.isFinite(exploration.x))return null;
+function fpPreferredExplorationLocation(exploration,locations){
+ if(!exploration)return null;
  const id=String(exploration.preferredStartLocationId||"");
+ if(id==="city-center")return{id:"city-center",type:"center",name:"Planetary City Center",spawnX:0,spawnZ:5,spawnYaw:0,spawnPitch:0};
  if(!id||!Array.isArray(exploration.discoveredWaystones)||!exploration.discoveredWaystones.map(String).includes(id))return null;
  return(Array.isArray(locations)?locations:[]).find(location=>String(location.id)===id&&location.type==="waystone")||null;
 }
@@ -4196,11 +4197,12 @@ function setPreferredExplorationStart(id){
  if(!curP||!S)return;
  S.exploration=S.exploration||{};
  const record=S.exploration[curP.id]||(S.exploration[curP.id]={discovered:[],discoveredWaystones:[]});
- if(!id){record.preferredStartLocationId=null;save();renderExplorationLoadout("overview");say("City Center is your default first-deployment point.");return}
+ if(id==="city-center"){record.preferredStartLocationId="city-center";save();renderExplorationLoadout("overview");say("Starting point saved: Planetary City Center. This explicit choice overrides your last saved position on the next visit.");return}
+ if(!id){record.preferredStartLocationId=null;save();renderExplorationLoadout("overview");say("Last saved position is now your default. First-time visits still begin at the City Center.");return}
  const locations=deploymentLocationCatalog();
  const chosen=locations.find(item=>String(item.id)===String(id)&&item.type==="waystone");
  if(!chosen||!(record.discoveredWaystones||[]).map(String).includes(String(id)))return say("Only a waystone you have already discovered can be selected as a starting point.");
- record.preferredStartLocationId=String(id);save();renderExplorationLoadout("overview");say("Starting point saved: "+chosen.name+". Your last saved position still takes priority.");
+ record.preferredStartLocationId=String(id);save();renderExplorationLoadout("overview");say("Starting point saved: "+chosen.name+". This explicit choice overrides your last saved position on the next visit.");
 }
 
 const openExplorationLoadoutStage54=openExplorationLoadout;
@@ -4215,9 +4217,9 @@ renderExplorationLoadout=function(tab="overview"){
  const shell=pan.querySelector(".ld-shell"),footer=shell?.querySelector(".ld-footer");if(!shell)return;
  const section=document.createElement("section");section.className="ld-note";
  const heading=document.createElement("b");heading.textContent="OPTIONAL STARTING WAYSTONE";section.append(heading);
- const note=document.createElement("p");note.textContent="Your first landing starts at the City Center. On later visits, choose only a waystone you have already discovered. Your saved last position always takes priority.";section.append(note);
+ const note=document.createElement("p");note.textContent="Your last saved position is the default on return visits. If you deliberately select City Center or a discovered waystone, that choice overrides the saved position on the next visit.";section.append(note);
  const select=document.createElement("select");select.setAttribute("aria-label","Preferred exploration starting waystone");select.style.width="100%";select.style.marginTop="8px";
- const city=document.createElement("option");city.value="";city.textContent="City Center · default";select.append(city);
+ const last=document.createElement("option");last.value="";last.textContent="Last saved position · default";select.append(last);const city=document.createElement("option");city.value="city-center";city.textContent="City Center";select.append(city);
  const saved=S.exploration?.[curP.id]||{},known=deploymentLocationCatalog().filter(location=>location.type==="waystone"&&(saved.discoveredWaystones||[]).map(String).includes(String(location.id)));
  for(const location of known){const option=document.createElement("option");option.value=String(location.id);option.textContent=location.name||"Discovered waystone";select.append(option)}
  select.value=String(saved.preferredStartLocationId||"");section.append(select);
@@ -4230,8 +4232,8 @@ enterFirstPerson=function(){
  if(!fpCanEnterExploration(curP,S?.ship)){say("The Pioneer must be arrived and docked at this solid planet before surface entry.");return false}
  const saved=S.exploration?.[curP.id];
  if(!pendingDeploymentTarget){
-  const preferred=fpPreferredWaystoneLocation(saved,deploymentLocationCatalog());
-  if(preferred)pendingDeploymentTarget={id:preferred.id,type:"waystone",x:preferred.spawnX,z:preferred.spawnZ,yaw:Number(preferred.spawnYaw??preferred.yaw)||0,pitch:Number(preferred.spawnPitch??preferred.pitch)||0};
+  const preferred=fpPreferredExplorationLocation(saved,deploymentLocationCatalog());
+  if(preferred)pendingDeploymentTarget={id:preferred.id,type:preferred.type,x:Number(preferred.spawnX??preferred.x)||0,z:Number(preferred.spawnZ??preferred.z)||0,yaw:Number(preferred.spawnYaw??preferred.yaw)||0,pitch:Number(preferred.spawnPitch??preferred.pitch)||0};
  }
  return enterFirstPersonStage54();
 };
