@@ -1147,3 +1147,14 @@ See `QUALITY_AUDIT.md` for the complete two-batch quality audit and the next pri
 - Standalone `index.html.html` is synchronized byte-for-byte with `index.html`.
 
 **Limitations remain:** browser tests cover menu navigation, representative actions, action wiring, and real Three.js model construction, but not every conditional gameplay button in every game state. Human visual inspection of all graphics and creatures, physical iPad Safari/Xbox testing, real two-device multiplayer recovery, and production account/cloud-save verification are still required for full acceptance.
+
+
+## Whole-game quality audit — Batch 4: action safety and terrain shading
+
+- Starting main commit: `bc949c4828ec4fe67bfd6ebd01d53ab694d20c74` (Batch 3, run #747 and Render Live).
+- Hardened the shared action-bar button factory with explicit button type, accessible labels/titles, disabled state for missing callbacks, and guarded click-handler assignment.
+- Added `scripts/test-ui-action-accessibility.js` and registered it in CI; extended `scripts/test-ui-tutorial-personality.js` with the same button-contract checks.
+- Improved streamed planetary terrain with biome-specific slope shading based on computed vertex normals and a rough low-metalness MeshStandardMaterial.
+- Extended `scripts/test-graphics-quality.js` to assert the new shading path.
+- `index.html.html` is synchronized byte-for-byte with `index.html`.
+- Remaining limitations: automated checks cannot guarantee every contextual button works in every live state or certify human-perceived graphics quality. Physical iPad/Xbox, complete manual playthrough, two-device multiplayer recovery and production cloud-save verification remain outstanding.
