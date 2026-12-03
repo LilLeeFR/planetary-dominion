@@ -239,3 +239,13 @@ These blockers do not mean the corresponding code is absent; they mean the requi
 - [PASS] The audit also checks that the Node runtime requirement, backend entry point, Render configuration, and Stage 78 handoff entry are present.
 - [BLOCKED] Automated CI cannot perform a human full-game visual playthrough, physical iPad Safari/Xbox testing, real two-device multiplayer, or production-account/database acceptance. These remain explicit release sign-off requirements.
 - [PASS] GitHub Actions run #672 (`47174616426`) passed both the complete validation job and backend-integration job, including PostgreSQL integration and desktop/touch-emulated Playwright browser smoke tests.
+
+
+## Stage 79 — Requirement 28: final delivery package
+
+- [PASS] Added `DELIVERY_MANIFEST.md` with the live game, repository, complete current-main ZIP, standalone HTML, handoff, acceptance, and traceability links; local run instructions; deployment/data-preservation guidance; and explicit external sign-off blockers.
+- [PASS] Refreshed `README.md` so its release information no longer stops at Stage 74. It records the verified Stage 78 code commit, CI run #675, Render Live deployment, standalone HTML behavior, and all current download/documentation links.
+- [PASS] The complete project ZIP is available from GitHub's current `main` branch archive. The archive includes the committed source, standalone HTML, backend, tests, CI workflow, Render configuration, and documentation. Secrets and production database credentials are not included.
+- [PASS] Existing HTML export and copy/download actions remain covered by `scripts/test-html-delivery.js`; byte-for-byte source/standalone parity is covered by the final acceptance audit.
+- [PASS] Stage 78 code commit `0f84a8d5020ef440318f67e91ebd297b86a97d7e` passed GitHub Actions run #675 (both validation and backend-integration jobs) and Render deployment `dep-dc8rbbehg3cs73dr3no0` is Live.
+- [BLOCKED] Physical-device testing, human visual review, real two-device multiplayer, and production account/database acceptance remain external release sign-off items; the delivery package does not misrepresent them as passed.
