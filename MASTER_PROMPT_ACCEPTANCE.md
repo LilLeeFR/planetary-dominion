@@ -19,7 +19,7 @@
 | 9 | Biological sample collection, species gallery/records, one-time Research Point rewards | **Implemented / automated-tested** | Stage 48 checks scan/sample eligibility, persistent records, and duplicate reward prevention. |
 | 10 | Animal-only biological research missions | **Implemented / automated-tested** | Stage 48 mission/catalog tests; no rescue or unrelated mission type was added. |
 | 11 | Rover, buggy, armored vehicle, hover vehicle; handling, suspension, collision, lights, damage, storage, persistence | **Implemented / automated-tested; hardware review outstanding** | Stages 39 and 46; Garage and vehicle physics/persistence suites. Physical controller/vehicle feel was not tested on device. |
-| 12 | Planetary minimap/full map, fog of war, discovered locations, nearest valid physical return route | **Implemented; Stage 71 CI pending** | Both maps now route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Hidden locations remain excluded; map records synchronize actual physical return-point eligibility. |
+| 12 | Planetary minimap/full map, fog of war, discovered locations, nearest valid physical return route | **Implemented; Stage 71 CI pending** | Both maps retain discovered pins after chunk unloads and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Hidden locations remain excluded; map records synchronize actual physical return-point eligibility. |
 | 13 | Equipment menu pauses Solo Play Against AI only; multiplayer simulation never pauses | **Implemented / automated-tested** | equipmentSimulationPaused() explicitly requires solo mode and no multiplayer role. |
 | 14 | Exploration equipment upgrades with real effects and persistence | **Implemented / automated-tested** | Existing movement/scanner/suit/vehicle upgrades plus Stage 57 integrated research effects and Field Salvage upgrade. |
 | 15 | Personal weapons separate from ship weapons; visible traveling projectiles, collision, damage, heat/cooling | **Implemented / automated integration checks; visual review outstanding** | Personal armory has projectile travel/impact and per-weapon heat/cooling code. Actual firing/impact visuals need browser play testing. |
@@ -95,7 +95,7 @@ Status: Merged and deployed.
 - First-time exploration starts inside the City Center. Saved coordinates remain the default on later visits; an explicitly selected City Center or previously discovered waystone overrides them.
 - Random terrain decoration, caches, waystones, and wildlife avoid the City Center protected area.
 - Registered the City Center as a physical approved return building; it has no interior and still requires proximity plus the existing hold-to-interact action.
-- Both small and fullscreen maps draw a dotted route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
+- Both small and fullscreen maps retain discovered pins after terrain chunks unload and draw a dotted route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
 - Added `scripts/test-arrival-city-center.js`, CI registration, and updates to continuous-entry and deployment-map tests. Full CI, PR merge, and Render verification are still pending for this City Center package.
 
 ## Stage and source-of-truth notes
