@@ -37,3 +37,13 @@ assert.ok(html.includes('window.tutorialNext=function()')&&html.includes('window
 assert.ok(html.includes('if(S&&S.startingSelection){if(S.tutorial&&S.tutorial.active)add("Tutorial Guide'),'tutorial remains accessible during homeworld selection');
 assert.ok(!html.includes('(S.tutorial.step+1)+"/10</small>'),'lesson counter is not hard-coded to the old ten-lesson total');
 console.log('UI/tutorial/wildlife personality audit passed: 19 guided lessons, 20 field-guide chapters, species temperament and individual idle animation, and enabled menu/action-bar callback wiring.');
+
+const actionUiStart=html.indexOf('function ui(){'),actionUiEnd=html.indexOf('function researchLevelClamp',actionUiStart),actionUi=html.slice(actionUiStart,actionUiEnd);
+assert.ok(actionUi.includes('e.type="button"'),'game action buttons cannot accidentally submit forms');
+assert.ok(actionUi.includes('e.disabled=typeof f!=="function"'),'actions without callbacks are visibly disabled');
+assert.ok(actionUi.includes('e.setAttribute("aria-label",label||"Game action")'),'game action buttons expose accessible names');
+assert.ok(actionUi.includes('if(!e.disabled)e.onclick=f'),'only enabled buttons receive click callbacks');
+assert.ok(actionUi.includes('e.title=label'),'action buttons expose a readable hover/focus title');
+const addCalls=[...actionUi.matchAll(/\\badd\\(/g)].length;
+assert.ok(addCalls>=25,'all major conditional action-bar branches are registered for coverage');
+console.log('Action-bar accessibility and callback-safety checks passed across '+addCalls+' registrations.');
