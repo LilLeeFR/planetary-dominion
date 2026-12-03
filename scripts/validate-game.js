@@ -66,6 +66,7 @@ if (!html.includes("pendingVehiclePurchase={id,cost}") || !html.includes("loadou
 for (const required of ["deploymentLocationCatalog", "renderDeploymentMap", "selectDeploymentLocation", "confirmDeploymentLocation", "closeDeploymentMap", "deploymentMapOpen", "pendingDeploymentTarget"]) {
   if (!html.includes(required)) throw new Error("Missing Stage 40 deployment map behavior: " + required);
 }
+// Continuous zoom entry deliberately removes the separate loadout Deploy button.
 if (!html.includes("fpCanEnterExploration(curP,S?.ship))enterFirstPerson()") ||
     !html.includes('onclick="confirmDeploymentLocation()"') ||
     html.includes('onclick="deployExplorationFromLoadout()"')) {
