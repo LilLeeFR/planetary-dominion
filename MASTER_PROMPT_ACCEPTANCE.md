@@ -15,7 +15,7 @@
 | 5 | Procedural biomes, spherical chunks, mountains/valleys, water, rivers/lakes, frozen and dry channels | **Implemented / automated-tested; visual review outstanding** | Stages 44 and 56; deterministic spherical hydrology tests. Actual visual appearance still needs browser/iPad review. |
 | 6 | External POIs with searchable containers and one-time rewards; no interior-building requirement | **Implemented / automated-tested** | Stage 47 POI/discovery/reward regression suite. |
 | 7 | Animal-only scanner; scan is not research completion | **Implemented / automated-tested** | Stage 48 biological research tests verify living-animal targeting and exact-individual scan gating. |
-| 8 | Distinct wildlife species, behaviors, food chain, populations, reproduction, juvenile lifecycle | **Implemented / automated-tested; visual review outstanding** | Stage 45 ecosystem tests and Stage 53 reproduction/maturation tests. Individual animation quality needs human visual review. |
+| 8 | Distinct wildlife species, behaviors, food chain, populations, reproduction, juvenile lifecycle | **Implemented / automated-tested; visual review outstanding** | Stages 45 and 53; Stage 69 adds deterministic species-specific silhouettes and proportions, eyes, jaw/mouth, horns, armor, markings, feet/claws/hooves, gills/fins, antennae, wing structure, and corresponding appendage animation. The anatomy regression test checks all 42 catalog species. Actual visual quality still needs human browser/iPad review. |
 | 9 | Biological sample collection, species gallery/records, one-time Research Point rewards | **Implemented / automated-tested** | Stage 48 checks scan/sample eligibility, persistent records, and duplicate reward prevention. |
 | 10 | Animal-only biological research missions | **Implemented / automated-tested** | Stage 48 mission/catalog tests; no rescue or unrelated mission type was added. |
 | 11 | Rover, buggy, armored vehicle, hover vehicle; handling, suspension, collision, lights, damage, storage, persistence | **Implemented / automated-tested; hardware review outstanding** | Stages 39 and 46; Garage and vehicle physics/persistence suites. Physical controller/vehicle feel was not tested on device. |
@@ -56,9 +56,18 @@ These are **not claimed as completed**:
 - These tests are headless Chromium plus touch emulation. They do not prove physical iPad Safari, physical Xbox controller behavior, human visual quality, production database operation, or two-device multiplayer.
 - Stage 68 is not complete until its pull request CI passes, it is merged, and the Render deployment is confirmed Live.
 
+## Stage 69 — Species-specific wildlife anatomy and animation detail
+
+- Expanded the active procedural creature model beyond the prior role-level primitive body shapes.
+- Added deterministic per-species silhouette/body/head proportions for all 42 catalog entries; eyes with sockets/pupils/highlights; snout, mouth and animated jaw; species markings, dorsal crests, armor plates, horns, claws/hooves/padded feet, antennae, aquatic gills/fins, and improved wing membranes/spars/tips.
+- Added animation for jaw movement, antennae, dorsal details, fins, wings, legs, body, head, and tail.
+- Updated the in-game field guide so it no longer incorrectly says that already-implemented hydrology, atmospheric visuals, and AI planetary conquest are unfinished. It now clearly states that Pioneer travel is route/timer-based rather than direct free-flight.
+- Added `scripts/test-wildlife-anatomy.js` and registered it in CI. It checks all 42 species profiles, deterministic variation, distinct silhouettes/body proportions, role anatomy, and animation integration.
+- Stage 69 is pending CI, merge, and Render deployment. Automated geometry/profile assertions do not replace visual review on a real browser or iPad.
+
 ## Stage and source-of-truth notes
 
-- Stages **34–68** are recorded complete (Stage 68 only after its CI, merge, and deployment are verified) in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
+- Stages **34–68** are recorded complete. Stage 69 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
 - Stages **1–33** are not individually documented in the current handoff. Do not infer their stage-by-stage status; inspect the source and original records if those historical stage numbers matter.
 - A feature listed as implemented above is not a claim of physical-device visual verification.
 - Stage 60 restores the authenticated signaling WebSocket after transient interruption. Stage 61 requests a replacement peer connection from the still-active host after a guest's WebRTC data channel closes. Stage 62 broadcasts multi-tab-aware online/offline party presence. Stage 63 introduced best-effort guest snapshot succession. Stage 67 adds a PostgreSQL-backed, party-row-serialized host claim so only one authenticated WebSocket tab can promote itself for a given party/game session; the claim expires after 12 seconds to permit retry if abandoned. The election still depends on online party presence in the current Render signaling process, does not recover unsynchronized host changes, and cannot elect a host when no eligible member is online. Stage 64 and Stage 67 run isolated PostgreSQL 16 integration coverage in CI; they do not test or alter the production Render database.
