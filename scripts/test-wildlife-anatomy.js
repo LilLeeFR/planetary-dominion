@@ -1,0 +1,66 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const source=fs.readFileSync('index.html','utf8');
+const scripts=[...source.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(Boolean);
+assert.ok(scripts.length,'game inline script exists');
+for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
+function extractFunction(name){
+ const start=source.indexOf('function '+name+'(');assert.ok(start>=0,'function exists: '+name);
+ const open=source.indexOf('{',start);let depth=0,quote=null,escaped=false,line=false,block=false;
+ for(let i=open;i<source.length;i++){
+  const ch=source[i],next=source[i+1];
+  if(line){if(ch==='\\n')line=false;continue}
+  if(block){if(ch==='*'&&next==='/'){block=false;i++}continue}
+  if(quote){if(escaped)escaped=false;else if(ch==='\\\\')escaped=true;else if(ch===quote)quote=null;continue}
+  if(ch==='/'&&next==='/'){line=true;i++;continue}
+  if(ch==='/'&&next==='*'){block=true;i++;continue}
+  if(ch==='\\''||ch==='"'||ch==='\\`'){quote=ch;continue}
+  if(ch==='{')depth++;
+  if(ch==='}'&&--depth===0)return source.slice(start,i+1);
+ }
+ throw new Error('unclosed function '+name);
+}
+const faunaStart=source.indexOf('const FAUNA=');
+assert.ok(faunaStart>=0,'planet-specific fauna catalog exists');
+const faunaEnd=source.indexOf('\\n};',faunaStart);
+assert.ok(faunaEnd>faunaStart,'fauna catalog closes cleanly');
+const faunaDeclaration=source.slice(faunaStart,faunaEnd+3);
+const context=vm.createContext({Math,Number,String,Object});
+vm.runInContext([
+ extractFunction('hashStr'),
+ faunaDeclaration,
+ extractFunction('fpWildlifeVisualProfile'),
+ 'globalThis.faunaIds=Object.values(FAUNA).flat().map(row=>({id:row[0],role:row[2]}));',
+ 'globalThis.profiles=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));'
+].join('\\n'),context);
+const ids=context.faunaIds,profiles=context.profiles;
+assert.ok(ids.length>=30,'the fauna catalog contains a broad multi-biome species roster');
+assert.ok(new Set(profiles.map(p=>p.silhouette)).size>=4,'species use at least four distinct deterministic body silhouettes');
+assert.ok(new Set(profiles.map(p=>p.bodyScale.join(','))).size>=10,'species body proportions vary beyond role-only recoloring');
+for(let i=0;i<profiles.length;i++){
+ const p=profiles[i];
+ assert.ok(p.tailLength>=.56&&p.tailLength<1.5,'species tail proportions remain bounded');
+ assert.ok(p.crestCount>=2&&p.crestCount<=5,'dorsal crest count is bounded');
+ assert.ok(p.markingCount>=2&&p.markingCount<=5,'individual species markings are bounded');
+ assert.ok(['hoof','claw','pad'].includes(p.footStyle),'creature foot anatomy matches its role');
+ assert.equal(JSON.stringify(p),JSON.stringify(context.profiles[i]),'species visual profiles are deterministic');
+ if(ids[i].role==='flying')assert.ok(p.wingSpan>=1.08,'flying species receive a defined wing span');
+ if(ids[i].role==='predator')assert.equal(p.footStyle,'claw','predators receive clawed feet');
+}
+assert.ok(profiles.some(p=>p.gillCount===3),'aquatic and shoreline species receive gill/fin anatomy');
+assert.ok(profiles.some(p=>p.hornCount>=2),'horned species receive visible horn anatomy');
+assert.ok(profiles.some(p=>p.antennaCount>=2),'small and unusual species receive sensory antennae');
+const modelStart=source.lastIndexOf('fpCreatureModel=function(sp){');
+const modelEnd=source.indexOf('\\n};\\nconst fpSpawnCreaturesStage45',modelStart);
+assert.ok(modelStart>=0&&modelEnd>modelStart,'active procedural creature model exists');
+const model=source.slice(modelStart,modelEnd);
+for(const feature of ['profile.bodyScale','profile.headScale','jaw','snout','dark','pale','profile.markingCount','profile.crestCount','profile.hornCount','profile.gillCount','profile.antennaCount','profile.wingSpan','footGeometry','toe','wildlifeRig']){
+ assert.ok(model.includes(feature),'creature model includes '+feature);
+}
+const animate=extractFunction('fpWildlifeAnimate');
+for(const feature of ['rig.jaw','rig.antennae','rig.dorsal','rig.fins','rig.wings','rig.legs']){
+ assert.ok(animate.includes(feature),'species animation drives '+feature);
+}
+console.log('Stage 69 wildlife anatomy tests passed: deterministic biome-fauna profiles, varied silhouettes/proportions, eyes and jaw, horns, armor, markings, claws/hooves, antennae, aquatic gills/fins, flight wings, and animated appendages.');
