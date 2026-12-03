@@ -713,7 +713,7 @@ Merged into `main` via PR #63: https://github.com/LilLeeFR/planetary-dominion/pu
 - First-time exploration starts at the City Center. On later visits, saved coordinates are the default; an explicitly selected City Center or discovered waystone overrides them.
 - Random terrain decoration, caches, waystones, and wildlife avoid the plaza.
 - The City Center is a physical approved return building with no interior; returning still requires proximity and the existing hold-to-interact action.
-- Both small and fullscreen maps route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
+- Both small and fullscreen maps retain discovered pins after terrain chunks unload and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
 - Added `scripts/test-arrival-city-center.js`, CI registration, and updates to continuous-entry and deployment-map tests. Full CI, PR merge, and Render verification remain pending.
 
 ## Instructions for the next ChatGPT conversation
