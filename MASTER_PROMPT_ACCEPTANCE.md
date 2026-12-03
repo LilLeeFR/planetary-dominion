@@ -185,3 +185,12 @@ Status: Merged and deployed.
 - Confirmed known limitations and external sign-off blockers remain visible and are not represented as completed tests.
 - Strengthened the final acceptance audit to check the explicit Requirement 29 statements and verify that final sign-off remains conditional on real-device, production, and human visual validation.
 - The outstanding physical iPad Safari, physical Xbox, human desktop visual, two-device multiplayer recovery, and production account/PostgreSQL/cloud-save checks remain open.
+
+
+## Stage 81 — Requirement 30: command authorization and project continuity
+
+- Confirmed the exact `START CODING` authorization preceded all implementation work.
+- Confirmed development remained in the existing `LilLeeFR/planetary-dominion` repository and preserved the established game, backend, database/save architecture, deployment service, and project history.
+- GitHub Actions run #684 passed both `validate` and `backend-integration`, including the final acceptance audit, PostgreSQL integration, and desktop/touch-emulated browser smoke tests.
+- Render deployment `dep-dc8rp168n64s738gq7n0` for commit `2997915b92560ea3824f131b44232ea4e4a0a737` is Live.
+- This process requirement is satisfied. External release sign-off remains open for physical iPad Safari, physical Xbox, manual desktop visual review, real two-device multiplayer recovery, and production account/database/cloud-save verification.
