@@ -95,7 +95,9 @@ async function stopServer(){
   assert.equal(avatar.hiddenInVehicle,true,'avatar hides while driving');
   const warfare=await page.evaluate(()=>{
    const pid=curP.id;
+   S.gameMode='solo';MP.role=null;
    ensureWarfare();
+   if(!soloAIEnabled())throw new Error('warfare visual smoke test must run in Solo Play Against AI');
    S.warfare.defenses[pid]=2;
    S.warfare.stations[pid]=1;
    plRefreshWarfareStructures();
