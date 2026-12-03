@@ -75,6 +75,8 @@ jobs:
         run: node scripts/test-party-webrtc-recovery.js
       - name: Validate live party member presence
         run: node scripts/test-party-presence.js
+      - name: Validate WebSocket heartbeat and stale connection cleanup
+        run: node scripts/test-websocket-heartbeat.js
       - name: Validate deterministic party host recovery
         run: node scripts/test-party-host-migration.js
       - name: Validate accessible password visibility controls
