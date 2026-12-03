@@ -704,6 +704,15 @@ Implemented on stage-71-building-construction-activity; awaiting CI verification
 - Added scripts/test-building-construction.js and registered it in CI. It tests scaffold setup, scale animation, drone motion, pause behavior, and cleanup.
 - Refreshed index.html.html to match the new index.html exactly; the existing HTML delivery test enforces byte-for-byte parity.
 
+## Stage 72 — Biological gallery detail and requirement traceability
+
+Implemented on stage-72-biological-gallery-detail; awaiting CI verification, merge, and Render deployment confirmation.
+
+- Added explicit behavior summaries and accessible appearance labels to the permanent animal research gallery.
+- Extended the wildlife regression tests to verify gallery behavior information.
+- Added MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md, a 30-section checklist classifying every numbered section of the master prompt, with known limitations and external blockers.
+- Added scripts/test-master-prompt-traceability.js and registered it in CI.
+
 ## Instructions for the next ChatGPT conversation
 
 At the time of the Stage 70 work package, the latest verified release is Stage 69:
