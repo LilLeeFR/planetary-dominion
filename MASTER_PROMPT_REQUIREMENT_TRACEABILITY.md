@@ -26,7 +26,7 @@ This document expands the high-level acceptance matrix into a numbered checklist
 
 ## 3. Solar-system, planetary, and first-person camera
 
-- [PASS] Solar-system and planet selection, orbital camera, Pioneer route plotting, travel duration, arrival state, and docked-planet entry gating.
+- [PASS] Solar-system and planet selection, orbital camera, Pioneer route plotting, travel duration, arrival state, docked-planet entry gating, and live camera follow of the travelling Pioneer (Stage 75 Playwright regression).
 - [CODED] Planetary view stays still unless the user deliberately rotates it; zoom transitions connect system, planet, and surface exploration.
 - [CODED] Smooth continuous zoom-to-first-person entry is implemented without a separate Explore button.
 - [LIMIT] Pioneer travel is route-and-timer based; direct free-flight piloting is not implemented. The requested physical route journey and arrival gating are implemented.
@@ -203,3 +203,10 @@ This document expands the high-level acceptance matrix into a numbered checklist
 5. Production PostgreSQL, production account, and cloud-save round-trip verification.
 
 These blockers do not mean the corresponding code is absent; they mean the required real hardware/production validation has not been performed.
+
+
+## Stage 75 — Travelling Pioneer camera follow
+
+- [PASS] The ship panel exposes Follow traveling Pioneer only while the Pioneer is in transit; the camera target tracks the moving ship marker, zoom/orbit remain available, manual pan/planet selection releases follow, and the toggle stops cleanly.
+- [PASS] Playwright smoke coverage validates live route movement, target tracking, button visibility, and follow reset. PR #72 run #629 (`47162755460`) passed full validation and PostgreSQL/browser integration.
+- [PASS] Standalone index.html.html was synchronized byte-for-byte with the updated index.html and the existing delivery validation passed.
