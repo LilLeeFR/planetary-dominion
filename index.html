@@ -1907,7 +1907,7 @@ function fpBuildArrivalCityCenter(p){
  for(let i=0;i<8;i++){const z=7.2+i*2.25,h=fpHeight(0,z,p);add(new T.BoxGeometry(2.8,.12,2.08),path,0,h+.08,z);for(const side of [-1,1])add(new T.SphereGeometry(.09,7,5),glow,side*1.48,h+.24,z)}
  const padH=fpHeight(0,26,p);add(new T.CylinderGeometry(4.1,4.45,.24,28),platform,0,padH+.12,26);add(new T.TorusGeometry(3.7,.09,7,32),glow,0,padH+.25,26,Math.PI/2);
  fpGrp.add(group);
- const ref={id:'arrival-hub-'+p.id,x:0,z:0,r:8.5,type:'building',data:{t:'arrival_hub',name:'Planetary Arrival Plaza',owner:'player'},mesh:group,returnPoint:true};
+ const ref={id:'arrival-hub-'+p.id,x:0,z:0,r:8.5,type:'building',data:{t:'arrival_hub',name:'Planetary City Center',owner:'player'},mesh:group,returnPoint:true};
  FP.objects.push(ref);return ref;
 }
 // STAGE 70 — visible first-person planetary suit avatar.
