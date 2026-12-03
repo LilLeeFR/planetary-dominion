@@ -117,7 +117,7 @@ for(const species of ids){
  if(species.role==='rare')assert.ok(rig.shell,species.id+' has a rare-species armor/shell feature');
 }
 assert.ok(model.includes('headPivot')&&model.includes('profile.bodyScale'),'creatures use articulated neck/head and species-specific body proportions');
-assert.ok(model.includes('const chest=')&&model.includes('const rump=')&&model.includes('const knees=[]'),'creatures have separate chest, rump, and articulated knee anatomy');
+assert.ok(model.includes('const chest=')&&model.includes('const rump=')&&model.includes('knees=[],feet=[]'),'creatures have separate chest, rump, and articulated knee anatomy');
 assert.ok(model.includes('nostrils')&&model.includes('brows')&&model.includes('tailSegments'),'creatures have detailed faces and segmented tails');
 const animate=extractFunction('fpWildlifeAnimate');
 assert.ok(animate.includes('fpWildlifeOrientModel')&&animate.includes('fpWildlifeFlightState'),'living creatures update spherical heading and flight transitions');
