@@ -1,0 +1,45 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+
+const html=fs.readFileSync('index.html','utf8');
+const standalone=fs.readFileSync('index.html.html','utf8');
+const workflow=fs.readFileSync('.github/workflows/validate-game.yml','utf8');
+const traceability=fs.readFileSync('MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md','utf8');
+const acceptance=fs.readFileSync('MASTER_PROMPT_ACCEPTANCE.md','utf8');
+const handoff=fs.readFileSync('CHATGPT_HANDOFF.md','utf8');
+const packageJson=JSON.parse(fs.readFileSync('package.json','utf8'));
+
+assert.equal(standalone,html,'downloadable standalone HTML must exactly match the current game source');
+const inline=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1].trim()).filter(Boolean);
+assert.ok(inline.length>0,'the delivered HTML contains inline game code');
+for(let i=0;i<inline.length;i++)new vm.Script(inline[i],{filename:'index.html inline script '+(i+1)});
+
+const ciScripts=[...workflow.matchAll(/run:\\s*node\\s+(scripts\\/[^\\s]+)/g)].map(m=>m[1]);
+assert.ok(ciScripts.length>=35,'the comprehensive CI regression suite remains registered');
+assert.equal(new Set(ciScripts).size,ciScripts.length,'CI does not run duplicate script paths');
+for(const path of ciScripts)assert.ok(fs.existsSync(path),'CI references a missing script: '+path);
+for(const required of [
+ 'scripts/validate-game.js','scripts/test-browser-smoke.js','scripts/test-postgres-integration.js',
+ 'scripts/test-universal-controls.js','scripts/test-websocket-heartbeat.js',
+ 'scripts/test-performance-optimization.js','scripts/test-master-prompt-acceptance.js',
+ 'scripts/test-master-prompt-traceability.js'
+])assert.ok(ciScripts.includes(required),'final acceptance requires '+required);
+
+const sections=[...traceability.matchAll(/^## (\\d+)\\. /gm)].map(m=>Number(m[1]));
+assert.equal(sections.length,30,'traceability has exactly 30 master-prompt sections');
+for(let n=1;n<=30;n++)assert.ok(sections.includes(n),'traceability includes requirement '+n);
+const requirementBlocks=traceability.split(/^## \\d+\\. /m).slice(1);
+for(let i=0;i<requirementBlocks.length;i++)assert.match(requirementBlocks[i],/\\[(?:PASS|CODED|LIMIT|BLOCKED|INTENTIONAL)\\]/,'requirement '+(i+1)+' has an explicit status');
+
+for(const term of ['Physical iPad Safari testing','Physical Xbox controller testing','two-device multiplayer','production PostgreSQL','Full manual desktop playthrough']) {
+ assert.ok(traceability.includes(term),'traceability retains external blocker: '+term);
+}
+for(const term of ['Physical iPad Safari','Physical Xbox','production PostgreSQL','two-device multiplayer']) {
+ assert.ok(acceptance.includes(term)||acceptance.includes(term.replace('Physical ','physical ')),'acceptance matrix retains blocker: '+term);
+}
+assert.ok(handoff.includes('Stage 78'),'handoff includes this final acceptance audit');
+assert.ok(packageJson.engines&&packageJson.engines.node,'Node runtime requirement is declared');
+assert.ok(fs.existsSync('server.js')&&fs.existsSync('render.yaml'),'backend and Render deployment configuration are present');
+console.log('Final acceptance audit passed: source/standalone HTML parity, inline JavaScript syntax, all '+ciScripts.length+' CI script paths, 30 classified master-prompt sections, external sign-off blockers, handoff, backend and Render configuration.');
