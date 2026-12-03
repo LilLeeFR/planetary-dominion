@@ -258,3 +258,13 @@ These blockers do not mean the corresponding code is absent; they mean the requi
 - [CODED] Kept final sign-off conditional on physical iPad Safari testing, physical Xbox testing, human desktop visual review, real two-device multiplayer recovery, and production account/PostgreSQL/cloud-save round-trip verification.
 - [PASS] Strengthened `scripts/test-final-acceptance-audit.js` to assert the exact Requirement 29 traceability, limitation-disclosure, and conditional-sign-off statements, as well as Requirement 30's exact START CODING authorization and existing-repository continuity statements.
 - Final completion remains conditional; this documentation and CI audit do not substitute for the outstanding external tests.
+
+
+## Stage 81 — Requirement 30: command authorization and project continuity
+
+- [PASS] Confirmed the user supplied the exact `START CODING` authorization before implementation began; no implementation work was initiated before that authorization.
+- [PASS] All subsequent work continued in the existing `LilLeeFR/planetary-dominion` repository on `main`, preserving the existing game, backend, database integration, player-save model, deployment service, and project history rather than replacing the project with a new demo.
+- [PASS] The Stage 80 final acceptance audit explicitly asserts both Requirement 30 statements, and GitHub Actions run #684 passed the full `validate` job, including the final acceptance audit and all registered regression scripts.
+- [PASS] GitHub Actions run #684 also passed `backend-integration`, including PostgreSQL account/save/party integration and desktop/touch-emulated Playwright browser smoke tests.
+- [PASS] Render deployment `dep-dc8rp168n64s738gq7n0` for commit `2997915b92560ea3824f131b44232ea4e4a0a737` is confirmed Live.
+- [BLOCKED] Requirement 30's process restrictions are satisfied, but full game release acceptance remains conditional on the external sign-off items listed above; this stage does not waive them.
