@@ -121,6 +121,8 @@ assert.ok(model.includes('const chest=')&&model.includes('const rump=')&&model.i
 assert.ok(model.includes('nostrils')&&model.includes('brows')&&model.includes('tailSegments'),'creatures have detailed faces and segmented tails');
 const animate=extractFunction('fpWildlifeAnimate');
 assert.ok(animate.includes('fpWildlifeOrientModel')&&animate.includes('fpWildlifeFlightState'),'living creatures update spherical heading and flight transitions');
+assert.ok(model.includes('mesh.userData.baseScale={x:sx,y:sy,z:sz}'),'creature meshes retain their authored anatomical proportions');
+assert.ok(animate.includes('rig.eyes[eye].userData.baseScale?.y')&&animate.includes('rig.body.userData.baseScale?.y'),'blinking and breathing preserve eye and body scale');
 assert.ok(animate.includes('rig.headPivot.rotation.y')&&animate.includes('temperament===0')&&animate.includes('temperament===4'),'species temperament changes head movement and playful motion');
 assert.ok(animate.includes('rig.knees')&&animate.includes('rig.tailPivot.rotation.y')&&animate.includes('rig.chest.scale.y'),'locomotion, tail behavior, and breathing are animated');
 assert.ok(animate.includes('rig.ears')&&animate.includes('rig.wingMembranes'),'ear and wing details animate independently');
