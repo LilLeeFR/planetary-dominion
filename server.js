@@ -68,6 +68,14 @@ CREATE TABLE IF NOT EXISTS party_members (
  joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(party_code,user_id), UNIQUE(user_id)
 );
 CREATE INDEX IF NOT EXISTS party_members_user_idx ON party_members(user_id);
+CREATE TABLE IF NOT EXISTS party_host_claims (
+ party_code TEXT NOT NULL REFERENCES parties(code) ON DELETE CASCADE,
+ session_id TEXT NOT NULL,
+ candidate_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ claimant_connection_id TEXT NOT NULL,
+ lease_until TIMESTAMPTZ NOT NULL,
+ PRIMARY KEY(party_code,session_id)
+);
 `;
 
 const hashToken = token => crypto.createHash('sha256').update(token).digest('hex');
@@ -432,6 +440,7 @@ server.on('upgrade', async (req, socket, head) => {
 });
 wss.on('connection', async ws => {
   const userId = String(ws.user.id);
+  ws.connectionId = crypto.randomUUID();
   if (!sockets.has(userId)) sockets.set(userId, new Set());
   const userSockets = sockets.get(userId);
   const wasOffline = userSockets.size === 0;
@@ -455,6 +464,56 @@ wss.on('connection', async ws => {
         const party = await partyDetails(code);
         if (party) send(ws, { type: 'party-presence', party: { code: party.code, members: party.members } });
         await pushPresence(code);
+        return;
+      }
+      if (message.type === 'party-host-election') {
+        const code = String(message.code || '').toUpperCase();
+        const session = String(message.session || '');
+        const originalHost = String(message.host || '').trim().toLowerCase();
+        if (!validPartyCode(code) || !session || session.length > 96 || !/^[a-z0-9_]{4,24}$/.test(originalHost)) return;
+        const client = await pool.connect();
+        let result;
+        try {
+          await client.query('BEGIN');
+          const party = await client.query('SELECT code FROM parties WHERE code=$1 FOR UPDATE', [code]);
+          if (!party.rowCount) { await client.query('ROLLBACK'); return; }
+          const member = await client.query('SELECT 1 FROM party_members WHERE party_code=$1 AND user_id=$2', [code, userId]);
+          if (!member.rowCount) { await client.query('ROLLBACK'); return; }
+          const members = await client.query(
+            'SELECT u.id,u.username,pm.joined_at FROM party_members pm JOIN users u ON u.id=pm.user_id WHERE pm.party_code=$1 ORDER BY pm.joined_at,u.id',
+            [code]
+          );
+          const original = members.rows.find(row => row.username.toLowerCase() === originalHost);
+          const originalOnline = original && (sockets.get(String(original.id)) || new Set()).size > 0;
+          const candidate = originalOnline ? original : members.rows.find(row =>
+            row.username.toLowerCase() !== originalHost && (sockets.get(String(row.id)) || new Set()).size > 0
+          );
+          if (!candidate) {
+            result = { type: 'party-host-election', code, session, target: '', granted: false, reason: 'no-online-candidate' };
+          } else {
+            let granted = false;
+            if (String(candidate.id) === userId) {
+              const claim = await client.query(
+                `INSERT INTO party_host_claims(party_code,session_id,candidate_user_id,claimant_connection_id,lease_until)
+                 VALUES($1,$2,$3,$4,NOW()+INTERVAL '12 seconds')
+                 ON CONFLICT(party_code,session_id) DO UPDATE
+                 SET candidate_user_id=EXCLUDED.candidate_user_id,
+                     claimant_connection_id=EXCLUDED.claimant_connection_id,
+                     lease_until=EXCLUDED.lease_until
+                 WHERE party_host_claims.lease_until<=NOW()
+                 RETURNING claimant_connection_id`,
+                [code, session, candidate.id, ws.connectionId]
+              );
+              granted = claim.rowCount === 1 && claim.rows[0].claimant_connection_id === ws.connectionId;
+            }
+            result = { type: 'party-host-election', code, session, target: candidate.username, granted };
+          }
+          await client.query('COMMIT');
+        } catch (error) {
+          try { await client.query('ROLLBACK'); } catch (_) {}
+          throw error;
+        } finally { client.release(); }
+        send(ws, result);
         return;
       }
       if (message.type === 'signal') {
