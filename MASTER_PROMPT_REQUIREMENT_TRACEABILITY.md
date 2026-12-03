@@ -238,4 +238,4 @@ These blockers do not mean the corresponding code is absent; they mean the requi
 - [PASS] The audit verifies that all 30 master-prompt sections have explicit status classifications and that physical iPad Safari, physical Xbox, manual desktop, two-device multiplayer, and production PostgreSQL blockers remain disclosed.
 - [PASS] The audit also checks that the Node runtime requirement, backend entry point, Render configuration, and Stage 78 handoff entry are present.
 - [BLOCKED] Automated CI cannot perform a human full-game visual playthrough, physical iPad Safari/Xbox testing, real two-device multiplayer, or production-account/database acceptance. These remain explicit release sign-off requirements.
-- [PENDING] The new acceptance gate must pass on the commit that adds it before this stage is marked fully CI-verified.
+- [PASS] GitHub Actions run #672 (`47174616426`) passed both the complete validation job and backend-integration job, including PostgreSQL integration and desktop/touch-emulated Playwright browser smoke tests.
