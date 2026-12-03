@@ -572,6 +572,15 @@ Merged into `main`, full CI-validated, and confirmed Live on Render.
 - This is best-effort client-side migration based on the latest replicated snapshot; it cannot recover unsynchronized changes after abrupt host loss, guarantee recovery if no party member remains online, or coordinate multiple simultaneous tabs under the same account. Those conditions remain explicit limitations.
 - Added `scripts/test-party-host-migration.js` for live-host preference, deterministic election, snapshot-preserving promotion, and follower reconnection.
 
+### Stage 64 — PostgreSQL-Backed Backend Integration Tests
+
+Implemented on a feature branch; not complete until CI passes, merge is complete, and Render is confirmed Live.
+
+- Added a dedicated GitHub Actions job with an ephemeral PostgreSQL 16 service container.
+- The job installs the actual backend dependencies, starts the real Express/WebSocket server, and exercises real PostgreSQL-backed account registration/login/logout, case-insensitive username uniqueness, versioned cloud saves and stale-write rejection, friend requests/acceptance, party create/join/leave, authenticated signaling, and online/offline presence across WebSocket connect/disconnect.
+- The test uses an isolated CI database only; it does not connect to or modify the production Render database.
+- Added `scripts/test-postgres-integration.js`; the existing static/contract suites remain intact.
+
 ## Remaining stage roadmap
 
 - **Stages 37–63 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
