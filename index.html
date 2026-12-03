@@ -1323,7 +1323,7 @@ const btn=(t,f,why)=>{const e=document.createElement("button");e.innerHTML=t+(wh
 el("h1","PLANET DOMINION");
 if(pg=="auth"){authPage();return}
 if(pg=="main"){el("p","Stage 16 · planetary strategy, civilizations, wildlife research gallery and missions");if(ONLINE.user)el("p","Signed in as "+ONLINE.user.username);if(world)btn("Resume",closeMenu);if(world&&S){btn("Animal Research Gallery",openBioGalleryFromMenu);btn("Biological Research Missions",openBioMissionsFromMenu)}
-btn("New Game",()=>menuPage("new"));btn("Solo Mode · Play Against AI<small>You control your homeworld; AI empires control every other colonizable planet</small>",()=>startNew(randSeed(),"solo"));btn("Continue",continueGame,hasSave()?null:"No saved game found");btn("Tutorial · Play Guided Round",()=>menuPage("tutorial"));btn("Load / Save Games",()=>menuPage("saves"));if(ONLINE.token){btn("Friends · Add Friend",()=>menuPage("friends"));btn("Friends Party · Create / Join",()=>menuPage("party"));btn("Account · Log Out",accountLogout)}else{btn("Offline Play · Local Saves",()=>{if(!ONLINE.ready)startOfflineMode();else say("Offline play is active; saves are stored on this device")});btn("Back to Sign In",accountLogout)}btn("Multiplayer",()=>mpPanel());btn("CONTROLS GUIDE · Touch / Xbox / Computer",()=>controlsPanel("touch"));btn("Settings",()=>menuPage("set"));btn("Credits",()=>menuPage("cred"))}
+btn("New Game",()=>menuPage("new"));btn("Solo Mode · Play Against AI<small>You control your homeworld; AI empires control every other colonizable planet</small>",()=>startNew(randSeed(),"solo"));btn("Continue",continueGame,hasSave()?null:"No saved game found");btn("Tutorial · Play Guided Round",()=>menuPage("tutorial"));btn("Load / Save Games",()=>menuPage("saves"));if(ONLINE.token){btn("Friends · Add Friend",()=>menuPage("friends"));btn("Friends Party · Create / Join",()=>menuPage("party"));btn("Account · Log Out",accountLogout)}else{btn("Offline Play · Local Saves",()=>{if(!ONLINE.ready)startOfflineMode();else say("Offline play is active; saves are stored on this device")});btn("Back to Sign In",accountLogout)}btn("Multiplayer",()=>mpPanel());btn("CONTROLS GUIDE · Touch / Xbox / Computer",()=>controlsPanel("touch"));btn("Settings",()=>menuPage("set"));btn("Credits",()=>menuPage("cred"));btn("COPY ALL HTML CODE",copyAllHTML,"Copy the complete standalone game source");btn("DOWNLOAD COMPLETE HTML",downloadGameHTML,"Save a standalone Planetary Dominion HTML file")}
 else if(pg=="tutorial"){tutorialPage(box)}
 else if(pg=="friends"){friendsPage(box).catch(e=>{const q=document.createElement("p");q.textContent=e.message;box.append(q)})}
 else if(pg=="party"){partyPage(box).catch(e=>{const q=document.createElement("p");q.textContent=e.message;box.append(q)})}
@@ -1349,10 +1349,26 @@ btn("CONTROLS GUIDE · Touch / Xbox / Computer",()=>controlsPanel("touch"));tg("
 else{el("p","Planet Dominion is an original planetary strategy project. Stage 13 adds physical planetary return points; Stage 14 adds the animal-only field scanner; Stage 15 adds physical wildlife remains and scan-gated biological sample collection; Stage 16 adds the saved animal research gallery and biological research missions; Stage 17 adds research-gated physical planetary vehicles. Stage 5 camera controls: drag to orbit, pinch or scroll to zoom, press F or Tab to frame the complete solar system.");el("p","Procedural rendering uses Three.js (MIT license). Interface sounds are generated in-browser.");btn("Back",()=>menuPage("main"))}
 btn("COPY ALL HTML CODE",copyAllHTML,"Copies the complete game HTML — all stages");
 }
+function buildStandaloneGameHTML(){
+ const clone=document.documentElement.cloneNode(true);
+ for(const script of clone.querySelectorAll("script")){
+  if(script.textContent.includes("window.PD_ICE_SERVERS="))script.remove();
+ }
+ return "<!DOCTYPE html>\n"+clone.outerHTML;
+}
 async function copyAllHTML(){
- const source="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
- try{await navigator.clipboard.writeText(source);say("Complete game HTML copied — ready to paste");}
- catch(e){const t=document.createElement("textarea");t.value=source;t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();try{document.execCommand("copy");say("Complete game HTML copied");}catch(_){say("Copy blocked by browser. Open this file in an editor and select all.");}t.remove();}
+ const source=buildStandaloneGameHTML();
+ try{await navigator.clipboard.writeText(source);say("Complete standalone game HTML copied — ready to paste");}
+ catch(e){const t=document.createElement("textarea");t.value=source;t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();try{document.execCommand("copy");say("Complete standalone game HTML copied");}catch(_){say("Copy blocked by browser. Use DOWNLOAD COMPLETE HTML instead.");}t.remove();}
+}
+function downloadGameHTML(){
+ try{
+  const blob=new Blob([buildStandaloneGameHTML()],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="planetary-dominion.html";a.style.display="none";document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  say("Standalone Planetary Dominion HTML download started.");
+ }catch(error){console.error("Game HTML download failed",error);say("Download was blocked by this browser. Use COPY ALL HTML CODE instead.");}
 }
 function openBioGalleryFromMenu(){closeMenu();fpBioGallery()}
 function openBioMissionsFromMenu(){closeMenu();bioMissionPanel()}
