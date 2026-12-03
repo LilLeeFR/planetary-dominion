@@ -166,4 +166,4 @@ Status: Merged and deployed.
 - Added `scripts/test-final-acceptance-audit.js` and registered it in the main GitHub Actions workflow.
 - The gate checks exact source/downloadable HTML parity, JavaScript syntax, existence and uniqueness of every CI script, coverage of the key browser/PostgreSQL/control/multiplayer/performance/acceptance suites, all 30 traceability classifications, external blockers, and backend/Render delivery configuration.
 - The audit does not misrepresent emulated browser coverage as physical-device acceptance. Manual desktop visual review, physical iPad Safari, physical Xbox, real two-device multiplayer, and production PostgreSQL/account round trips remain outstanding.
-- CI and Render status for the final acceptance-gate commit are pending verification.
+- GitHub Actions run #672 (`47174616426`) passed both jobs, including the final acceptance gate, PostgreSQL integration, and desktop/touch-emulated browser smoke tests. Commit `7612164a35ba137968afbec068ef065ab519fdd4` is confirmed Live on Render as deployment `dep-dc8rakhm348s739s0jig`.
