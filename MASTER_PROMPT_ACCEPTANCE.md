@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** current main after the Stage 58 weather-gameplay merge.
+**Audit baseline:** Stage 59 acceptance/handoff merge commit 1d8c2812087ddb4264990b2551c6b7ec33607e66.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
