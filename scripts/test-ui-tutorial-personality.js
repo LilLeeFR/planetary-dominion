@@ -25,4 +25,6 @@ const uiStart=html.indexOf('function ui(){'),uiEnd=html.indexOf('function ',uiSt
 assert.ok(uiStart>=0&&uiEnd>uiStart,'in-game action bar builder is present');
 assert.ok(html.slice(uiStart,uiStart+500).includes('e.onclick=f'),'in-game action buttons receive click callbacks');
 assert.ok(html.includes('window.tutorialNext=function()')&&html.includes('window.tutorialHide=function()'),'guided tutorial next and hide actions are wired');
+assert.ok(html.includes('if(S&&S.startingSelection){if(S.tutorial&&S.tutorial.active)add("Tutorial Guide'),'tutorial remains accessible during homeworld selection');
+assert.ok(!html.includes('(S.tutorial.step+1)+"/10</small>'),'lesson counter is not hard-coded to the old ten-lesson total');
 console.log('UI/tutorial/wildlife personality audit passed: 16 guided lessons, 20 field-guide chapters, species temperament and individual idle animation, and enabled menu/action-bar callback wiring.');
