@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 59 acceptance/handoff merge commit 1d8c2812087ddb4264990b2551c6b7ec33607e66.
+**Audit baseline:** Stage 61 main merge commit `13eb2783ba39eeee61ad86168a01fff2f59f4571`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -31,7 +31,7 @@
 | 21 | Planet environments, gravity, atmosphere/survival, day/night, lighting, weather | **Implemented / automated-tested; visual review outstanding** | Existing per-planet gravity/atmosphere/weather and suit exposure; Stage 52 day/night; Stage 58 weather gameplay effects. |
 | 22 | Touch, keyboard/mouse, and Xbox controller gameplay controls | **Implemented / automated-tested; physical Xbox test outstanding** | Existing input/gamepad polling and movement/control regression suites. Hardware and non-standard controller mappings were not tested. |
 | 23 | Dedicated Touchscreen, Xbox, and Computer controls pages with visual Xbox layout | **Implemented** | controlsPanel() exposes all three pages and an illustrative Xbox controller layout. |
-| 24 | Account/save compatibility, autosave, cloud/local saves, friends, parties, reconnect and multiplayer reliability | **Implemented / automated contract-tested; live integration outstanding** | Stage 51 backend contracts, Stage 60 signaling reconnection, and Stage 61 WebRTC session recovery tests cover API boundaries, party re-watch, signaling retries, replacement peer offers, guest identity/session preservation, and stale-session rejection. Real two-device recovery testing remains outstanding. Stage 60 PR run #263 and main run #264 both passed all 28 CI steps; Render deployment `dep-dc8c110u01pc73eg5dgg` is Live. Peer-to-peer host migration is not implemented: if the host ends the session, guests must rejoin a new host session. No live PostgreSQL multi-account/party/reconnect session was run. |
+| 24 | Account/save compatibility, autosave, cloud/local saves, friends, parties, reconnect and multiplayer reliability | **Implemented / automated contract-tested; live integration outstanding** | Stage 51 backend contracts, Stage 60 signaling reconnection, and Stage 61 WebRTC session recovery tests cover API boundaries, party re-watch, signaling retries, replacement peer offers, guest identity/session preservation, and stale-session rejection. Stage 61 PR run #288 and main run #289 both passed all 29 CI steps; Render deployment `dep-dc8ng02vcj2c739ac9gg` is Live. Real two-device recovery testing remains outstanding. Automatic host migration is not implemented: if the host application/browser shuts down, guests need a new active host. No live PostgreSQL multi-account/party/reconnect session was run. |
 | 25 | iPad Safari performance and responsive UI | **Implemented / static and automated checks; physical device test outstanding** | Touch-aware terrain/chunk/particle budgets and responsive controls exist. No physical iPad Safari performance session was performed. |
 | 26 | Full integration and bug/acceptance testing | **Automated suite passed** | Stage 58 merge CI run #236 (47003459377) passed all 26 validation steps. This is not a substitute for human browser/device testing. |
 | 27 | Full updated HTML, Copy All HTML Code, downloadable HTML, ZIP, handoff and deployment report | **Implemented / delivered** | Stage 55 adds secure copy/download from startup menu; project ZIP and this handoff/acceptance matrix are maintained in GitHub. |
@@ -50,8 +50,8 @@ These are **not claimed as completed**:
 
 ## Stage and source-of-truth notes
 
-- Stages **34–60** are recorded complete in the current handoff, including Stage 60 party-signaling reconnection.
+- Stages **34–61** are recorded complete in the current handoff, including Stage 60 party-signaling reconnection and Stage 61 replacement WebRTC peer recovery.
 - Stages **1–33** are not individually documented in the current handoff. Do not infer their stage-by-stage status; inspect the source and original records if those historical stage numbers matter.
 - A feature listed as implemented above is not a claim of physical-device visual verification.
-- Stage 60 restores the authenticated signaling WebSocket after transient interruption; it does not implement authoritative host migration or continue a session after the host ends it.
+- Stage 60 restores the authenticated signaling WebSocket after transient interruption. Stage 61 requests a replacement peer connection from the still-active host after a guest's WebRTC data channel closes. Neither stage migrates authority if the host application/browser shuts down.
 - Current release status must always be checked against the actual latest main commit, GitHub Actions run, and Render deployment before making a release claim.
