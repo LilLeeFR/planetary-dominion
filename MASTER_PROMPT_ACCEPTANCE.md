@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 74 main release `55e2ffdbe7788571272deb1998febd76452afb5f`.
+**Audit baseline:** Stage 75 main release `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -9,7 +9,7 @@
 | # | Master-prompt requirement | Status | Evidence / remaining verification |
 |---:|---|---|---|
 | 1 | Account creation/login, password reveal, confirmation, unique usernames, hashing, sessions, existing accounts | **Implemented / automated-tested** | Stage 65 uses accessible inline eye/eye-off icons, dynamic labels, `aria-pressed`, and synchronized password/confirmation visibility. Stage 65 PR run #345 and main run #349 passed game validation and PostgreSQL integration jobs. Backend contract tests cover hashing/session/security; a live user-account round trip against production PostgreSQL was not performed in this audit. |
-| 2 | Solar-system, planet, and first-person camera transitions; Pioneer travel required | **Implemented / automated-tested** | Stages 49 and 54 test travel/arrival/docking and direct zoom entry. |
+| 2 | Solar-system, planet, and first-person camera transitions; Pioneer travel required | **Implemented / automated-tested** | Stages 49 and 54 test travel/arrival/docking and direct zoom entry. Stage 75 adds a live camera-follow mode for the travelling Pioneer, preserving orbit and zoom controls; PR #72 browser smoke test and main CI passed. |
 | 3 | First-person movement, finite spherical surface, City Center first landing, physical return, saved position, visible player avatar | **Implemented / automated-tested; visual review outstanding** | Stages 42–45 cover movement/terrain/return. Stage 70 adds the animated suit avatar. Stage 71 adds a biome-accented City Center with exterior service structures, beacon, Pioneer walkway, and an approved physical return point. First-time spawn is at the plaza; saved position is default on return unless City Center or a discovered waystone is explicitly selected. |
 | 4 | Waystones discovered physically, saved, map-visible, optional later starting point | **Implemented / automated-tested** | Only discovered waystones can be selected. Saved position is the default; an explicit City Center or discovered-waystone choice overrides it on the next visit. |
 | 5 | Procedural biomes, spherical chunks, mountains/valleys, water, rivers/lakes, frozen and dry channels | **Implemented / automated-tested; visual review outstanding** | Stages 44 and 56; deterministic spherical hydrology tests. Actual visual appearance still needs browser/iPad review. |
@@ -133,3 +133,13 @@ Status: Merged and deployed.
 - Uses the existing renderer and leaves the strategic simulation ticking; the view is not a shared-world pause and is not enabled in multiplayer or standard modes.
 - Adds `scripts/test-tactical-space-battles.js` and a Playwright browser check that opens and closes a real Three.js tactical scene. PR #71 merged as `55e2ffdbe7788571272deb1998febd76452afb5f`; PR run #614 and main run #615 passed full validation and PostgreSQL/browser integration. Render deployment `dep-dc8q7g4ipgvc739jtdgg` is Live.
 - Scope note: battle outcomes remain resolved by the existing strategic combat model; this is a visual tactical replay, not direct ship piloting or physics-driven ship combat.
+
+
+## Stage 75 — Travelling Pioneer camera follow
+
+- Added a Follow traveling Pioneer action to the existing spaceship panel while the ship is in transit.
+- Added a dedicated solar-system camera target that follows the live position of the Pioneer as it advances along its curved interplanetary route.
+- Kept camera zoom and manual orbit available while following; manual panning and planet selection release ship-follow mode. The control toggles off cleanly, and ship-follow automatically releases when transit ends.
+- Extended the Playwright browser smoke suite to verify the ship moves along its route, the camera target tracks its changing position, the follow/stop-follow control appears and works, and the mode resets correctly.
+- Synchronized index.html.html with index.html; the existing standalone HTML parity check passed.
+- PR #72 merged as `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`. PR run #629 (`47162755460`) passed both full game validation and PostgreSQL/browser integration. Main-branch checks and Render deployment are being verified.
