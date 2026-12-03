@@ -102,3 +102,12 @@ jobs:
           NODE_ENV: test
           PORT: 3210
         run: node scripts/test-postgres-integration.js
+      - name: Install Playwright and Chromium for browser smoke tests
+        run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
+      - name: Run desktop and touch-emulated browser smoke tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/planetary_dominion_test
+          SESSION_SECRET: ci-only-session-secret-not-used-in-production
+          NODE_ENV: test
+          PORT: 3211
+        run: node scripts/test-browser-smoke.js

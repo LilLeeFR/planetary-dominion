@@ -2862,6 +2862,7 @@ addEventListener("gamepaddisconnected",()=>{GP.connected=false;GP.index=-1;gcurs
 // ---- STAGE 24: dedicated, device-specific controls center + Stage 23 local input preferences
 // Every listed action below is wired to an existing input handler in this build.
 function controlsPanel(page){
+ if(menuOpen)closeMenu();
  const pages=["touch","xbox","computer"],p=pages.includes(page)?page:"touch";
  const range=(label,key,min,max,step)=>`<label style="display:block;margin:12px 0;padding:10px;border:1px solid #31536b;border-radius:10px;background:#091a29">${label}: <b id="pref_${key}_value">${INPUT_PREFS[key].toFixed(2)}${key==="deadzone"?"":"×"}</b><input aria-label="${label}" style="display:block;width:100%;margin-top:8px;accent-color:#55c9f2" type="range" min="${min}" max="${max}" step="${step}" value="${INPUT_PREFS[key]}" oninput="setInputPref('${key}',this.value);document.getElementById('pref_${key}_value').textContent=(+this.value).toFixed(2)+'${key==="deadzone"?"":"×"}'"></label>`;
  const section=(title,body)=>`<section style="margin:12px 0;padding:12px;border:1px solid #31536b;border-radius:12px;background:#081725"><h4 style="margin:0 0 8px;color:#9de7ff">${title}</h4>${body}</section>`;

@@ -662,9 +662,19 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 - CI PR run #386 (`47134923838`) passed both complete game validation and PostgreSQL 16 integration.
 - This is coordinated election within the current Render signaling process, not server-authoritative simulation. If no eligible party member remains online, no successor can be elected; unsynchronized host changes may still be lost. Real two-device recovery remains outstanding.
 
+## Stage 68 — Desktop browser and touch-emulated smoke coverage
+
+Implemented on `stage-68-browser-smoke-validation`; awaiting CI verification, merge, and Render deployment confirmation.
+
+- Fixed `controlsPanel(page)` so opening the Controls Center closes the main-menu overlay before displaying the guide. This fixes an actual UI layering issue found during the expanded audit.
+- Added `scripts/test-browser-smoke.js` using Playwright Chromium.
+- Added CI steps to install Playwright/Chromium and run the real server-served application against the isolated PostgreSQL 16 CI service.
+- Browser checks cover password reveal/hide, account confirmation visibility, Touchscreen/Xbox/Computer guide navigation, WebGL startup, solar-system labels, HUD/action bar, Solo Play Against AI startup, touch emulation, and viewport overflow.
+- These are automated Chromium checks, not physical iPad Safari, physical Xbox controller, or human visual playthroughs.
+
 ## Instructions for the next ChatGPT conversation
 
-At the time this handoff was finalized, the latest release is Stage 67:
+At the time of the Stage 68 work package, the latest verified release remains Stage 67 until Stage 68 CI, merge, and Render verification succeed:
 - Main merge commit: d839c0d532291f595ee6fc55dd16a19e93b2b7d5
 - GitHub Actions PR run #386 (47134923838): success; game validation and PostgreSQL 16 integration jobs passed.
 - Render deployment dep-dc8oc6m7bikc73b7vl9g: Live for the Stage 67 code release.
@@ -675,7 +685,7 @@ At the time this handoff was finalized, the latest release is Stage 67:
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–67 are recorded complete. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–67 are recorded complete. Stage 68 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 67 release baseline; always verify the latest status before making a release claim.
 
