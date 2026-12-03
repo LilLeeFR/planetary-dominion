@@ -9,12 +9,18 @@ This package preserves the existing Planetary Dominion game and adds the Node.js
 - `package.json` — Node dependencies and start command.
 - `render.yaml` — Render web service and PostgreSQL blueprint.
 
-## Deploy (one step at a time)
+## Existing deployment (do not create a replacement)
 
-1. Create a new **private or public GitHub repository** named `planetary-dominion` and upload all files in this folder to its root. Do not upload `node_modules` or `.env`.
-2. In Render, choose **New → Blueprint**, connect that GitHub repository, and apply `render.yaml`. Render will create the Node web service and PostgreSQL database. The blueprint uses a paid starter service and basic database; check current Render pricing before confirming.
-3. In the Render service's Environment page, set the TURN values described below if you have a TURN provider. Deploy and wait for `/health` to report `{"ok":true,...}`.
-4. Open the Render URL in Safari or a desktop browser. Create an account. Have a friend open the same URL on their own device, create their own account, send/accept a friend request, create/join a party, then the host starts a multiplayer game and invites the party friend.
+This is the existing Planetary Dominion project. Continue working in the current repository and Render service; do not create a replacement repository, game, database, or Render service.
+
+- GitHub repository: https://github.com/LilLeeFR/planetary-dominion
+- Main branch: main
+- Live game: https://planetary-dominion.onrender.com
+- Render automatically deploys updates merged into main.
+- For each change, use a feature branch, run the full GitHub Actions checks, merge only complete work, and verify the matching Render deployment reaches Live.
+- Keep player saves and the existing PostgreSQL database. Do not reset production data as a development shortcut.
+
+For the latest stage status, exact commit/deployment IDs, continuation rules, and known external testing limits, read CHATGPT_HANDOFF.md and MASTER_PROMPT_ACCEPTANCE.md.
 
 ## TURN relay configuration
 
@@ -45,3 +51,8 @@ npm start
 ```
 
 Open `http://localhost:3000`. If no TURN environment variables are set, STUN-only connection is used.
+
+
+## Current project continuation status
+
+Stages 34–58 are recorded complete. Stage 58 is the latest verified feature release in the current handoff; later work must first inspect the actual main HEAD, Actions, and Render deployment. The master-prompt acceptance matrix records implemented systems and outstanding physical-device/live-database verification.
