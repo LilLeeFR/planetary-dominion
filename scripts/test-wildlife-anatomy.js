@@ -119,6 +119,10 @@ for(const species of ids){
 assert.ok(model.includes('headPivot')&&model.includes('profile.bodyScale'),'creatures use articulated neck/head and species-specific body proportions');
 assert.ok(model.includes('const chest=')&&model.includes('const rump=')&&model.includes('knees=[],feet=[]'),'creatures have separate chest, rump, and articulated knee anatomy');
 assert.ok(model.includes('nostrils')&&model.includes('brows')&&model.includes('tailSegments'),'creatures have detailed faces and segmented tails');
+const creatureUpdate=extractFunction('fpCreatureUpdate');
+for(let trait=0;trait<8;trait++)assert.ok(creatureUpdate.includes('temperament==='+trait),'wildlife temperament '+trait+' has a distinct behavior branch');
+assert.ok(creatureUpdate.includes('companion')&&creatureUpdate.includes('patrolRadius')&&creatureUpdate.includes('c.targetX=FP.x'),'social, territorial and curious behaviors have movement goals');
+assert.ok(creatureUpdate.includes("c.state='fleeing'")&&creatureUpdate.includes("c.state='watching'")&&creatureUpdate.includes("c.state='resting'"),'cautious, alert and patient personalities affect behavior states');
 const animate=extractFunction('fpWildlifeAnimate');
 assert.ok(animate.includes('fpWildlifeOrientModel')&&animate.includes('fpWildlifeFlightState'),'living creatures update spherical heading and flight transitions');
 assert.ok(model.includes('mesh.userData.baseScale={x:sx,y:sy,z:sz}'),'creature meshes retain their authored anatomical proportions');
