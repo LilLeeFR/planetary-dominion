@@ -453,10 +453,30 @@ Merged into `main`, validated, and deployed.
 - Both actions use the same complete standalone HTML export. The export removes the server-injected TURN credential script so private server credentials are not copied into the downloadable HTML.
 - Added `scripts/test-html-delivery.js` and registered it in CI. GitHub Actions run #196 (`47002338548`) passed all 22 validation steps.
 
+### Stage 56 — Spherical Rivers and Lakes
+
+Merged into `main`, validated, and deployed.
+
+- Main commit: `1b83575a84fbfb742f7bc3066eb61fff5f266202`
+- Added deterministic great-circle river segments and spherical lake basins to planetary terrain height and water coloring.
+- Hydrology remains seed-driven and consistent across terrain chunks and revisits.
+- Added `scripts/test-spherical-hydrology.js`; GitHub Actions runs #204 and #205 passed. Render deployment `dep-dc8bc6gu01pc73ef9qb0` is `live`.
+
+### Stage 57 — Field Salvage Resource Recovery Upgrade
+
+Merged into `main`, pull request validation passed, and Render deployment is pending final verification.
+
+- Pull request: https://github.com/LilLeeFR/planetary-dominion/pull/42
+- Main squash merge commit: `f4626ad0cd283dcb3c4d1efc0298f87599ff7270`
+- Added the Field Salvage Reclaimer to the existing persistent exploration-upgrade catalog. Each of three military-research-funded levels increases rewards from searchable planetary supply caches and POIs by 20%.
+- Preserves deterministic base rewards, one-time claim protection, inventory resource IDs, and backward-compatible saves.
+- Added `scripts/test-resource-recovery-upgrades.js` and registered it in CI. Final pull-request validation run #214 (`47002891055`) passed all 24 steps, including the new resource-recovery tests, spherical hydrology tests, and backend syntax check.
+- Physical browser, iPad Safari, and Xbox controller hardware testing are not claimed.
+
 ## Remaining stage roadmap
 
-- **Stages 37–55 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
-- **Stages 52–55 — COMPLETE.** Planetary day/night lighting, wildlife reproduction and juvenile growth, continuous zoom-to-first-person entry with discovered-waystone start preferences, and standalone HTML copy/download are merged, CI-validated, and deployed. See the stage records above.\n- **Stage 51 — Final Integration — COMPLETE.** The backend connection error-boundary repair and cross-system CI contracts are merged and validated. See the Stage 51 record above. Physical browser/iPad/Xbox testing remains an explicit limitation.
+- **Stages 37–57 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
+- **Stages 52–57 — COMPLETE.** Planetary day/night lighting, wildlife reproduction and juvenile growth, continuous zoom-to-first-person entry with discovered-waystone start preferences, standalone HTML copy/download, spherical rivers/lakes, and the field salvage resource-recovery upgrade are merged and CI-validated. Stages 52–56 are deployed; Stage 57 deployment is awaiting final Render confirmation. See the stage records above.\n- **Stage 51 — Final Integration — COMPLETE.** The backend connection error-boundary repair and cross-system CI contracts are merged and validated. See the Stage 51 record above. Physical browser/iPad/Xbox testing remains an explicit limitation.
 
 ## Detailed gameplay requirements to preserve and finish
 
@@ -488,7 +508,7 @@ Use polished, consistent sci-fi styling, readable typography, responsive panels,
 
 ## Instructions for the next ChatGPT conversation
 
-Stages 34–55 are recorded complete in `main`. The latest verified main commit is `c388d328d062add2d220fcf53a7c154918eab37b`. Stage 54 Render deployment `dep-dc8baauk1f9s73a4k470` is live; Stage 55 Render deployment `dep-dc8bb6ivcj2c73bpvc00` is live. Stage 55 GitHub Actions run #196 (`47002338548`) passed all 22 validation steps. Stage 54's final complete validation passed all 20 steps.
+Stages 34–57 are recorded complete in `main`. The latest verified main commit at the time of this handoff update is `f4626ad0cd283dcb3c4d1efc0298f87599ff7270`. Stage 54 Render deployment `dep-dc8baauk1f9s73a4k470` is live; Stage 55 deployment `dep-dc8bb6ivcj2c73bpvc00` is live; Stage 56 deployment `dep-dc8bc6gu01pc73ef9qb0` is live. Stage 55 GitHub Actions run #196 (`47002338548`) passed all 22 validation steps; Stage 56 runs #204 and #205 passed; Stage 57 pull-request validation run #214 (`47002891055`) passed all 24 steps. Stage 57 Render deployment `dep-dc8bd9etlv9c738b2fmg` must be checked before claiming it is live.
 
 Before future maintenance or feature work, inspect the actual current `main` HEAD, latest GitHub Actions checks, and Render deployment. Preserve all existing account/security, cloud/local save, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night lighting, standalone HTML delivery, and solo-only AI warfare systems. Do not claim physical browser/iPad/Xbox testing unless performed. Automated contract tests do not replace live database or real-device testing.
 
