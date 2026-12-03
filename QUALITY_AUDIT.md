@@ -153,3 +153,27 @@ The generic blob-like shared model has been replaced with a much more articulate
 - Physical iPad Safari, physical Xbox controller, full human visual playthrough, real two-device multiplayer recovery, and production cloud-save round-trip remain external acceptance tasks.
 
 **Conclusion:** this batch fixes a confirmed multiplayer-menu click-blocking defect, improves building silhouettes, and makes the guided tutorial more complete and action-aware. It does not certify the whole game as fully accepted.
+
+
+## Whole-game quality audit — Batch 4: action safety, terrain shading, and regression coverage
+
+**Baseline:** `bc949c4828ec4fe67bfd6ebd01d53ab694d20c74` (Batch 3 verified and deployed before this batch).
+
+### Stage 1 — Action-bar button safety and accessibility
+- Hardened the shared in-game action-bar button factory: generated controls now explicitly use `type=button`, expose a readable accessible name and title, and are disabled when no callable action is supplied.
+- Click handlers are attached only to enabled actions, preventing silent no-op buttons and accidental form submission.
+- Added `scripts/test-ui-action-accessibility.js` to parse every inline script, inspect the action-bar builder, and assert coverage of the main conditional menu/gameplay action families.
+- Extended the existing UI/tutorial regression suite to require the same accessible and safe button behavior.
+
+### Stage 2 — Planetary terrain visual refinement
+- Added slope-aware vertex shading after terrain normal generation. Steep faces blend toward geology-specific cliff tones for frozen, desert, volcanic, oceanic, and temperate worlds.
+- Replaced the flat Lambert ground material with a rough, low-metalness standard material while retaining vertex colors and double-sided terrain rendering.
+- The treatment is applied per streamed terrain chunk and does not change terrain heights, hydrology, deterministic chunk seeds, or touch-device chunk budgets.
+- Extended `scripts/test-graphics-quality.js` to check normal-based slope shading, biome cliff colors, color-buffer updates, and the physically based terrain material.
+
+### Stage 3 — Automated action/graphics regression gate
+- Registered the new action accessibility test in GitHub Actions.
+- Extended existing UI/tutorial and graphics suites so the new checks run on every validation push alongside browser smoke, PostgreSQL integration, wildlife and gameplay tests.
+- The tests establish source-level callback/accessibility contracts and terrain shading paths; they do not replace manual clicking of every context-dependent control or human visual review on physical devices.
+
+**Outstanding:** full per-state manual button click-through; human inspection of every biome, planet, creature, vehicle, building, lighting and weather effect; physical iPad Safari and Xbox controller testing; two-device multiplayer recovery; and production cloud-save round-trip.
