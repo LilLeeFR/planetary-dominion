@@ -753,17 +753,21 @@ Merged into `main` via PR #65: `9549852ba48fe649b34806b1c51c97e516bf17ae`.
 
 ## Instructions for the next ChatGPT conversation
 
-Current verified main release: Stage 74 replayable 3D tactical space battles:
-- Main commit: `55e2ffdbe7788571272deb1998febd76452afb5f`
-- PR #71 merged; PR CI run #614 (`47159933811`) and main CI run #615 (`47160341665`) passed validation and PostgreSQL/browser integration.
-- Render deployment `dep-dc8q7g4ipgvc739jtdgg` confirmed Live.
+Current verified main release: Stage 75 travelling Pioneer camera follow.
+
+- Stage 75 code merge commit: `ea3ddd6235802699a77d0f7b22dce89fb5f801f4` (PR #72).
+- Latest main documentation commit: `7e6129ecc90b3d9bc6bb3fe9a610555f1f4e5681`.
+- Stage 75 PR CI run #629 (`47162755460`) passed full game validation and PostgreSQL/browser integration.
+- Stage 75 main-branch code CI run #630 (`47163144705`) passed both jobs.
+- Render deployment `dep-dc8qeliths7c73e6jjl0` for the latest main documentation commit is confirmed Live; it includes Stage 75 code.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
+- Requirement traceability: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md
 
-Stages 34–74 are merged, CI-validated, and deployed. The Stage 74 tactical replay is complete to the automated-test extent; real-device visual review and the external tests listed in the acceptance matrix remain outstanding. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–75 are merged, automated-tested to their recorded scope, and deployed. Stage 75 adds live camera tracking of the Pioneer while it travels along the solar-system route. The Stage 74 tactical replay remains a visualization of strategic battle outcomes, not direct ship piloting or physics-driven tactical combat. Real-device visual review and the external tests in the acceptance matrix remain outstanding. Stages 1–33 are not individually documented in this handoff; inspect source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
 Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the latest verified main baseline; always verify the latest status before making a release claim.
 
@@ -781,4 +785,4 @@ Do not claim physical browser, iPad Safari, Xbox controller, live PostgreSQL, or
 - Added a Follow traveling Pioneer action to the ship panel while in transit. The solar-system camera follows the live ship marker along the route; zoom and orbit remain available. Manual pan and planet selection release follow, and follow automatically ends when transit ends.
 - Playwright browser smoke coverage verifies the moving route marker, camera tracking, control visibility, stop-follow, and clean reset.
 - Updated index.html.html to exactly match the complete index.html.
-- Main-branch CI and Render deployment are being verified; do not claim the release live until the new deployment reports Live.
+- Main-branch CI run #630 passed; the latest Render deployment is confirmed Live.
