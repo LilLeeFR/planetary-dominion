@@ -37,6 +37,14 @@ const requirementBlocks=traceability.split('\n').reduce((blocks,line)=>{
 },[]);
 for(let i=0;i<requirementBlocks.length;i++)assert.ok(['[PASS]','[CODED]','[LIMIT]','[BLOCKED]','[INTENTIONAL]'].some(status=>requirementBlocks[i].includes(status)),'requirement '+(i+1)+' has an explicit status');
 
+const section=(n)=>traceability.split(new RegExp('(?=^## '+n+'\\. )','m')).find(block=>block.startsWith('## '+n+'.'))||'';
+const completionRule=section(29);
+assert.ok(completionRule.includes('[PASS] Every numbered section in the master prompt is represented here with an explicit status.'),'Requirement 29 verifies complete numbered-section traceability');
+assert.ok(completionRule.includes('[PASS] Known limitations and external blockers are stated instead of being reported as completed.'),'Requirement 29 explicitly preserves known limitations and blockers');
+assert.ok(completionRule.includes('[CODED] Final sign-off remains conditional on the blocked real-device/production tests and human visual review.'),'Requirement 29 keeps final sign-off conditional');
+const commandRule=section(30);
+assert.ok(commandRule.includes('[PASS] No game implementation began before the exact START CODING command was given.'),'Requirement 30 records the exact coding authorization restriction');
+assert.ok(commandRule.includes('[PASS] Subsequent development has been performed against the existing repository and preserved project history.'),'Requirement 30 confirms continuity of the existing project');
 for(const term of ['Physical iPad Safari testing','Physical Xbox controller testing','two-device multiplayer','production PostgreSQL','Full manual desktop playthrough']) {
  assert.ok(traceability.includes(term),'traceability retains external blocker: '+term);
 }
