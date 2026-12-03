@@ -77,6 +77,8 @@ jobs:
         run: node scripts/test-party-presence.js
       - name: Validate WebSocket heartbeat and stale connection cleanup
         run: node scripts/test-websocket-heartbeat.js
+      - name: Validate rendering and background performance optimizations
+        run: node scripts/test-performance-optimization.js
       - name: Validate deterministic party host recovery
         run: node scripts/test-party-host-migration.js
       - name: Validate accessible password visibility controls
