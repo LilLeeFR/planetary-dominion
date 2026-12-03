@@ -67,6 +67,7 @@ async function stopServer(){
   await page.locator('#menu button').filter({hasText:'Multiplayer'}).click();
   await page.getByText('Stage 9 — Multiplayer').waitFor();
   await page.locator('#pan button').filter({hasText:'Close'}).click();
+  await page.evaluate(()=>openMenu());
   await page.locator('#menu button').filter({hasText:'Tutorial · Play Guided Round'}).click();
   await page.getByRole('button',{name:'Start Guided Tutorial Round'}).click();
   await page.waitForFunction(()=>document.querySelectorAll('#bar button').length>0,null,{timeout:30000});
