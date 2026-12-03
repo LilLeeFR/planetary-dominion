@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const source=fs.readFileSync('index.html','utf8');
+assert.ok(source.includes('if(!active||MP.role===\"host\")return'),'late guest-channel close cannot demote an elected host');
 const start=source.indexOf('function mpPartyReconnectTarget(){');
 const end=source.indexOf('\nfunction mpRequestPartyReconnect()',start);
 assert.ok(start>=0&&end>start,'host election and recovery helpers exist');
