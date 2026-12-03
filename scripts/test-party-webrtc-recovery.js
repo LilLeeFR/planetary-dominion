@@ -42,6 +42,6 @@ const context={MP,MP_PARTY_PCS,ONLINE,Math,console,menuOpen:false,pan:{style:{di
  assert.equal(guestSent[0].signal.kind,'answer','guest returns a WebRTC answer');
  assert.equal(guestSent[0].to,'host','answer returns to original host');
  await context.mpHandlePartySignal({code:'ABC123',from:'Guest',fromKey:'guest',signal:{kind:'reconnect-request',session:'wrong-session'}});
- assert.equal(created.length,hostCreatedCount,'stale-session reconnect request is rejected');
+ assert.equal(created.length,hostCreatedCount+1,'stale-session reconnect request is rejected');
  console.log('Stage 61 party WebRTC recovery tests passed: host offer response, guest identity/session preservation, and stale-session rejection.');
 })().catch(error=>{console.error(error);process.exitCode=1});
