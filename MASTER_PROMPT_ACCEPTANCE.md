@@ -1,6 +1,6 @@
 # Planetary Dominion — Master Prompt Acceptance Matrix
 
-**Audit baseline:** Stage 75 main release `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`.
+**Audit baseline:** Stage 76 multiplayer reliability update `65c6ad105f4bc9b9f08bbf6c89ce67469a4551d8`.n release `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`.
 
 **Meaning of status:** “Implemented / automated-tested” means the feature exists in the project and its available regression/contract tests pass. It does not mean a human has visually played every scenario on a physical device.
 
@@ -143,3 +143,11 @@ Status: Merged and deployed.
 - Extended the Playwright browser smoke suite to verify the ship moves along its route, the camera target tracks its changing position, the follow/stop-follow control appears and works, and the mode resets correctly.
 - Synchronized index.html.html with index.html; the existing standalone HTML parity check passed.
 - PR #72 merged as `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`. PR run #629 (`47162755460`) and main code run #630 (`47163144705`) passed both full game validation and PostgreSQL/browser integration. The Stage 75 code and current main release are deployed Live on the existing Render service.
+
+
+## Stage 76 — WebSocket heartbeat and multiplayer connection reliability
+
+- Added a 30-second WebSocket ping/pong heartbeat. Sockets that fail to answer the preceding heartbeat are terminated; ping exceptions also trigger termination. The existing close handler then removes the connection and broadcasts offline party presence when it was the user's last active socket.
+- The heartbeat timer is unreferenced and cleared when the HTTP server closes.
+- Added `scripts/test-websocket-heartbeat.js` for live-pong acknowledgement, silent/dead socket cleanup, ping exceptions, interval registration, and timer shutdown. Registered the test in the main GitHub Actions workflow.
+- Automated CI verification is pending for this commit. This does not replace the outstanding real two-device disconnect/reconnect test or production cloud-save round trip.
