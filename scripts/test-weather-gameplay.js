@@ -7,8 +7,9 @@ const scripts=html.split('<script').slice(1).map(part=>part.slice(part.indexOf('
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
 const start=html.indexOf('function fpWeatherEffects(');assert.ok(start>=0,'weather effect profile function exists');
 const end=html.indexOf('\nfunction fpWeatherPalette',start);assert.ok(end>start,'weather profile is bounded');
+const profileStart=html.indexOf('const FP_WEATHER_EFFECTS=');assert.ok(profileStart>=0,'weather effect table exists');
 const context=vm.createContext({String});
-vm.runInContext(html.slice(start,end)+';fpWeatherEffects',context);
+vm.runInContext(html.slice(profileStart,end)+';fpWeatherEffects',context);
 const effect=context.fpWeatherEffects;
 const clear=effect('Clear'),rain=effect('Rain'),fog=effect('Fog'),sand=effect('Sandstorm'),snow=effect('Snow'),blizzard=effect('Blizzard'),cold=effect('Extreme cold'),ash=effect('Volcanic ash'),heat=effect('Heat event');
 for(const type of ['Clear','Rain','Fog','Wind','Dust storm','Sandstorm','Heat wave','Snow','Blizzard','Extreme cold','Volcanic ash','Heat event','Electrical storm','Giant storm systems']){
