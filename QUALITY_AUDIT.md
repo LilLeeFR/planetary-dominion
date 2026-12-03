@@ -100,3 +100,56 @@ The generic blob-like shared model has been replaced with a much more articulate
 4. Full graphics review for terrain, planets, water, buildings, vehicles, lighting, weather, effects, and HUD.
 5. Tutorial objective verification and checks that all systems have an appropriate lesson.
 6. Physical iPad Safari and Xbox controller testing, real two-device multiplayer recovery, and production cloud-save round-trip.
+
+
+---
+
+## Batch 3 — Buttons, planetary graphics, and tutorial completion
+
+**Verified source baseline:** `c5164267e5fbc8cdac0fbf7060892929ef1dd195`  
+**GitHub Actions run #745 (`47188390994`):** both `validate` and `backend-integration` passed.  
+**Render deployment:** `dep-dc8sdd5g1s2s739pbmb0` — Live.
+
+### Stage 1 — UI and button interaction audit
+- Added browser interaction checks for main-menu button wiring and navigation through New Game, Save Slots, Settings, Credits, Multiplayer, Controls Center, and Guided Tutorial.
+- Added a settings regression that toggles Orbit lines and confirms the displayed state changes.
+- Kept the existing Playwright coverage for authentication/password visibility, guided tutorial interaction, controls device tabs, first-person gameplay, Pioneer camera follow, touch-emulated layout, and other gameplay visuals.
+- Found and fixed a real menu bug: selecting Multiplayer from the main menu opened the panel while leaving the menu overlay above it, intercepting pointer events and preventing the panel's Close button from being clicked. `mpPanel()` now closes the menu overlay before showing the multiplayer panel.
+- The browser test now explicitly restores the main menu after dismissing that panel before continuing its navigation checks.
+
+### Stage 2 — Planetary graphics and building-art review
+- Removed the identical generic house silhouette from utility structures.
+- Solar Arrays now have their own raised mast and multiple angled panel modules.
+- Spaceports now have a larger landing pad, illuminated perimeter markers, a guidance ring, and a beacon.
+- Wind Parks have a more detailed three-blade rotor and hub.
+- Farms have crop details and greenhouse framing.
+- Warehouses have loading docks, loading doors, and rooftop vents.
+- Research facilities have more distinct tower wings, crowns, sensor dishes, and antenna masts.
+- Smelteries and Alloy Foundries have separate chimney details and a foundry crucible.
+- Added `scripts/test-graphics-quality.js` and wired it into CI. It checks the building-specific geometry paths and the planetary surface, spherical terrain, resource marker, atmosphere/fog, weather, day/night, and material-rendering systems.
+- Extended the real-browser smoke test to instantiate every catalogued planetary building with the actual Three.js runtime, checking finite transforms, distinct child-geometry counts, detailed solar/spaceport structures, and the animated wind rotor.
+
+### Stage 3 — Guided tutorial completeness and objective checks
+- Expanded the guided tutorial from 16 to **19 lessons**.
+- Added explicit lessons for points of interest and Waystones, weather/day/night/survival, and device controls/accessibility.
+- Added a per-lesson objective verifier. Construction lessons require the actual Wind Park, Farm/Residence, and resource extractor to exist. Wildlife scanning and biological sample lessons require real saved discovery/sample records. Other lessons check that their relevant panel or guide was opened.
+- The Next button remains disabled until the required action is detected. Players can skip a lesson when a feature is unavailable, and skipped lesson numbers are retained in the tutorial state.
+- Added a dedicated victory-goals explainer for Dominion, Prosperity, Science, and Federation, clarifying that AI victory goals belong to Solo Play Against AI rather than Standard tutorial or cooperative multiplayer.
+- Added regression checks for objective tracking, skip recovery, and lesson coverage. Browser smoke now checks that the objective gate blocks progression until a lesson is completed or skipped.
+
+### Verification record
+- `scripts/test-graphics-quality.js`: passed.
+- `scripts/test-ui-tutorial-personality.js`: passed.
+- `scripts/test-browser-smoke.js`: passed on desktop Chromium and touch-emulated Chromium. This includes the expanded menu navigation, tutorial objective gating, all catalogued building model construction, and existing browser gameplay smoke coverage.
+- PostgreSQL account/save/friends/party/WebSocket integration: passed.
+- GitHub Actions run #745: both jobs passed.
+- `index.html.html` synchronized byte-for-byte with `index.html`.
+- Render deployment `dep-dc8sdd5g1s2s739pbmb0`: Live.
+
+### Honest remaining quality limitations
+- This is broader interaction coverage, not proof that every conditional gameplay button has been manually clicked in every ownership, research, vehicle, multiplayer, and device state. Additional state-by-state click-through remains.
+- The building and rendering checks prove that models construct and their geometry paths are present; they do not replace human art direction or a visual inspection on physical hardware.
+- Creature art remains stylized procedural geometry; realistic species-by-species visual review is still open.
+- Physical iPad Safari, physical Xbox controller, full human visual playthrough, real two-device multiplayer recovery, and production cloud-save round-trip remain external acceptance tasks.
+
+**Conclusion:** this batch fixes a confirmed multiplayer-menu click-blocking defect, improves building silhouettes, and makes the guided tutorial more complete and action-aware. It does not certify the whole game as fully accepted.
