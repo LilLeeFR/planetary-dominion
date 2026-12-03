@@ -36,13 +36,14 @@ This document expands the high-level acceptance matrix into a numbered checklist
 
 - [PASS] Walking, running, jumping, look controls, collision, slopes, gravity, and saved player coordinates have automated coverage.
 - [PASS] A visible suit avatar now exists in the planetary scene with torso, chest armor, collar, backpack, arms, gloves, legs, and boots; it follows position, heading, jump height, and locomotion gait.
-- [CODED] First-time city-center spawn, saved return position, explored-map persistence, and spherical circumference traversal are implemented.
+- [CODED] First-time City Center spawn is implemented on branch `stage-71-city-center-and-exit-routing-final`; return visits restore saved position by default, while an explicit City Center or discovered-waystone choice overrides it. The City Center is an exterior physical return building. Full CI/merge/Render verification is pending.
 - [PASS] Physical return interactions are restricted to nearby valid return points; remote UI bypasses are blocked.
 - [CODED] Avatar/terrain visual alignment and animation quality still need human desktop/iPad review.
 
 ## 5. Waystones and return points
 
-- [PASS] Waystone generation, distinct glowing structures, discovery persistence, map markers, and discovered-only starting choices.
+- [PASS] Waystone generation, distinct glowing structures, discovery persistence, and map markers.
+- [CODED] Discovered waystones can be explicitly selected as later starting points; this deliberate choice overrides the saved position, while saved position remains the default. City Center can also be explicitly selected.
 - [PASS] Waystones do not reveal undiscovered map regions and are valid physical return points only when discovered and reached.
 
 ## 6. Procedural terrain, chunks, and performance
@@ -92,7 +93,7 @@ This document expands the high-level acceptance matrix into a numbered checklist
 ## 13. Planetary exploration map
 
 - [PASS] Top-right mini-map, player position/orientation, explored fog, discovered landmarks/waystones/POIs, fullscreen expansion/close, and saved exploration data have regression coverage.
-- [PASS] The dotted exit route is restricted to known/visible valid destinations and updates with player movement.
+- [CODED] Both small and fullscreen maps retain discovered pins after terrain chunks unload and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered destinations remain hidden; City Center/map regression CI is pending.
 
 ## 14. Equipment and weapon menu
 
@@ -124,8 +125,9 @@ This document expands the high-level acceptance matrix into a numbered checklist
 ## 19. Planetary buildings and mining
 
 - [PASS] Mines are placed only on valid resource deposits; deposits/resources, mine production, upgrades, building upgrades/repair, and save persistence are implemented.
-- [CODED] Newly placed buildings now assemble visibly using a holographic scaffold, support pylons, moving construction drone, and scale-up animation. The effect pauses with the simulation and clears safely when switching worlds.
+- [PASS] Newly placed buildings assemble visibly using a holographic scaffold, support pylons, moving construction drone, and scale-up animation. The effect pauses with the simulation and clears safely when switching worlds; PR #64 CI and Render deployment are verified.
 - [LIMIT] The construction sequence is visual; building functionality and production are available immediately rather than waiting on a new resource-consuming construction timer.
+- [CODED] A biome-accented City Center plaza with exterior service structures and a Pioneer walkway is implemented on the Stage 71 City Center branch; its CI/merge/deployment remain pending.
 - [CODED] Production balance and visual placement still need extended playtesting.
 
 ## 20. AI civilizations and empires

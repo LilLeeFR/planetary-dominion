@@ -10,8 +10,8 @@
 |---:|---|---|---|
 | 1 | Account creation/login, password reveal, confirmation, unique usernames, hashing, sessions, existing accounts | **Implemented / automated-tested** | Stage 65 uses accessible inline eye/eye-off icons, dynamic labels, `aria-pressed`, and synchronized password/confirmation visibility. Stage 65 PR run #345 and main run #349 passed game validation and PostgreSQL integration jobs. Backend contract tests cover hashing/session/security; a live user-account round trip against production PostgreSQL was not performed in this audit. |
 | 2 | Solar-system, planet, and first-person camera transitions; Pioneer travel required | **Implemented / automated-tested** | Stages 49 and 54 test travel/arrival/docking and direct zoom entry. |
-| 3 | First-person walking, running, jumping, collision, finite spherical surface, physical return, saved position, visible player avatar | **Implemented / automated-tested; visual review outstanding** | Stages 42–45 cover movement/terrain/return. Stage 70 adds a visible suit avatar with torso, arms, hands, legs and boots, synchronized to player position/heading and walk/run/jump state; it hides inside vehicles and outside exploration. Physical visual review remains outstanding. |
-| 4 | Waystones discovered physically, saved, map-visible, optional later starting point | **Implemented / automated-tested** | Discovery/return tests plus Stage 54 preference; only discovered waystones are selectable and saved position wins on return. |
+| 3 | First-person movement, finite spherical surface, City Center first landing, physical return, saved position, visible player avatar | **Implemented; Stage 71 City Center CI pending; visual review outstanding** | Stages 42–45 cover movement/terrain/return. Stage 70 adds the animated suit avatar. Stage 71 adds a biome-accented City Center with exterior service structures, beacon, Pioneer walkway, and an approved physical return point. First-time spawn is at the plaza; saved position is default on return unless City Center or a discovered waystone is explicitly selected. |
+| 4 | Waystones discovered physically, saved, map-visible, optional later starting point | **Implemented; Stage 71 City Center CI pending** | Only discovered waystones can be selected. Saved position is the default; an explicit City Center or discovered-waystone choice overrides it on the next visit. |
 | 5 | Procedural biomes, spherical chunks, mountains/valleys, water, rivers/lakes, frozen and dry channels | **Implemented / automated-tested; visual review outstanding** | Stages 44 and 56; deterministic spherical hydrology tests. Actual visual appearance still needs browser/iPad review. |
 | 6 | External POIs with searchable containers and one-time rewards; no interior-building requirement | **Implemented / automated-tested** | Stage 47 POI/discovery/reward regression suite. |
 | 7 | Animal-only scanner; scan is not research completion | **Implemented / automated-tested** | Stage 48 biological research tests verify living-animal targeting and exact-individual scan gating. |
@@ -19,7 +19,7 @@
 | 9 | Biological sample collection, species gallery/records, one-time Research Point rewards | **Implemented / automated-tested; visual review outstanding** | Stage 48 checks scan/sample eligibility, persistent records, and duplicate reward prevention. Stage 72 adds an accessible species-appearance silhouette and explicit role-aware behavior description to each researched gallery entry; the wildlife suite validates behavior summaries and gallery fields. |
 | 10 | Animal-only biological research missions | **Implemented / automated-tested** | Stage 48 mission/catalog tests; no rescue or unrelated mission type was added. |
 | 11 | Rover, buggy, armored vehicle, hover vehicle; handling, suspension, collision, lights, damage, storage, persistence | **Implemented / automated-tested; hardware review outstanding** | Stages 39 and 46; Garage and vehicle physics/persistence suites. Physical controller/vehicle feel was not tested on device. |
-| 12 | Planetary minimap/full map, fog of war, discovered locations, valid physical return points | **Implemented / automated-tested** | Stages 40–42; deployment-map and return-restriction suites. |
+| 12 | Planetary minimap/full map, fog of war, persistent discovered locations, nearest valid physical return route | **Implemented; Stage 71 City Center CI pending** | Both maps retain discovered pins after chunk unloads and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Hidden locations remain excluded. |
 | 13 | Equipment menu pauses Solo Play Against AI only; multiplayer simulation never pauses | **Implemented / automated-tested** | equipmentSimulationPaused() explicitly requires solo mode and no multiplayer role. |
 | 14 | Exploration equipment upgrades with real effects and persistence | **Implemented / automated-tested** | Existing movement/scanner/suit/vehicle upgrades plus Stage 57 integrated research effects and Field Salvage upgrade. |
 | 15 | Personal weapons separate from ship weapons; visible traveling projectiles, collision, damage, heat/cooling | **Implemented / automated integration checks; visual review outstanding** | Personal armory has projectile travel/impact and per-weapon heat/cooling code. Actual firing/impact visuals need browser play testing. |
@@ -33,8 +33,8 @@
 | 23 | Dedicated Touchscreen, Xbox, and Computer controls pages with visual Xbox layout | **Implemented / automated browser-tested** | Stage 68 Playwright smoke tests open the controls center, verify the menu overlay closes correctly, and navigate Xbox and Computer tabs. Physical controller navigation remains untested. |
 | 24 | Account/save compatibility, autosave, cloud/local saves, friends, parties, reconnect and multiplayer reliability | **Implemented / automated contract-tested; live integration outstanding** | Stages 51 and 60–64 cover backend contracts, signaling reconnection, WebRTC replacement peers, party presence, best-effort snapshot recovery, and PostgreSQL account/save/friends/party integration. Stage 67 (main merge `d839c0d532291f595ee6fc55dd16a19e93b2b7d5`, PR #60) adds PostgreSQL-backed, per-party/per-game-session host claims. The server locks the party row, keeps the original host as target while online, otherwise selects the earliest online successor, and grants a 12-second claim to one authenticated WebSocket connection only. PR run #386 (`47134923838`) passed game validation and PostgreSQL 16 integration, including two simultaneous tabs for one guest account and exactly-one-claim assertion. This coordinates elections within the current Render signaling process; it does not make P2P simulation server-authoritative. Unsynchronized host changes can still be lost, no host can be elected when all eligible members are offline, and real two-device recovery remains untested. Production PostgreSQL round trips remain unperformed. |
 | 25 | iPad Safari performance and responsive UI | **Implemented / static and automated checks; physical device test outstanding** | Touch-aware terrain/chunk/particle budgets and responsive controls exist. No physical iPad Safari performance session was performed. |
-| 26 | Full integration and bug/acceptance testing | **Automated suite passed** | Stage 58 merge CI run #236 (47003459377) passed all 26 validation steps. This is not a substitute for human browser/device testing. |
-| 27 | Full updated HTML, Copy All HTML Code, downloadable HTML, ZIP, handoff and deployment report | **Implemented / automated-tested** | Stage 55 adds startup-screen copy/download. Stage 70 refreshes index.html.html as an exact copy of index.html and test-html-delivery.js enforces byte-for-byte equality. The GitHub main-branch ZIP, handoff, acceptance matrix, and 30-section MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md are maintained. |
+| 26 | Full integration and bug/acceptance testing | **Stage 72 suite passed; City Center suite pending** | Stage 71 construction PR CI #506 and main #507 passed; Stage 72 gallery/traceability PR CI #537 passed. Main push run #546 is being verified. Stage 71 City Center has a separate full validation and PostgreSQL/browser run pending. Physical device and human visual tests remain outstanding. |
+| 27 | Full updated HTML, Copy All HTML Code, downloadable HTML, ZIP, handoff and deployment report | **Implemented / automated-tested; City Center parity rerun pending** | Stage 55 adds startup-screen copy/download. Stages 70–72 keep index.html.html byte-for-byte synchronized with index.html; test-html-delivery.js enforces parity. The GitHub main-branch ZIP, handoff, acceptance matrix, and 30-section requirement traceability are maintained. |
 | 28 | Final checklist classifying completed, partial, untested, and external blockers | **Delivered in this document** | See the external verification list below. |
 
 ## External verification still required
@@ -78,15 +78,25 @@ Status: Merged and deployed.
 - PR #63 merged as 0b23543de981e2d8b0afcc31da9770cd9697764c. CI run #471 (47143154392) passed game validation and PostgreSQL/browser integration; main run #472 (47143444836) passed both jobs. Render deployment dep-dc8ovkm7bikc73b95o60 confirmed Live.
 - Physical desktop/iPad visual review is still required.
 
-## Stage 71 — Visible planetary building construction activity
+## Stage 71 — Building construction and City Center/exit routing
 
-- New buildings are now tracked as pending visual construction when created; existing buildings loaded from a save do not replay the effect.
-- Added a cyan holographic scaffold around each newly placed structure, four support pylons, a rotating assembly frame, and a moving construction drone.
-- The building model grows from a small assembly state to its final upgrade-aware scale over 2.4 seconds; the scaffold and drone are removed and their geometry/materials disposed at completion.
-- The visual animation follows the active simulation delta, so it pauses when the simulation is paused and resumes when live. Building production/unlock state remains immediate and unchanged; this is a visual construction sequence, not a new resource timer.
-- Added scripts/test-building-construction.js and CI registration. Pre-CI source/runtime checks verify pending-build tracking, scaffold creation, drone motion, scale interpolation, pause behavior, cleanup, and final scale.
-- Refreshed index.html.html after the code change; the existing HTML delivery test enforces exact parity with index.html.
-- PR #64 merged as 20198ec5452083febe05117744f3fb7f91047cd9. Main CI run #511 (47145399955) passed both validation and PostgreSQL/browser integration. Render deployment dep-dc8p405g1s2s73egva30 confirmed Live.
+### Building construction — merged and deployed
+
+- PR #64 merged as `20198ec5452083febe05117744f3fb7f91047cd9`.
+- PR CI run #506 (`47145028427`) and main run #507 (`47145300869`) passed full validation and PostgreSQL/browser integration.
+- Render deployment `dep-dc8p405g1s2s73egva30` confirmed Live.
+- New buildings receive a cyan holographic scaffold, support pylons, rotating assembly frame, and moving construction drone. The structure scales to final size over 2.4 seconds.
+- Existing saved buildings do not replay construction; animation pauses with simulation and stale effects are cleaned up on world switches.
+- `scripts/test-building-construction.js` validates animation, pause behavior, and cleanup.
+
+### City Center and exploration exit routing — implementation in progress
+
+- Added a biome-accented City Center plaza with central beacon, three exterior service structures, lighting, segmented walkway, and a separate Pioneer landing pad.
+- First-time exploration starts at the City Center. On later visits, saved coordinates are the default; explicitly selected City Center or discovered waystone overrides them.
+- Random terrain decoration, caches, waystones, and wildlife avoid the plaza.
+- City Center is a physical approved return building with no interior; returning still requires proximity and the existing hold-to-interact action.
+- Both maps retain discovered pins after terrain chunks unload and route to the nearest discovered approved building/mine, landed Pioneer, or discovered waystone. Undiscovered locations remain hidden.
+- Added `scripts/test-arrival-city-center.js`, CI registration, and updated continuous-entry/deployment-map tests. Full CI, merge, and Render verification remain pending.
 
 ## Stage 72 — Biological gallery detail and full requirement traceability
 
@@ -99,7 +109,7 @@ Status: Merged and deployed.
 
 ## Stage and source-of-truth notes
 
-- Stages **34–71** are recorded complete. Stage 72 remains pending until its CI, merge, and deployment are verified in the current handoff, including Stage 60 party-signaling reconnection, Stage 61 replacement WebRTC peer recovery, Stage 62 live party presence, Stage 63 best-effort host succession, and Stage 64 PostgreSQL-backed integration testing.
+- Stages **34–70** are merged, CI-validated, and deployed. Stage 71 building construction is merged, CI-validated, and Live. Stage 72 biological gallery detail and the 30-section traceability checklist are merged and deployed. Stage 71 City Center and map exit routing is implemented on branch `stage-71-city-center-and-exit-routing-final` and remains pending full CI, merge, and Render verification.
 - Stages **1–33** are not individually documented in the current handoff. Do not infer their stage-by-stage status; inspect the source and original records if those historical stage numbers matter.
 - A feature listed as implemented above is not a claim of physical-device visual verification.
 - Stage 60 restores the authenticated signaling WebSocket after transient interruption. Stage 61 requests a replacement peer connection from the still-active host after a guest's WebRTC data channel closes. Stage 62 broadcasts multi-tab-aware online/offline party presence. Stage 63 introduced best-effort guest snapshot succession. Stage 67 adds a PostgreSQL-backed, party-row-serialized host claim so only one authenticated WebSocket tab can promote itself for a given party/game session; the claim expires after 12 seconds to permit retry if abandoned. The election still depends on online party presence in the current Render signaling process, does not recover unsynchronized host changes, and cannot elect a host when no eligible member is online. Stage 64 and Stage 67 run isolated PostgreSQL 16 integration coverage in CI; they do not test or alter the production Render database.
