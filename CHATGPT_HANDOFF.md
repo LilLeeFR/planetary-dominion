@@ -508,6 +508,7 @@ Merged into main, fully CI-validated, and confirmed Live on the existing Render 
 - Render deployment dep-dc8bhk2jnfac73f34750 is confirmed live for this merge commit.
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
+- Full 30-section requirement traceability: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md
 
 ### Stage 60 — Online Party Signaling Reconnection
 
@@ -697,29 +698,37 @@ Merged to main as 0b23543de981e2d8b0afcc31da9770cd9697764c; main CI passed and R
 
 ## Stage 71 — Visible planetary building construction activity
 
-Implemented on stage-71-building-construction-activity; awaiting CI verification, merge, and Render deployment confirmation.
+Merged to main as 20198ec5452083febe05117744f3fb7f91047cd9; main CI run #511 (47145399955) passed both jobs; Render deployment dep-dc8p405g1s2s73egva30 confirmed Live.
 
 - New buildings receive a short, visible assembly sequence: cyan holographic scaffold, support pylons, rotating frame, moving construction drone, and smooth scale-up to the final model size.
 - Existing buildings loaded from saves do not replay construction, and switching/loading worlds clears stale pending effects. The effect follows the live simulation delta and pauses with paused simulation. It is visual only; building production and resource effects remain immediate.
 - Added scripts/test-building-construction.js and registered it in CI. It tests scaffold setup, scale animation, drone motion, pause behavior, and cleanup.
 - Refreshed index.html.html to match the new index.html exactly; the existing HTML delivery test enforces byte-for-byte parity.
 
+## Stage 72 — Biological gallery detail and requirement traceability
+
+Implemented on stage-72-biological-gallery-detail; awaiting CI verification, merge, and Render deployment confirmation.
+
+- Added explicit behavior summaries and accessible appearance labels to the permanent animal research gallery.
+- Extended the wildlife regression tests to verify gallery behavior information.
+- Added MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md, a 30-section checklist classifying every numbered section of the master prompt, with known limitations and external blockers.
+- Added scripts/test-master-prompt-traceability.js and registered it in CI.
+
 ## Instructions for the next ChatGPT conversation
 
-At the time of the Stage 70 work package, the latest verified release is Stage 69:
-- Main merge commit: d5d1200498e5717a8408e1bb4dd70ba1b26af983
-- PR #62 merged; Stage 69 CI run #433 (47140545830) passed game validation and PostgreSQL/browser integration.
-- Main-branch CI run #435 (47140885442) passed both validation and backend/browser integration jobs.
-- Render deployment dep-dc8oplom7kps7381v2cg: Live for the Stage 69 release.
+At the time of the Stage 72 work package, the latest verified release is Stage 71:
+- Main merge commit: 20198ec5452083febe05117744f3fb7f91047cd9
+- PR #64 merged; Stage 71 main CI run #511 (47145399955) passed validation and PostgreSQL/browser integration.
+- Render deployment dep-dc8p405g1s2s73egva30: Live for the Stage 71 release.
 - Existing live game: https://planetary-dominion.onrender.com
 - Existing repository: https://github.com/LilLeeFR/planetary-dominion
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Main HTML file: https://raw.githubusercontent.com/LilLeeFR/planetary-dominion/main/index.html
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
-Stages 34–70 are recorded complete. Stage 71 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
+Stages 34–71 are recorded complete. Stage 72 remains pending until its validation and deployment are confirmed. Stages 1–33 are not individually documented in this handoff; inspect the source and historical records rather than guessing their stage-by-stage status. Stage 57 includes two merged packages: Field Salvage Resource Recovery (PR #42) and Integrated Vehicle/Exploration/Biology Research (PR #43).
 
-Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 70 release baseline; always verify the latest status before making a release claim.
+Before any further work, inspect the actual current main HEAD, latest GitHub Actions checks, and latest Render deployment. The commit and deployment IDs above are the Stage 71 release baseline; always verify the latest status before making a release claim.
 
 Preserve the existing account/security, cloud/local saves, multiplayer/friends/parties/signaling, solar-system/Pioneer travel, colonies/economy/research, weapons/modifications, vehicles, deployment/exploration, spherical terrain/chunks, maps/fog, wildlife/biology, POIs/waystones, day/night/weather, standalone HTML delivery, and solo-only AI warfare systems.
 

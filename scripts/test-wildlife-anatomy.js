@@ -33,11 +33,23 @@ vm.runInContext([
  faunaDeclaration,
  extractFunction('fpWildlifeVisualProfile'),
  extractFunction('fpWildlifeFlightState'),
+ extractFunction('fpSpeciesBehaviorSummary'),
  'globalThis.faunaIds=Object.values(FAUNA).flat().map(row=>({id:row[0],role:row[2]}));',
  'globalThis.profiles=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));',
  'globalThis.profilesAgain=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));'
 ].join('\n'),context);
 const ids=context.faunaIds,profiles=context.profiles;
+for(const species of ids){
+ const behavior=context.fpSpeciesBehaviorSummary(species);
+ assert.ok(typeof behavior==='string'&&behavior.length>25,species.id+' has a readable gallery behavior description');
+ if(species.role==='predator')assert.match(behavior,/prey/i,species.id+' behavior explains predation');
+ if(species.role==='herbivore')assert.match(behavior,/vegetation/i,species.id+' behavior explains grazing');
+ if(species.role==='flying')assert.match(behavior,/flight/i,species.id+' behavior explains flight');
+ if(species.role==='small')assert.match(behavior,/cover/i,species.id+' behavior explains hiding/cover');
+ if(species.role==='rare')assert.match(behavior,/elusive/i,species.id+' behavior explains rare behavior');
+}
+assert.ok(source.includes('fpSpeciesBehaviorSummary(sp)')&&source.includes('<b>Behavior:</b>'),'the permanent research gallery displays an explicit behavior field');
+assert.ok(source.includes('aria-label="Appearance of '),'the creature silhouette has an accessible appearance label');
 const takeoff=context.fpWildlifeFlightState('flying','roaming',.18,.1);
 assert.ok(takeoff.airborne&&takeoff.altitude>.18&&takeoff.altitude<2.1,'flying creatures take off with a smooth altitude transition');
 const landing=context.fpWildlifeFlightState('flying','resting',2.1,.1);

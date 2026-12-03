@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const doc=fs.readFileSync('MASTER_PROMPT_REQUIREMENT_TRACEABILITY.md','utf8');
+const headings=[...doc.matchAll(/^## (\d+)\. /gm)].map(m=>Number(m[1]));
+assert.equal(headings.length,30,'all 30 master prompt sections are represented');
+for(let n=1;n<=30;n++)assert.ok(headings.includes(n),'master prompt section '+n+' is present');
+const sections=doc.split(/^## \d+\. /m).slice(1);
+assert.equal(sections.length,30,'each section has a separate checklist block');
+for(let i=0;i<sections.length;i++)assert.match(sections[i],/\[(?:PASS|CODED|LIMIT|BLOCKED|INTENTIONAL)\]/,'section '+(i+1)+' has an explicit status classification');
+for(const required of ['Physical iPad Safari testing','Physical Xbox controller testing','two-device multiplayer','production PostgreSQL','unsynchronized host state','START CODING'])assert.ok(doc.includes(required),'traceability records '+required);
+console.log('Master prompt traceability tests passed: all 30 sections have explicit status classifications and external blockers/known limitations are recorded.');
