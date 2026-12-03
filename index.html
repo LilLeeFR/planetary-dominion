@@ -1143,7 +1143,7 @@ function mpLoop(){if(!MP.role||!world||!S||MP.syncing)return;const now=performan
 // ---- ONLINE ACCOUNTS / CLOUD SAVES / FRIENDS / PARTY SERVICE
 // The bearer token is kept in sessionStorage: it survives refreshes in this tab,
 // is not written to persistent localStorage, and is cleared on logout/tab close.
-const ONLINE={token:'',user:null,ws:null,party:null,saveTimer:null,ready:false,cloudSaves:{},pendingSaves:{},cloudFlush:null,cloudRetry:0};
+const ONLINE={token:'',user:null,ws:null,wsRetry:0,wsRetryTimer:null,party:null,saveTimer:null,ready:false,cloudSaves:{},pendingSaves:{},cloudFlush:null,cloudRetry:0};
 let localSaveChain=Promise.resolve(),indexedDbPromise=null;
 const AUTH_SESSION_KEY='planetdominion.auth.v1';
 function rememberAuthSession(){try{if(ONLINE.token&&ONLINE.user&&!ONLINE.user.offline)sessionStorage.setItem(AUTH_SESSION_KEY,JSON.stringify({token:ONLINE.token,username:ONLINE.user.username}))}catch(e){console.warn('Could not retain this tab session',e)}}
@@ -1274,8 +1274,47 @@ async function flushCloudSaves(){
  return ONLINE.cloudFlush;
 }
 function queueCloudSave(slot,data){if(!ONLINE.ready||!ONLINE.token)return;ONLINE.pendingSaves[slot]=data;clearTimeout(ONLINE.saveTimer);ONLINE.saveTimer=setTimeout(()=>flushCloudSaves(),500)}
-async function accountLogout(){if(world&&S&&!S.startingSelection){try{await save()}catch(e){console.warn('Local save could not be confirmed before logout',e)}}if(ONLINE.token&&ONLINE.ready){clearTimeout(ONLINE.saveTimer);try{await flushCloudSaves()}catch(e){console.warn('Cloud saves remain on this device for the next sign-in',e)}}if(MP.role){try{await mpLeave()}catch(e){console.warn('Multiplayer cleanup was incomplete',e)}}clearAuthSession();const wasOnline=!!ONLINE.token;if(wasOnline){try{await api('/logout','POST',{})}catch(e){}}ONLINE.token='';ONLINE.user=null;ONLINE.ready=false;ONLINE.party=null;ONLINE.cloudSaves={};ONLINE.pendingSaves={};ONLINE.cloudRetry=0;if(ONLINE.ws)ONLINE.ws.close();ONLINE.ws=null;world=null;S=null;labels.style.display='none';topEl.innerHTML='';bar.innerHTML='';pan.style.display='none';authPage()}
-function authSocketConnect(){if(!ONLINE.token||!window.WebSocket)return;try{const proto=location.protocol==='https:'?'wss:':'ws:';ONLINE.ws=new WebSocket(proto+'//'+location.host+'/ws?token='+encodeURIComponent(ONLINE.token));ONLINE.ws.onopen=partyWatch;ONLINE.ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='party-chat')say(m.from+': '+m.text);if(m.type==='party-presence'&&ONLINE.party&&m.party.code===ONLINE.party.code){ONLINE.party=m.party;if(pan.style.display==='block')mpPanel()}if(m.type==='signal')mpHandlePartySignal(m).catch(e=>say('Party connection failed: '+e.message))}}catch(e){console.warn('Online presence unavailable',e)}}
+async function accountLogout(){if(world&&S&&!S.startingSelection){try{await save()}catch(e){console.warn('Local save could not be confirmed before logout',e)}}if(ONLINE.token&&ONLINE.ready){clearTimeout(ONLINE.saveTimer);try{await flushCloudSaves()}catch(e){console.warn('Cloud saves remain on this device for the next sign-in',e)}}if(MP.role){try{await mpLeave()}catch(e){console.warn('Multiplayer cleanup was incomplete',e)}}clearAuthSession();const wasOnline=!!ONLINE.token;if(wasOnline){try{await api('/logout','POST',{})}catch(e){}}ONLINE.token='';ONLINE.user=null;ONLINE.ready=false;ONLINE.party=null;ONLINE.cloudSaves={};ONLINE.pendingSaves={};ONLINE.cloudRetry=0;if(ONLINE.wsRetryTimer){clearTimeout(ONLINE.wsRetryTimer);ONLINE.wsRetryTimer=null}ONLINE.wsRetry=0;if(ONLINE.ws)ONLINE.ws.close();ONLINE.ws=null;world=null;S=null;labels.style.display='none';topEl.innerHTML='';bar.innerHTML='';pan.style.display='none';authPage()}
+function authSocketConnect(){
+ if(!ONLINE.token||!window.WebSocket)return;
+ if(ONLINE.ws&&(ONLINE.ws.readyState===0||ONLINE.ws.readyState===1))return;
+ if(ONLINE.wsRetryTimer){clearTimeout(ONLINE.wsRetryTimer);ONLINE.wsRetryTimer=null}
+ const token=ONLINE.token;
+ try{
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  const socket=new WebSocket(proto+'//'+location.host+'/ws?token='+encodeURIComponent(token));
+  ONLINE.ws=socket;
+  socket.onopen=()=>{
+   if(ONLINE.ws!==socket||ONLINE.token!==token){try{socket.close()}catch(_){}return}
+   ONLINE.wsRetry=0;
+   partyWatch();
+  };
+  socket.onmessage=e=>{
+   if(ONLINE.ws!==socket)return;
+   let m;try{m=JSON.parse(e.data)}catch(_){return}
+   if(m.type==='party-chat')say(m.from+': '+m.text);
+   if(m.type==='party-presence'&&ONLINE.party&&m.party.code===ONLINE.party.code){ONLINE.party=m.party;if(pan.style.display==='block')mpPanel()}
+   if(m.type==='signal')mpHandlePartySignal(m).catch(e=>say('Party connection failed: '+e.message))
+  };
+  socket.onclose=()=>{
+   if(ONLINE.ws!==socket)return;
+   ONLINE.ws=null;
+   if(!ONLINE.token||!ONLINE.ready)return;
+   const delay=Math.min(30000,1000*Math.pow(2,Math.min(5,ONLINE.wsRetry)));
+   ONLINE.wsRetry=Math.min(6,ONLINE.wsRetry+1);
+   if(ONLINE.wsRetryTimer)clearTimeout(ONLINE.wsRetryTimer);
+   ONLINE.wsRetryTimer=setTimeout(()=>{ONLINE.wsRetryTimer=null;authSocketConnect()},delay);
+  };
+  socket.onerror=()=>{try{socket.close()}catch(_){}};
+ }catch(e){
+  console.warn('Online presence unavailable',e);
+  if(ONLINE.token&&ONLINE.ready&&!ONLINE.wsRetryTimer){
+   const delay=Math.min(30000,1000*Math.pow(2,Math.min(5,ONLINE.wsRetry)));
+   ONLINE.wsRetry=Math.min(6,ONLINE.wsRetry+1);
+   ONLINE.wsRetryTimer=setTimeout(()=>{ONLINE.wsRetryTimer=null;authSocketConnect()},delay);
+  }
+ }
+}
 async function friendsPage(box){const d=await api('/friends');const h=document.createElement('h3');h.textContent='Friends';box.append(h);const add=document.createElement('input');add.placeholder='Exact username to add';add.maxLength=24;box.append(add);const send=document.createElement('button');send.textContent='Send Friend Request';send.onclick=async()=>{try{await api('/friends/request','POST',{username:add.value});onlineStatus('Friend request sent');friendsPageRefresh()}catch(e){onlineStatus(e.message)}};box.append(send);const list=document.createElement('div');list.className='onlineCard';list.innerHTML='<b>Your friends</b>';(d.friends||[]).forEach(f=>{const p=document.createElement('p');p.textContent=f.username;list.append(p)});if(!d.friends.length)list.append(document.createTextNode('No friends added yet.'));box.append(list);const req=document.createElement('div');req.className='onlineCard';req.innerHTML='<b>Incoming requests</b>';(d.incoming||[]).forEach(f=>{const row=document.createElement('p');row.textContent=f.from+' ';const b=document.createElement('button');b.textContent='Accept';b.onclick=async()=>{try{await api('/friends/accept','POST',{username:f.from});friendsPageRefresh()}catch(e){onlineStatus(e.message)}};row.append(b);req.append(row)});if(!d.incoming.length)req.append(document.createTextNode('No incoming requests.'));box.append(req);const back=document.createElement('button');back.textContent='Back';back.onclick=()=>menuPage('main');box.append(back)}
 async function friendsPageRefresh(){menuPage('friends')}
 async function partyPage(box){const h=document.createElement('h3');h.textContent='Friends Party';box.append(h);const info=document.createElement('p');info.className='onlineSmall';info.textContent='Create a private party or join a friend using their six-character party code. Parties support up to 8 accounts.';box.append(info);const create=document.createElement('button');create.textContent='Create Party';create.onclick=async()=>{try{const d=await api('/party/create','POST',{});ONLINE.party=d.party;partyWatch();partyPageRefresh()}catch(e){onlineStatus(e.message)}};box.append(create);const code=document.createElement('input');code.placeholder='Party code';code.maxLength=6;box.append(code);const join=document.createElement('button');join.textContent='Join Friend’s Party';join.onclick=async()=>{try{const d=await api('/party/join','POST',{code:code.value});ONLINE.party=d.party;partyWatch();partyPageRefresh()}catch(e){onlineStatus(e.message)}};box.append(join);if(ONLINE.party){const card=document.createElement('div');card.className='onlineCard';const title=document.createElement('b');title.textContent='Party code: '+ONLINE.party.code;card.append(title);const cp=document.createElement('button');cp.textContent='Copy Party Code';cp.onclick=()=>navigator.clipboard?.writeText(ONLINE.party.code).then(()=>say('Party code copied')).catch(()=>say('Party code: '+ONLINE.party.code));card.append(cp);const members=document.createElement('p');members.textContent='Members: '+ONLINE.party.members.map(x=>x.username).join(', ');card.append(members);const refresh=document.createElement('button');refresh.textContent='Refresh Members';refresh.onclick=async()=>{try{const d=await api('/party/'+ONLINE.party.code);ONLINE.party=d.party;partyWatch();partyPageRefresh()}catch(e){onlineStatus(e.message)}};card.append(refresh);const leave=document.createElement('button');leave.textContent='Leave Party';leave.onclick=async()=>{await api('/party/leave','POST',{code:ONLINE.party.code});ONLINE.party=null;partyPageRefresh()};card.append(leave);const mp=document.createElement('button');mp.textContent='Open Multiplayer Connection';mp.onclick=()=>{if(!MP.role)mpHostLobby();else mpPanel()};card.append(mp);box.append(card)}const back=document.createElement('button');back.textContent='Back to Main Menu';back.onclick=()=>menuPage('main');box.append(back)}

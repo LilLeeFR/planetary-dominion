@@ -509,6 +509,16 @@ Merged into main, fully CI-validated, and confirmed Live on the existing Render 
 - Full project ZIP: https://github.com/LilLeeFR/planetary-dominion/archive/refs/heads/main.zip
 - Acceptance matrix: https://github.com/LilLeeFR/planetary-dominion/blob/main/MASTER_PROMPT_ACCEPTANCE.md
 
+### Stage 60 — Online Party Signaling Reconnection
+
+Implemented on the feature branch and submitted for validation; do not call this stage complete until the pull request CI passes, it is merged, and Render is confirmed Live.
+
+- Added automatic reconnect for the authenticated WebSocket used by party presence and friend-to-friend WebRTC signaling.
+- Prevents duplicate concurrent sockets, ignores stale socket events, re-subscribes to the current party after reconnect, and uses bounded exponential backoff (1–30 seconds).
+- A successful reconnect resets the retry delay. Logging out cancels any pending retry and prevents the old session from reconnecting.
+- This restores the party signaling channel after transient network/server interruption. It does **not** migrate the authoritative game host or resurrect a peer-to-peer session after the host has ended it; guests must receive a fresh party invitation from an active host.
+- Added `scripts/test-online-socket-reconnect.js` to validate retry, duplicate prevention, party re-watch, backoff reset, and logout safety.
+
 ## Remaining stage roadmap
 
 - **Stages 37–59 — COMPLETE.** Weapon unlocks, modifications, Garage, deployment map, deployment restoration, physical exit restrictions, first-person movement, spherical terrain/chunk persistence, wildlife ecosystems, vehicle physics/persistence, biome-aware POIs, biological research, solar-system travel, and AI civilization/warfare systems are merged into `main`, validated, and deployed. See the individual stage records above for exact commits and validation details.
