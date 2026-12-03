@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const source=fs.readFileSync('index.html','utf8');
-const scripts=[...source.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(Boolean);
+const scripts=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(Boolean);
 assert.ok(scripts.length,'game inline script exists');
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'index.html inline script '+(i+1)});
 function extractFunction(name){
@@ -11,12 +11,12 @@ function extractFunction(name){
  const open=source.indexOf('{',start);let depth=0,quote=null,escaped=false,line=false,block=false;
  for(let i=open;i<source.length;i++){
   const ch=source[i],next=source[i+1];
-  if(line){if(ch==='\\n')line=false;continue}
+  if(line){if(ch==='\n')line=false;continue}
   if(block){if(ch==='*'&&next==='/'){block=false;i++}continue}
-  if(quote){if(escaped)escaped=false;else if(ch==='\\\\')escaped=true;else if(ch===quote)quote=null;continue}
+  if(quote){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch===quote)quote=null;continue}
   if(ch==='/'&&next==='/'){line=true;i++;continue}
   if(ch==='/'&&next==='*'){block=true;i++;continue}
-  if(ch==='\\''||ch==='"'||ch==='\\`'){quote=ch;continue}
+  if(ch==="'"||ch==='"'){quote=ch;continue}
   if(ch==='{')depth++;
   if(ch==='}'&&--depth===0)return source.slice(start,i+1);
  }
@@ -24,7 +24,7 @@ function extractFunction(name){
 }
 const faunaStart=source.indexOf('const FAUNA=');
 assert.ok(faunaStart>=0,'planet-specific fauna catalog exists');
-const faunaEnd=source.indexOf('\\n};',faunaStart);
+const faunaEnd=source.indexOf('\n};',faunaStart);
 assert.ok(faunaEnd>faunaStart,'fauna catalog closes cleanly');
 const faunaDeclaration=source.slice(faunaStart,faunaEnd+3);
 const context=vm.createContext({Math,Number,String,Object});
@@ -34,7 +34,7 @@ vm.runInContext([
  extractFunction('fpWildlifeVisualProfile'),
  'globalThis.faunaIds=Object.values(FAUNA).flat().map(row=>({id:row[0],role:row[2]}));',
  'globalThis.profiles=globalThis.faunaIds.map(species=>fpWildlifeVisualProfile(species));'
-].join('\\n'),context);
+].join('\n'),context);
 const ids=context.faunaIds,profiles=context.profiles;
 assert.ok(ids.length>=30,'the fauna catalog contains a broad multi-biome species roster');
 assert.ok(new Set(profiles.map(p=>p.silhouette)).size>=4,'species use at least four distinct deterministic body silhouettes');
@@ -53,7 +53,7 @@ assert.ok(profiles.some(p=>p.gillCount===3),'aquatic and shoreline species recei
 assert.ok(profiles.some(p=>p.hornCount>=2),'horned species receive visible horn anatomy');
 assert.ok(profiles.some(p=>p.antennaCount>=2),'small and unusual species receive sensory antennae');
 const modelStart=source.lastIndexOf('fpCreatureModel=function(sp){');
-const modelEnd=source.indexOf('\\n};\\nconst fpSpawnCreaturesStage45',modelStart);
+const modelEnd=source.indexOf('\n};\nconst fpSpawnCreaturesStage45',modelStart);
 assert.ok(modelStart>=0&&modelEnd>modelStart,'active procedural creature model exists');
 const model=source.slice(modelStart,modelEnd);
 for(const feature of ['profile.bodyScale','profile.headScale','jaw','snout','dark','pale','profile.markingCount','profile.crestCount','profile.hornCount','profile.gillCount','profile.antennaCount','profile.wingSpan','footGeometry','toe','wildlifeRig']){
