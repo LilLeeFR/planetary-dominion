@@ -142,4 +142,4 @@ Status: Merged and deployed.
 - Kept camera zoom and manual orbit available while following; manual panning and planet selection release ship-follow mode. The control toggles off cleanly, and ship-follow automatically releases when transit ends.
 - Extended the Playwright browser smoke suite to verify the ship moves along its route, the camera target tracks its changing position, the follow/stop-follow control appears and works, and the mode resets correctly.
 - Synchronized index.html.html with index.html; the existing standalone HTML parity check passed.
-- PR #72 merged as `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`. PR run #629 (`47162755460`) passed both full game validation and PostgreSQL/browser integration. Main-branch checks and Render deployment are being verified.
+- PR #72 merged as `ea3ddd6235802699a77d0f7b22dce89fb5f801f4`. PR run #629 (`47162755460`) and main code run #630 (`47163144705`) passed both full game validation and PostgreSQL/browser integration. Render deployment `dep-dc8qeliths7c73e6jjl0` for the latest main documentation commit is confirmed Live.
